@@ -172,11 +172,13 @@ function calendarEvents(){
     const actualDate=action&&action.status==="moved"?action.newDate:session.date;
     const done=!!(state.runDone&&state.runDone[session.id]&&state.runDone[session.id].done);
     events.push({date:actualDate,category:"run",title:session.title,detail:formatRunKm(session.km)+" · "+session.detail,status:done?"done":(actualDate<today?"overdue":"planned"),moved:!!(action&&action.status==="moved"),sourceDate:session.date,reason:action&&action.reason,race:session.race,benchmark:session.benchmark});
+    const stretchDate=state.runStretchDoneAt&&state.runStretchDoneAt[session.id];
+    if(stretchDate)events.push({date:stretchDate,category:"stretch",title:"Dehnroutine erledigt",detail:"5 von 5 Dehnübungen nach dem Lauf vom "+fmtDateDE(session.date),status:"done",sourceDate:session.date});
   });
-  return events.sort(function(a,b){if(a.date!==b.date)return a.date.localeCompare(b.date);const order={strength:0,stability:1,run:2};return (order[a.category]||0)-(order[b.category]||0);});
+  return events.sort(function(a,b){if(a.date!==b.date)return a.date.localeCompare(b.date);const order={strength:0,stability:1,run:2,stretch:3};return (order[a.category]||0)-(order[b.category]||0);});
 }
 function calendarStatusText(e){return ({done:"Erledigt",overdue:"Noch offen",planned:"Geplant",paused:"Plan pausiert",cancelled:"Abgesagt",replaced:"Ersetzt"})[e.status]||"Geplant";}
-function calendarCategoryText(k){return k==="strength"?"Kraft":k==="stability"?"Beinstabilität":"Laufen";}
+function calendarCategoryText(k){return k==="strength"?"Kraft":k==="stability"?"Beinstabilität":k==="stretch"?"Dehnen":"Laufen";}
 function calendarShiftMonth(delta){
   const p=calendarMonthKey.split("-").map(Number),day=Number(calendarSelectedDate.slice(8,10))||1;
   const d=new Date(p[0],p[1]-1+Number(delta),1,12),next=dateKeyFromDate(d).slice(0,7);
@@ -187,9 +189,9 @@ function calendarRenderDayDetails(events){
   const box=document.querySelector("#calendarDayDetails");if(!box)return;
   const selected=events.filter(function(e){return e.date===calendarSelectedDate;});
   let html='<div class="calendar-selected-heading"><div><div class="label">Ausgewählter Tag</div><h3>'+fmtDateDE(calendarSelectedDate)+'</h3></div><button type="button" class="text-button" data-calendar-today>Heute</button></div>';
-  if(!selected.length)html+='<p class="calendar-empty-note">An diesem Tag ist kein Kraft- oder Lauftraining eingeplant.</p>';
+  if(!selected.length)html+='<p class="calendar-empty-note">An diesem Tag ist kein Kraft-, Stabilitäts-, Lauf- oder Dehntraining eingeplant.</p>';
   else html+='<div class="calendar-event-list">'+selected.map(function(e){
-    const page=e.category==="run"?"running":"strength";
+    const page=e.category==="run"||e.category==="stretch"?"running":"strength";
     return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'">Training öffnen</button></article>';
   }).join("")+'</div>';
   box.innerHTML=html;
@@ -287,6 +289,17 @@ function renderRunBenchmarkChart(records){
   });
   svg+='</svg>';box.innerHTML=svg;
 }
+function renderRunStretchHistory(){
+  const box=document.querySelector("#runStretchHistory");if(!box)return;
+  state.runStretchDoneAt=state.runStretchDoneAt||{};
+  const records=Object.keys(state.runStretchDoneAt).map(function(id){
+    const session=RUN_SESSIONS.find(function(item){return item.id===id;});
+    return session?{id:id,session:session,date:state.runStretchDoneAt[id]}:null;
+  }).filter(Boolean).sort(function(a,b){return b.date.localeCompare(a.date);});
+  box.innerHTML=records.length?records.map(function(item){
+    return '<article class="run-stretch-history-row"><div><strong>'+fmtDateDE(item.date)+'</strong><small>Zu Lauf vom '+fmtDateDE(item.session.date)+'</small></div><span class="run-stretch-history-done">✓ 5/5 Dehnübungen</span></article>';
+  }).join(""):'<p class="entry-note">Noch keine vollständigen Dehnroutinen gespeichert. Sobald alle fünf Übungen abgehakt sind, erscheint die Routine hier.</p>';
+}
 function renderRunBenchmarkHistory(){
   state.runBenchmarks=Array.isArray(state.runBenchmarks)?state.runBenchmarks:[];
   const nextBox=document.querySelector("#runBenchmarkNext"),dateInput=document.querySelector("#runBenchmarkDate"),idInput=document.querySelector("#runBenchmarkId");
@@ -316,7 +329,8 @@ function renderRunning(){
   const future=entries.filter(function(s){return s.scheduledDate>today&&!(state.runDone[s.id]&&state.runDone[s.id].done);});
   const active=entries.find(function(s){return s.id===state.activeRunSessionId;});
   const activeDone=active&&state.runDone[active.id]&&state.runDone[active.id].done&&state.runDone[active.id].completedDate===today;
-  const selected=due.length?due[0]:(activeDone?active:(future[0]||null));
+  const activeOpen=active&&!(state.runDone[active.id]&&state.runDone[active.id].done);
+  const selected=activeOpen?active:(due.length?due[0]:(activeDone?active:(future[0]||null)));
   const doneCount=RUN_SESSIONS.filter(function(s){return state.runDone[s.id]&&state.runDone[s.id].done;}).length;
   const doneKm=RUN_SESSIONS.reduce(function(sum,s){return sum+(state.runDone[s.id]&&state.runDone[s.id].done?(Number(state.runDone[s.id].km)||s.km):0);},0);
   const stats=document.querySelector("#runningStats");
@@ -350,7 +364,8 @@ function renderRunning(){
     }
     if(stretchBox){
       const values=state.runStretchDone[selected.id]||{},completed=RUN_STRETCHES.filter(function(x){return values[x.id]===true;}).length;
-      stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jeweils beide Seiten ausführen. Fortschritt: <strong>'+completed+'/'+RUN_STRETCHES.length+'</strong></div>'+
+      const stretchDoneAt=state.runStretchDoneAt&&state.runStretchDoneAt[selected.id];
+      stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jeweils beide Seiten ausführen. Fortschritt: <strong>'+completed+'/'+RUN_STRETCHES.length+'</strong>'+(stretchDoneAt?' · ✓ vollständig erledigt am '+fmtDateDE(stretchDoneAt):"")+'</div>'+
         RUN_STRETCHES.map(function(x){return '<label class="stretch-item"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(values[x.id]===true?"checked":"")+'><img class="stretch-illustration" src="'+x.image+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>';}).join("")+
         '<small class="stretch-photo-credit">Fotos: Ketut Subiyanto, MART PRODUCTION, Pavel Danilyuk und RDNE Stock project · <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels-Lizenz</a></small>';
     }
@@ -385,7 +400,8 @@ function renderRunning(){
   renderRunPlanOverview();
 }
 function allowedSessionMoveDate(type,key,date){
-  if(!date||date<=todayKey()||date>RUN_PLAN_GOAL_DATE)return false;
+  const maxDate=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
+  if(!date||date<todayKey()||date>maxDate)return false;
   const prior=getSessionAction(type,key);
   const originalDate=type==="run"?((RUN_SESSIONS.find(function(s){return s.id===key;})||{}).date):key;
   const currentDate=prior&&prior.status==="moved"?prior.newDate:originalDate;
@@ -421,17 +437,27 @@ function openSessionAction(type,key,mode){
   document.querySelector("#sessionActionTitle").textContent=mode==="move"?"Training verschieben":"Training absagen";
   document.querySelector("#sessionActionConfirm").textContent=mode==="move"?"Verschiebung speichern":"Training absagen";
   const moveFields=document.querySelector("#sessionMoveFields"),dateInput=document.querySelector("#sessionNewDate");
-  moveFields.hidden=mode!=="move";dateInput.min=addDateKey(todayKey(),1);dateInput.max=RUN_PLAN_GOAL_DATE;
+  moveFields.hidden=mode!=="move";
+  dateInput.min=todayKey();
+  dateInput.max=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
   dateInput.value=mode==="move"?(action&&action.status==="moved"?action.newDate:nextAllowedSessionDate(type,key)):"";
+  const reasonFields=document.querySelector("#sessionReasonFields");
+  if(reasonFields)reasonFields.hidden=mode==="move";
   document.querySelectorAll("[data-session-reason]").forEach(function(btn){btn.classList.remove("selected");btn.setAttribute("aria-pressed","false");});
   dialog.showModal();
+  if(mode==="move"){
+    try{
+      if(typeof dateInput.showPicker==="function")dateInput.showPicker();
+      else{dateInput.focus();dateInput.click();}
+    }catch(error){dateInput.focus();}
+  }
 }
 function closeSessionAction(){const dialog=document.querySelector("#sessionActionDialog");if(dialog&&dialog.open)dialog.close();}
 function confirmSessionAction(){
   const type=document.querySelector("#sessionActionType").value,key=document.querySelector("#sessionActionKey").value,mode=document.querySelector("#sessionActionMode").value;
   const chosen=document.querySelector("[data-session-reason].selected");
-  if(!chosen){alert("Bitte einen Grund über einen der drei Buttons auswählen.");return;}
-  const update={status:mode==="move"?"moved":"cancelled",reason:chosen.dataset.sessionReason,updatedAt:new Date().toISOString()};
+  if(mode==="cancel"&&!chosen){alert("Bitte einen Grund über einen der drei Buttons auswählen.");return;}
+  const update={status:mode==="move"?"moved":"cancelled",reason:chosen?chosen.dataset.sessionReason:null,updatedAt:new Date().toISOString()};
   if(mode==="move"){
     const date=document.querySelector("#sessionNewDate").value;
     if(!allowedSessionMoveDate(type,key,date)){alert(type==="run"?"Läufe: Di/Do, Longrun nur So. Samstag bleibt frei; belegte Lauftage sind ausgeschlossen.":"Krafttraining: freier Wochentag Montag bis Freitag. Samstag und Sonntag bleiben frei.");return;}
@@ -490,8 +516,15 @@ document.querySelector("#sessionActionCloseSecondary")?.addEventListener("click"
 document.querySelector("#sessionActionDialog")?.addEventListener("click",function(event){if(event.target===event.currentTarget)closeSessionAction();});
 document.addEventListener("change",function(event){
   const input=event.target.closest("[data-run-stretch]");if(!input)return;
-  state.runStretchDone=state.runStretchDone||{};state.runStretchDone[input.dataset.sessionId]=state.runStretchDone[input.dataset.sessionId]||{};
-  state.runStretchDone[input.dataset.sessionId][input.dataset.stretchId]=input.checked;save();renderRunning();
+  const sessionId=input.dataset.sessionId;
+  state.runStretchDone=state.runStretchDone||{};
+  state.runStretchDoneAt=state.runStretchDoneAt||{};
+  state.runStretchDone[sessionId]=state.runStretchDone[sessionId]||{};
+  state.runStretchDone[sessionId][input.dataset.stretchId]=input.checked;
+  const complete=RUN_STRETCHES.every(function(item){return state.runStretchDone[sessionId][item.id]===true;});
+  if(complete)state.runStretchDoneAt[sessionId]=todayKey();
+  else delete state.runStretchDoneAt[sessionId];
+  save();renderRunning();renderRunStretchHistory();renderCalendar();
 });
 function resetRunBenchmarkForm(preferredDate){
   const form=document.querySelector("#runBenchmarkForm");if(!form)return;
@@ -646,21 +679,27 @@ function latestPlanOnOrBefore(k){
 function workoutProgress(item){
   const plan=effectiveStrengthEntries(),sourceDate=item.sourceDate||item.date;
   const idx=plan.findIndex(x=>x.sourceDate===sourceDate),next=idx>=0?(plan[idx+1]||null):null,end=next?next.date:"9999-12-31";
-  const recs=state.records.filter(r=>r.type!=="knee"&&r.date>=item.date&&r.date<end);
-  let push=recs.reduce((a,r)=>a+(r.pushups||0),0),plank=recs.reduce((a,r)=>a+(r.plank||0),0);
-  if(todayKey()>=item.date&&todayKey()<end){push+=state.todayPushups;plank+=state.todayPlank;}
+  const recs=state.records.filter(r=>r.type!=="knee"&&r.date>=item.date&&r.date<end&&(!r.targetDate||r.targetDate===sourceDate));
+  const savedPush=recs.reduce((a,r)=>a+(r.pushups||0),0),savedPlank=recs.reduce((a,r)=>a+(r.plank||0),0);
+  const includeToday=state.activeStrengthSessionDate===sourceDate||(todayKey()>=item.date&&todayKey()<end);
+  const push=savedPush+(includeToday?state.todayPushups:0),plank=savedPlank+(includeToday?state.todayPlank:0);
   const manuallyCompleted=state.records.some(r=>r.type!=="knee"&&r.completedWorkout===true&&r.targetDate===sourceDate);
-  return {push,plank,done:manuallyCompleted||(push>=item.pushups&&plank>=item.plank)};
+  return {push,plank,done:manuallyCompleted||(savedPush>=item.pushups&&savedPlank>=item.plank)};
 }
 function openWorkout(){
   if(isPlanPaused())return null;
   const key=todayKey();
   let due=effectiveStrengthEntries().filter(x=>x.date<=key);
   if(key>=PLAN_RESET_EFFECTIVE)due=due.filter(x=>x.sourceDate>=PLAN_RESET_DATE);
-  const latest=due.length?due[due.length-1]:null;
-  if(!latest)return null;
-  const p=workoutProgress(latest);
-  return p.done?null:{...latest,progressPush:p.push,progressPlank:p.plank};
+  let selected=due.find(x=>x.sourceDate===state.activeStrengthSessionDate)||null;
+  if(selected&&workoutProgress(selected).done){selected=null;state.activeStrengthSessionDate=null;}
+  if(!selected){
+    selected=due.find(x=>!workoutProgress(x).done)||null;
+    state.activeStrengthSessionDate=selected?selected.sourceDate:null;
+  }
+  if(!selected)return null;
+  const p=workoutProgress(selected);
+  return {...selected,progressPush:p.push,progressPlank:p.plank};
 }
 
 function fmtDateDE(key){
@@ -684,8 +723,10 @@ let state = {
   sessionActions: {},
   runDone: {},
   runStretchDone: {},
+  runStretchDoneAt: {},
   runBenchmarks: [],
-  activeRunSessionId: null
+  activeRunSessionId: null,
+  activeStrengthSessionDate: null
 };
 
 let timer = null;
@@ -748,7 +789,17 @@ function load(){
   state.sessionActions=state.sessionActions||{};
   state.runDone=state.runDone||{};
   state.runStretchDone=state.runStretchDone||{};
+  state.runStretchDoneAt=state.runStretchDoneAt||{};
+  state.activeStrengthSessionDate=state.activeStrengthSessionDate||null;
   state.runBenchmarks=Array.isArray(state.runBenchmarks)?state.runBenchmarks:[];
+  RUN_SESSIONS.forEach(function(session){
+    const values=state.runStretchDone[session.id]||{};
+    const complete=RUN_STRETCHES.every(function(item){return values[item.id]===true;});
+    if(complete&&!state.runStretchDoneAt[session.id]){
+      state.runStretchDoneAt[session.id]=(state.runDone[session.id]&&state.runDone[session.id].completedDate)||session.date||todayKey();
+    }
+    if(!complete&&state.runStretchDoneAt[session.id])delete state.runStretchDoneAt[session.id];
+  });
   rollover();
   ensureRecordIds();
 }
@@ -1014,6 +1065,51 @@ function renderWeeklyChart(){
 }
 
 
+function overdueStrengthEntries(){
+  if(isPlanPaused())return [];
+  const today=todayKey();
+  return effectiveStrengthEntries().filter(function(item){
+    if(item.date>=today)return false;
+    if(today>=PLAN_RESET_EFFECTIVE&&item.sourceDate<PLAN_RESET_DATE)return false;
+    return !workoutProgress(item).done;
+  });
+}
+function overdueRunEntries(){
+  const today=todayKey();
+  return effectiveRunEntries().filter(function(item){
+    return item.scheduledDate<today&&!(state.runDone[item.id]&&state.runDone[item.id].done);
+  });
+}
+function renderOverdueHistory(){
+  const box=document.querySelector("#historyOverdueWorkouts");if(!box)return;
+  const strength=overdueStrengthEntries(),runs=overdueRunEntries();
+  if(!strength.length&&!runs.length){
+    box.innerHTML='<p class="entry-note">Keine offenen, verpassten Einheiten. Alle bisherigen Trainings sind erledigt.</p>';
+    return;
+  }
+  const strengthHtml=strength.map(function(item){
+    const progress=workoutProgress(item);
+    return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Kraft</span><strong>'+fmtDateDE(item.date)+'</strong>'+(item.moved?'<small>Verschoben von '+fmtDateDE(item.sourceDate)+'</small>':"")+'</div><div class="history-overdue-description"><strong>'+item.pushups+' Liegestütze · '+fmtTime(item.plank)+' Plank</strong><small>Fortschritt: '+progress.push+'/'+item.pushups+' Liegestütze · '+fmtTime(progress.plank)+'/'+fmtTime(item.plank)+'</small></div><button type="button" class="secondary-button" data-catch-up-strength="'+item.sourceDate+'">Nachholen</button></article>';
+  }).join("");
+  const runHtml=runs.map(function(item){
+    return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Laufen</span><strong>'+fmtDateDE(item.scheduledDate)+'</strong>'+(item.optional?'<small>Optional</small>':"")+'</div><div class="history-overdue-description"><strong>'+item.title+' · '+formatRunKm(item.km)+'</strong><small>'+item.detail+'</small></div><button type="button" class="secondary-button" data-catch-up-run="'+item.id+'">Nachholen</button></article>';
+  }).join("");
+  box.innerHTML=(strengthHtml?'<div class="history-overdue-group"><strong>Krafttraining</strong>'+strengthHtml+'</div>':"")+
+    (runHtml?'<div class="history-overdue-group"><strong>Laufeinheiten</strong>'+runHtml+'</div>':"");
+}
+document.addEventListener("click",function(event){
+  const strength=event.target.closest("[data-catch-up-strength]");
+  if(strength){
+    state.activeStrengthSessionDate=strength.dataset.catchUpStrength;
+    save();render();setActivePage("strength");return;
+  }
+  const run=event.target.closest("[data-catch-up-run]");
+  if(run){
+    state.activeRunSessionId=run.dataset.catchUpRun;
+    save();setActivePage("running");return;
+  }
+});
+
 function render(){
   rollover();
   const t = currentTarget();
@@ -1113,6 +1209,8 @@ function render(){
         </div>`;
       }).join("")
     : `<div class="empty">Noch keine abgeschlossenen Trainingstage.</div>`;
+  renderOverdueHistory();
+  renderRunStretchHistory();
 
   renderWeeklyChart();
   renderRunBenchmarkHistory();
@@ -1179,6 +1277,7 @@ document.querySelector("#finishWorkout").addEventListener("click", ()=>{
   state.todayPushups=0;
   state.todayPlank=0;
   state.todayBestSinglePlank=0;
+  state.activeStrengthSessionDate=null;
   save();
   render();
   renderKnee();
@@ -1530,7 +1629,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=45", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=46", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {

@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=45" rel="manifest"/>
-<link href="favicon-32.png?v=45" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=45" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=45" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=45" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=46" rel="manifest"/>
+<link href="favicon-32.png?v=46" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=46" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=46" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=46" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=45"></script>
+<script src="push-config.js?v=46"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -48,7 +48,7 @@
 <div class="page-heading"><div class="eyebrow">Super Paul · Trainingsübersicht</div><h1>Kalender</h1><p>Alle fälligen Kraft-, Stabilitäts- und Laufeinheiten auf einen Blick.</p></div>
 <section class="card calendar-card">
   <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
-  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
+  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen</span><span><i class="calendar-dot calendar-dot-stretch"></i>Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
   <div id="calendarGrid" class="calendar-grid" aria-label="Trainingskalender"></div><div id="calendarDayDetails" class="calendar-day-details"></div>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
@@ -198,6 +198,7 @@
 <h1>Historie</h1>
 <p>Gesamtleistung, Kontrollpunkte und Wochenentwicklung.</p>
 </div>
+<section class="card history-overdue-card"><div class="entry-heading">Offene Einheiten zum Nachholen</div><p class="history-help">Versäumte Kraft- und Laufeinheiten bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></section>
 <div class="history-tabs" role="tablist" aria-label="Historie auswählen"><button type="button" class="history-tab-button" data-history-tab="training" role="tab" aria-selected="false">Kraft</button><button type="button" class="history-tab-button active" data-history-tab="running" role="tab" aria-selected="true">Ausdauer-Tests</button><button type="button" class="history-tab-button" data-history-tab="stats" role="tab" aria-selected="false">Statistik</button></div><div class="history-tab-panel" data-history-panel="stats" hidden><h2>Gesamtübersicht</h2><section class="stats">
 <div class="stat card">
 <div class="stat-number" id="totalPushups">0</div>
@@ -243,7 +244,7 @@
 <div class="backup-status" id="runBenchmarkFormMessage" aria-live="polite"></div>
 </form></details>
 <div class="run-benchmark-history-list" id="runBenchmarkHistoryList"></div>
-</section></div></section><section class="page-view" data-page="settings" hidden="" id="page-settings"><div class="page-heading">
+</section><section class="card run-stretch-history-card"><div class="entry-heading">Dehnroutinen</div><p class="history-help">Vollständig abgehakte Dehnroutinen werden hier mit Datum gespeichert.</p><div id="runStretchHistory"></div></section></div></section><section class="page-view" data-page="settings" hidden="" id="page-settings"><div class="page-heading">
 <div class="eyebrow">Super Paul</div>
 <h1>Einstellungen</h1>
 <p>Erinnerungen, Push-Einstellungen und Datensicherung.</p>
@@ -346,16 +347,16 @@
   <input id="sessionActionType" type="hidden"/><input id="sessionActionKey" type="hidden"/><input id="sessionActionMode" type="hidden"/>
   <div class="session-dialog-body">
     <div id="sessionMoveFields" hidden><label class="edit-field" for="sessionNewDate"><span>Neuer Trainingstag</span><input id="sessionNewDate" type="date"/></label>
-      <p class="entry-note">Läufe: Dienstag/Donnerstag, Longrun nur Sonntag. Samstag bleibt frei. Krafttraining: Montag, Mittwoch oder Freitag. Bereits belegte Einheiten werden beim Verschieben ersetzt und als solche markiert.</p></div>
-    <div class="label">Grund auswählen (Pflicht)</div>
+      <p class="entry-note">Der Kalender öffnet sich automatisch. Wähle einen freien Trainingstag: Kraft Montag/Mittwoch/Freitag, Lauf Dienstag/Donnerstag, Longrun Sonntag. Samstag bleibt frei. Bereits belegte Einheiten werden beim Verschieben ersetzt.</p></div>
+    <div id="sessionReasonFields"><div class="label">Grund auswählen (Pflicht bei Absage)</div>
     <div class="session-reason-buttons"><button type="button" data-session-reason="Keine Zeit" aria-pressed="false">Keine Zeit</button>
       <button type="button" data-session-reason="Krank/schlapp" aria-pressed="false">Krank/schlapp</button>
-      <button type="button" data-session-reason="Keine Lust" aria-pressed="false">Keine Lust</button></div>
+      <button type="button" data-session-reason="Keine Lust" aria-pressed="false">Keine Lust</button></div></div>
   </div>
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

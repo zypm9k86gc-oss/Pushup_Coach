@@ -975,3 +975,30 @@ html[data-theme="light"] .stretch-item strong{color:var(--text)}html[data-theme=
 .run-upcoming-expanded .session-action-buttons button{min-height:38px;padding:8px 10px;font-size:11px}
 .run-upcoming-summary:focus-visible{outline:2px solid #ffd329;outline-offset:-2px;border-radius:9px}
 @media(max-width:520px){.stretch-illustration{width:92px;height:72px}.run-upcoming-summary{grid-template-columns:59px minmax(0,1fr) auto 18px;gap:5px;padding:9px 2px}.run-upcoming-expanded{padding-left:66px;padding-right:2px}.run-upcoming-summary-main strong{font-size:11px}.run-upcoming-toggle{font-size:9px;padding:4px 5px}}
+
+
+/* v46 – Nachholbare Einheiten und gespeicherte Dehnroutinen */
+.history-overdue-card{margin:14px 0}
+.history-overdue-card>.entry-heading,.run-stretch-history-card>.entry-heading{margin-bottom:7px}
+.history-overdue-group{display:grid;gap:7px;margin-top:12px}
+.history-overdue-group>strong{font-size:12px;color:var(--text)}
+.history-overdue-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.history-overdue-meta,.history-overdue-description{display:grid;gap:3px;min-width:0}
+.history-overdue-type{font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.history-overdue-meta>strong,.history-overdue-description>strong{font-size:12px;line-height:1.35}
+.history-overdue-meta>small,.history-overdue-description>small{font-size:10px;line-height:1.4;color:var(--muted)}
+.history-overdue-row>.secondary-button{grid-column:2;grid-row:1 / span 2;white-space:nowrap;min-height:38px;padding:8px 11px;font-size:11px}
+.run-stretch-history-card{margin-top:14px}
+.run-stretch-history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.run-stretch-history-row>div{display:grid;gap:3px}
+.run-stretch-history-row strong{font-size:12px}
+.run-stretch-history-row small{font-size:10px;color:var(--muted)}
+.run-stretch-history-done{font-size:10px;font-weight:850;color:#45c78a;white-space:nowrap}
+.calendar-dot-stretch{background:#a77be8}
+.calendar-event-stretch{border-left:3px solid #a77be8}
+@media(max-width:520px){
+ .history-overdue-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .history-overdue-row>.secondary-button{padding:7px 8px;font-size:10px}
+ .run-stretch-history-row{align-items:flex-start}
+ .run-stretch-history-done{font-size:9px}
+}

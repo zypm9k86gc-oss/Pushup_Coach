@@ -341,3 +341,11 @@ Wenn Safari-Website-Daten gelöscht werden, können auch diese App-Daten verlore
 - Pexels-Bilder werden nach dem ersten Online-Laden im Service-Worker-Cache gespeichert und stehen danach auch offline zur Verfügung.
 - Bestehende Trainingsdaten, Testdaten und der localStorage-Schlüssel bleiben erhalten.
 - App-, Asset- und Service-Worker-Version auf v45 angehoben.
+
+
+## Update v46 – Kalender-Verschieben, Nachholen und Dehn-Historie
+- Der Button „Verschieben“ öffnet direkt die Datumsauswahl. Die Auswahl wird nach Bestätigung gespeichert; der Absagegrund bleibt nur für Absagen verpflichtend. Kraft- und Laufeinheiten prüfen jeweils ihre eigenen Plan-Enddaten und Trainingstage.
+- Versäumte, nicht erledigte Kraft- und Laufeinheiten werden in der Historie unter „Offene Einheiten zum Nachholen“ geführt. „Nachholen“ öffnet gezielt die ausgewählte Einheit.
+- Die Kraft-Trainingsauswahl arbeitet offene Einheiten chronologisch ab und lässt ältere, noch nicht erledigte Termine nicht mehr hinter dem letzten fälligen Termin verschwinden.
+- Eine Dehnroutine wird als vollständig gespeichert, sobald alle fünf Übungen abgehakt sind. Das Erledigungsdatum erscheint auf der Laufseite, in der Historie und als Kalendereintrag.
+- Bestehende Trainingsdaten und der Local-Storage-Schlüssel bleiben erhalten. Service-Worker- und Asset-Version auf v46 angehoben.
