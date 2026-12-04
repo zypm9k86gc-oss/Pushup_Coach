@@ -891,6 +891,7 @@ function save(){
   }catch(error){primarySaveError="Trainingsdaten konnten nicht gespeichert werden. Bitte sofort eine externe Sicherung erstellen.";renderBackupSummary();queueDailyBackup(serialized);throw error;}
   queueDailyBackup(serialized);
   renderBackupSummary();
+  window.scheduleSuperPaulCloudSync?.();
 }
 
 function rollover(){
@@ -1866,7 +1867,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:54,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:55,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");

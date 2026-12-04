@@ -1,0 +1,177 @@
+/* Super Paul: opt-in, versioned cloud backup. No secret/service-role key. */
+(function(){
+"use strict";
+const URL="https://mifsmdwtzeyyahkrvhsv.supabase.co";
+const KEY="sb_publishable_sptirg9hLhNkK4otj-sfXQ_DucVcuA3";
+const SDK="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1";
+const META="superPaul.cloudMeta.v1";
+let client=null,session=null,timer=null,busy=false,pending=false,decision=null,loading=null;
+const el=id=>document.getElementById(id);
+function meta(){try{return JSON.parse(localStorage.getItem(META)||"{}")||{};}catch(e){return {};}}
+function setMeta(m){localStorage.setItem(META,JSON.stringify(m));}
+function status(s){el("cloudStatus").textContent=s;}
+function ui(){
+ const signed=!!session,owner=meta().owner,wrong=signed&&owner&&owner!==session.user.id;
+ el("cloudAccount").textContent=signed?(session.user.email||"Angemeldet"):"Nicht angemeldet";
+ el("cloudAuthForm").hidden=signed;
+ el("cloudSignedIn").hidden=!signed;
+ el("cloudDecision").hidden=!(signed&&!wrong&&decision);
+ el("cloudUseLocal").hidden=!decision;
+ el("cloudUseRemote").hidden=!decision||!decision.remote;
+ el("cloudDecisionText").textContent=decision?decision.message:"";
+ el("cloudLastSync").textContent=meta().lastSync?backupDateLabel(meta().lastSync):"Noch nicht synchronisiert";
+ el("cloudRevision").textContent=meta().revision?String(meta().revision):"–";
+ ["cloudSyncNow","cloudUseLocal","cloudUseRemote","cloudSignOut"].forEach(id=>el(id).disabled=busy);
+ el("cloudSyncNow").disabled=busy||!!wrong;
+ if(wrong)status("Dieses Gerät ist bereits mit einem anderen Konto verbunden. Melde dich mit dem ursprünglichen Konto an. Es werden keine Trainingsdaten übertragen.");
+}
+function canonical(value){
+ if(Array.isArray(value))return "["+value.map(canonical).join(",")+"]";
+ if(value&&typeof value==="object")return "{"+Object.keys(value).sort().filter(k=>value[k]!==undefined).map(k=>JSON.stringify(k)+":"+canonical(value[k])).join(",")+"}";
+ return JSON.stringify(value);
+}
+async function digest(value){
+ const bytes=new TextEncoder().encode(canonical(value));
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+}
+function meaningful(value){
+ const maps=["kneeSets","kneeDone","sessionActions","runDone","runStretchDone","runStretchDoneAt"];
+ return !!(value.todayPushups||value.todayPlank||value.todayBestSinglePlank||value.records?.length||value.runBenchmarks?.length||maps.some(k=>Object.keys(value[k]||{}).length)||value.planControl?.paused||value.planControl?.resumeDate);
+}
+function syncPlan(m,localHash,remoteHash,remoteRevision,localHasData){
+ if(!remoteRevision)return "initial";
+ if(localHash===remoteHash)return "same";
+ if(!m.revision)return localHasData?"conflict":"pull";
+ if(m.revision===remoteRevision)return m.hash===localHash?"same":"push";
+ if(m.hash===localHash)return "pull";
+ return "conflict";
+}
+async function getClient(){
+ if(client)return client;
+ if(!navigator.onLine)throw Error("Offline");
+ if(!loading)loading=(async()=>{
+   if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{
+     const script=document.createElement("script");script.src=SDK;script.async=true;
+     script.onload=resolve;script.onerror=()=>{script.remove();reject(Error("Anmeldedienst nicht erreichbar"));};document.head.append(script);
+   });
+   client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"superPaul.cloudAuth.v1"}});
+   client.auth.onAuthStateChange((_event,next)=>{
+     const changed=session?.user.id!==next?.user.id;
+     session=next;if(changed)decision=null;ui();
+     if(next)setTimeout(()=>schedule(0),0);
+   });
+   const result=await client.auth.getSession();if(result.error)throw result.error;session=result.data.session;ui();
+   return client;
+ })().catch(e=>{loading=null;throw e;});
+ return loading;
+}
+function assertAccount(id){
+ if(!session||session.user.id!==id||(meta().owner&&meta().owner!==id))throw Error("Konto gewechselt");
+}
+async function latest(id){
+ const result=await client.from("training_snapshots").select("revision,data,created_at").eq("user_id",id).order("revision",{ascending:false}).limit(1).maybeSingle();
+ if(result.error)throw result.error;
+ if(result.data&&!validTrainingState(result.data.data))throw Error("Cloud-Daten sind ungültig");
+ return result.data;
+}
+async function remember(id,row,hash){
+ assertAccount(id);
+ setMeta({owner:id,revision:row.revision,hash,lastSync:new Date().toISOString()});
+ decision=null;status("Synchronisiert · Cloud-Version "+row.revision);ui();
+}
+async function upload(id,remote,snapshot,hash){
+ assertAccount(id);
+ const revision=(remote?.revision||0)+1;
+ const result=await client.from("training_snapshots").insert({user_id:id,revision,data:snapshot}).select("revision,created_at").single();
+ if(result.error){if(result.error.code==="23505"){pending=true;status("Neuer Cloud-Stand erkannt. Abgleich wird wiederholt.");return;}throw result.error;}
+ await remember(id,result.data,hash);
+ if(canonical(state)!==canonical(snapshot))pending=true;
+}
+async function adopt(id,remote,expectedLocal){
+ assertAccount(id);
+ if(canonical(state)!==expectedLocal){pending=true;return;}
+ if(meaningful(state)){
+   await backupQueue;
+   await putLocalBackup(makeLocalBackupRecord(JSON.stringify(state),"restore"));
+ }
+ assertAccount(id);
+ if(canonical(state)!==expectedLocal){pending=true;return;}
+ const next={...initialTrainingState(),...JSON.parse(JSON.stringify(remote.data))};
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+ state=next;backupLoadOK=true;backupHadPrimary=true;primarySaveError="";
+ normalizeStretchState();ensurePlanControl();rollover();ensureRecordIds();save();
+ const snapshot=JSON.parse(JSON.stringify(state)),hash=await digest(snapshot);
+ await remember(id,remote,hash);
+ render();renderKnee();renderRunning();refreshBackupPanel();
+ if(canonical(state)!==canonical(snapshot))pending=true;
+}
+async function run(choice=null){
+ if(busy){pending=true;return;}
+ if(!navigator.onLine){status("Offline · Änderungen bleiben lokal gespeichert.");return;}
+ if(!session){status("Bitte anmelden, um die Cloud-Sicherung zu aktivieren.");return;}
+ const id=session.user.id,m=meta();
+ if(m.owner&&m.owner!==id){ui();return;}
+ busy=true;pending=false;ui();status("Cloud-Abgleich läuft …");
+ try{
+   const remote=await latest(id);assertAccount(id);
+   const snapshot=JSON.parse(JSON.stringify(state)),serialized=canonical(snapshot);
+   const localHash=await digest(snapshot),remoteHash=remote?await digest(remote.data):null;
+   assertAccount(id);
+   if(!backupLoadOK&&choice!=="remote"){
+     decision=remote?{remote,message:"Lokale Daten sind nicht lesbar. Übernimm den gesicherten Cloud-Stand."}:null;
+     status("Lokaler Speicher ist nicht lesbar. Kein automatischer Upload.");return;
+   }
+   if(canonical(state)!==serialized){pending=true;return;}
+   if(choice&&decision&&(decision.remote?.revision||0)!==(remote?.revision||0)){
+     decision={remote,message:"Der Cloud-Stand hat sich inzwischen geändert. Bitte erneut entscheiden."};return;
+   }
+   if(choice==="local"){
+     if(!backupLoadOK)throw Error("Lokaler Speicher nicht lesbar");
+     await upload(id,remote,snapshot,localHash);return;
+   }
+   if(choice==="remote"&&remote){await adopt(id,remote,serialized);return;}
+   const plan=syncPlan(m,localHash,remoteHash,remote?.revision||0,meaningful(snapshot));
+   if(plan==="same"){await remember(id,remote,localHash);return;}
+   if(plan==="push"){await upload(id,remote,snapshot,localHash);return;}
+   if(plan==="pull"){await adopt(id,remote,serialized);return;}
+   decision={remote,message:plan==="initial"?"Noch kein Cloud-Backup. Sichere jetzt die Trainingsdaten dieses Geräts.":"Lokaler und Cloud-Stand unterscheiden sich. Wähle bewusst, welcher Stand übernommen wird; die andere Version bleibt gesichert."};
+   status(plan==="initial"?"Erstsicherung erforderlich.":"Synchronisation wartet auf deine Entscheidung.");
+ }catch(e){console.warn("Super Paul Cloud",e);status("Cloud-Sicherung nicht möglich: "+(e.message||"Verbindung prüfen")+". Lokale Daten bleiben erhalten.");}
+ finally{busy=false;ui();if(pending)schedule(1000);}
+}
+function schedule(delay=2000){
+ clearTimeout(timer);
+ if(!session)return;
+ timer=setTimeout(()=>run(),delay);
+}
+window.scheduleSuperPaulCloudSync=()=>schedule();
+async function auth(mode){
+ const email=el("cloudEmail").value.trim(),password=el("cloudPassword").value;
+ if(!email||password.length<8){status("Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.");return;}
+ el("cloudLogin").disabled=el("cloudRegister").disabled=true;
+ try{
+   const c=await getClient();
+   const result=mode==="register"?await c.auth.signUp({email,password,options:{emailRedirectTo:"https://zypm9k86gc-oss.github.io/Pushup_Coach/"}}):await c.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   el("cloudPassword").value="";
+   if(result.data.session){session=result.data.session;ui();schedule(0);}
+   else status("Registrierung angefragt. Bestätige deine E-Mail und melde dich danach hier an.");
+ }catch(e){status("Anmeldung fehlgeschlagen: "+(e.message||"Verbindung prüfen"));}
+ finally{el("cloudLogin").disabled=el("cloudRegister").disabled=false;}
+}
+el("cloudAuthForm").addEventListener("submit",e=>{e.preventDefault();auth("login");});
+el("cloudRegister").addEventListener("click",()=>auth("register"));
+el("cloudSyncNow").addEventListener("click",()=>run());
+el("cloudUseLocal").addEventListener("click",()=>{if(confirm("Den lokalen Trainingsstand als neue Cloud-Version sichern? Frühere Cloud-Versionen bleiben erhalten."))run("local");});
+el("cloudUseRemote").addEventListener("click",()=>{if(confirm("Den Cloud-Stand auf diesem Gerät übernehmen? Der bisherige lokale Stand wird vorher gesichert."))run("remote");});
+el("cloudSignOut").addEventListener("click",async()=>{
+ if(!confirm("Abmelden? Deine lokalen Trainingsdaten bleiben auf diesem Gerät."))return;
+ try{await client.auth.signOut({scope:"local"});session=null;decision=null;status("Abgemeldet · lokale Speicherung bleibt aktiv.");ui();}catch(e){status("Abmeldung fehlgeschlagen.");}
+});
+window.addEventListener("online",()=>{getClient().then(()=>schedule(0)).catch(()=>status("Cloud nicht erreichbar."));});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(session)schedule(0);else getClient().catch(()=>{});}});
+setInterval(()=>{if(document.visibilityState==="visible"&&session&&!decision)schedule(0);},60000);
+ui();
+getClient().then(()=>{if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
+})();

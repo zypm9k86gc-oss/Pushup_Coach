@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=54" rel="manifest"/>
-<link href="favicon-32.png?v=54" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=54" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=54" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=54" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=55" rel="manifest"/>
+<link href="favicon-32.png?v=55" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=55" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=55" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=55" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=54"></script>
+<script src="push-config.js?v=55"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -286,7 +286,14 @@
 </div>
 <div aria-live="polite" class="backup-status" id="pushStatus"></div>
 </section><h2>Datensicherheit</h2><section class="card backup-card" id="dataSecurityCard">
-<div class="entry-heading">Automatische Sicherung</div>
+<div class="entry-heading">Cloud-Sicherung · Supabase</div>
+<p class="entry-note">Melde dich auf iPhone und Mac mit demselben Konto an. Trainingsstände werden bei Verbindung automatisch synchronisiert. Die App bleibt offline nutzbar.</p>
+<dl class="backup-metadata"><dt>Konto</dt><dd id="cloudAccount">–</dd><dt>Letzter Cloud-Abgleich</dt><dd id="cloudLastSync">–</dd><dt>Cloud-Version</dt><dd id="cloudRevision">–</dd></dl>
+<form id="cloudAuthForm" class="cloud-auth"><label for="cloudEmail">E-Mail</label><input id="cloudEmail" type="email" autocomplete="username" required><label for="cloudPassword">Passwort</label><input id="cloudPassword" type="password" minlength="8" autocomplete="current-password" required><div class="backup-actions"><button class="primary" type="submit" id="cloudLogin">Anmelden</button><button type="button" class="secondary-button" id="cloudRegister">Konto erstellen</button></div></form>
+<div id="cloudSignedIn" hidden><div class="backup-actions"><button type="button" class="primary" id="cloudSyncNow">Jetzt synchronisieren</button><button type="button" class="secondary-button" id="cloudSignOut">Abmelden</button></div>
+<div id="cloudDecision" class="cloud-decision" hidden><p id="cloudDecisionText"></p><div class="backup-actions"><button id="cloudUseLocal" type="button" class="primary">Lokalen Stand sichern</button><button id="cloudUseRemote" type="button" class="secondary-button">Cloud-Stand übernehmen</button></div></div></div>
+<p id="cloudStatus" class="backup-status" role="status" aria-live="polite"></p>
+<div class="backup-section"><div class="entry-heading">Automatische lokale Sicherung</div></div>
 <p class="entry-note">Trainingsdaten werden bei Änderungen sofort gespeichert. Super Paul hält bei App-Nutzung bis zu 30 Kalendertage lokaler Tagesbackups vor.</p>
 <dl class="backup-metadata"><dt>Letzte Speicherung</dt><dd id="backupLastSaved">–</dd><dt>Letztes Tagesbackup</dt><dd id="backupLastAutomatic">–</dd><dt>Speicherschutz</dt><dd id="backupPersistence">–</dd><dt>Externe Sicherung bestätigt</dt><dd id="backupLastExternal">–</dd></dl>
 <p id="backupAutomaticError" class="backup-status error" role="alert" hidden></p>
@@ -368,7 +375,8 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
+<script src="cloud.js?v=55"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
