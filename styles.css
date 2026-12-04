@@ -1003,3 +1003,12 @@ html[data-theme="light"] .stretch-item strong{color:var(--text)}html[data-theme=
  .run-stretch-history-row{align-items:flex-start}
  .run-stretch-history-done{font-size:9px}
 }
+
+/* v52: additional stretches and saved routine details */
+.stretch-item.stretch-item-text{grid-template-columns:18px minmax(0,1fr);align-items:start;gap:10px}
+.run-stretch-history-detail summary{cursor:pointer;list-style:none}
+.run-stretch-history-detail summary::-webkit-details-marker{display:none}
+.run-stretch-history-detail summary::after{content:"⌄";color:var(--muted);flex-shrink:0}
+.run-stretch-history-detail[open] summary::after{content:"⌃"}
+.run-stretch-history-partial{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+.stretch-history-list{margin:0 0 10px;padding-left:22px;font-size:12px;line-height:1.55;color:var(--muted)}

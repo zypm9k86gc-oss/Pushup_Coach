@@ -83,8 +83,50 @@ const RUN_STRETCHES=[
 {id:"quadriceps",name:"Quadrizeps im Stand",detail:"Ferse Richtung Gesäß führen, Knie nebeneinander halten · 30 Sekunden je Seite",image:"https://images.pexels.com/photos/7879934/pexels-photo-7879934.jpeg?auto=compress&cs=tinysrgb&w=480"},
 {id:"hamstring",name:"Beinrückseite",detail:"Ein Bein leicht gestreckt nach vorn, Hüfte nach hinten schieben · 30 Sekunden je Seite",image:"https://images.pexels.com/photos/6926025/pexels-photo-6926025.jpeg?auto=compress&cs=tinysrgb&w=480"},
 {id:"glute",name:"Gesäß / Figure-4",detail:"Im Liegen Knöchel über das andere Knie legen und das Bein sanft heranziehen · 30 Sekunden je Seite",image:"https://images.pexels.com/photos/8172911/pexels-photo-8172911.jpeg?auto=compress&cs=tinysrgb&w=480"},
-{id:"calf",name:"Wade an der Wand",detail:"Hinteres Bein gestreckt halten, Ferse am Boden lassen; danach leicht gebeugtes Knie · 30 Sekunden je Variante",image:"https://images.pexels.com/photos/4853031/pexels-photo-4853031.jpeg?auto=compress&cs=tinysrgb&w=480"}
+{id:"calf",name:"Wade an der Wand",detail:"Hinteres Bein gestreckt halten, Ferse am Boden lassen; danach leicht gebeugtes Knie · 30 Sekunden je Variante",image:"https://images.pexels.com/photos/4853031/pexels-photo-4853031.jpeg?auto=compress&cs=tinysrgb&w=480"},
+{id:"adductors",name:"Oberschenkelinnenseite / Schmetterling",detail:"Im Sitzen Fußsohlen zusammenbringen, Knie entspannt nach außen sinken lassen. Nicht auf die Knie drücken · 30 Sekunden"},
+{id:"hip-rotation",name:"Hüftrotation im 90/90-Sitz",detail:"Beide Knie bequem anwinkeln, ein Bein vorn und eines seitlich. Oberkörper sanft über das vordere Bein neigen · 30 Sekunden je Seite"},
+{id:"foot-sole",name:"Fußsohle und Zehen",detail:"Im Sitzen einen Fuß auf das andere Knie legen. Zehen sanft zum Schienbein ziehen, bis die Fußsohle leicht gedehnt wird · 20–30 Sekunden je Fuß"},
+{id:"lateral-trunk",name:"Seitliche Rumpfmuskulatur",detail:"Im Stand einen Arm über den Kopf führen und den Oberkörper leicht zur Gegenseite neigen. Becken ruhig halten · 30 Sekunden je Seite"},
+{id:"chest",name:"Brust und Schultervorderseite",detail:"Unterarm locker an einen Türrahmen legen, Oberkörper sanft wegdrehen. Schulter nicht hochziehen · 30 Sekunden je Seite"}
 ];
+const LEGACY_STRETCH_COUNT=5;
+function normalizeStretchState(){
+  state.runStretchDone=state.runStretchDone||{};
+  state.runStretchDoneAt=state.runStretchDoneAt||{};
+  state.runStretchUpdatedAt=state.runStretchUpdatedAt||{};
+  state.runStretchRoutineSize=state.runStretchRoutineSize||{};
+  RUN_SESSIONS.forEach(function(session){
+    const id=session.id,values=state.runStretchDone[id]||{};
+    const legacyComplete=RUN_STRETCHES.slice(0,LEGACY_STRETCH_COUNT).every(function(x){return values[x.id]===true;});
+    if(!state.runStretchRoutineSize[id]&&legacyComplete&&state.runStretchDoneAt[id])state.runStretchRoutineSize[id]=LEGACY_STRETCH_COUNT;
+    if(!state.runStretchRoutineSize[id]&&legacyComplete&&!RUN_STRETCHES.slice(LEGACY_STRETCH_COUNT).some(function(x){return values[x.id]===true;})){
+      state.runStretchRoutineSize[id]=LEGACY_STRETCH_COUNT;
+      state.runStretchDoneAt[id]=state.runStretchDoneAt[id]||(state.runDone&&state.runDone[id]&&state.runDone[id].completedDate)||session.date;
+    }
+  });
+}
+function stretchRoutineItems(id){
+  const count=state.runStretchRoutineSize&&state.runStretchRoutineSize[id];
+  return count===LEGACY_STRETCH_COUNT?RUN_STRETCHES.slice(0,LEGACY_STRETCH_COUNT):RUN_STRETCHES;
+}
+function stretchProgress(id){
+  const items=stretchRoutineItems(id),values=(state.runStretchDone||{})[id]||{};
+  const checked=items.filter(function(x){return values[x.id]===true;});
+  return {items:items,checked:checked,count:checked.length,total:items.length,complete:checked.length===items.length};
+}
+function storeStretchProgress(id,exerciseId,checked,date){
+  normalizeStretchState();
+  if(!RUN_SESSIONS.some(function(s){return s.id===id;})||!stretchRoutineItems(id).some(function(x){return x.id===exerciseId;}))return false;
+  state.runStretchRoutineSize[id]=stretchRoutineItems(id).length;
+  state.runStretchDone[id]=state.runStretchDone[id]||{};
+  state.runStretchDone[id][exerciseId]=checked;
+  state.runStretchUpdatedAt[id]=date;
+  const progress=stretchProgress(id);
+  if(progress.complete)state.runStretchDoneAt[id]=state.runStretchDoneAt[id]||date;
+  else delete state.runStretchDoneAt[id];
+  return true;
+}
 function addDateKey(key,days){const d=new Date(key+"T12:00:00");d.setDate(d.getDate()+days);return dateKeyFromDate(d);}
 function getSessionAction(type,key){return (state.sessionActions||{})[type+":"+key]||null;}
 function effectiveStrengthEntries(){
@@ -179,7 +221,7 @@ function calendarEvents(){
     const done=!!(state.runDone&&state.runDone[session.id]&&state.runDone[session.id].done);
     events.push({date:actualDate,category:"run",title:session.title,detail:formatRunKm(session.km)+" · "+session.detail,status:done?"done":(actualDate<today?"overdue":"planned"),sessionKey:session.id,moved:!!(action&&action.status==="moved"),sourceDate:session.date,reason:action&&action.reason,race:session.race,benchmark:session.benchmark});
     const stretchDate=state.runStretchDoneAt&&state.runStretchDoneAt[session.id];
-    if(stretchDate)events.push({date:stretchDate,category:"stretch",title:"Dehnroutine erledigt",detail:"5 von 5 Dehnübungen nach dem Lauf vom "+fmtDateDE(session.date),status:"done",sourceDate:session.date});
+    if(stretchDate)events.push({date:stretchDate,category:"stretch",title:"Dehnroutine erledigt",detail:stretchProgress(session.id).count+" von "+stretchProgress(session.id).total+" Dehnübungen nach dem Lauf vom "+fmtDateDE(actualDate),status:"done",sourceDate:session.date});
   });
   return events.sort(function(a,b){if(a.date!==b.date)return a.date.localeCompare(b.date);const order={strength:0,stability:1,run:2,stretch:3};return (order[a.category]||0)-(order[b.category]||0);});
 }
@@ -298,14 +340,17 @@ function renderRunBenchmarkChart(records){
 }
 function renderRunStretchHistory(){
   const box=document.querySelector("#runStretchHistory");if(!box)return;
-  state.runStretchDoneAt=state.runStretchDoneAt||{};
-  const records=Object.keys(state.runStretchDoneAt).map(function(id){
-    const session=RUN_SESSIONS.find(function(item){return item.id===id;});
-    return session?{id:id,session:session,date:state.runStretchDoneAt[id]}:null;
-  }).filter(Boolean).sort(function(a,b){return b.date.localeCompare(a.date);});
+  normalizeStretchState();
+  const records=RUN_SESSIONS.map(function(session){
+    const id=session.id,progress=stretchProgress(id),action=getSessionAction("run",id);
+    const scheduled=action&&action.status==="moved"?action.newDate:session.date;
+    const date=state.runStretchDoneAt[id]||state.runStretchUpdatedAt[id]||null;
+    return progress.count?{session:session,date:date,scheduled:scheduled,progress:progress}:null;
+  }).filter(Boolean).sort(function(a,b){return (b.date||b.scheduled).localeCompare(a.date||a.scheduled);});
   box.innerHTML=records.length?records.map(function(item){
-    return '<article class="run-stretch-history-row"><div><strong>'+fmtDateDE(item.date)+'</strong><small>Zu Lauf vom '+fmtDateDE(item.session.date)+'</small></div><span class="run-stretch-history-done">✓ 5/5 Dehnübungen</span></article>';
-  }).join(""):'<p class="entry-note">Noch keine vollständigen Dehnroutinen gespeichert. Sobald alle fünf Übungen abgehakt sind, erscheint die Routine hier.</p>';
+    const p=item.progress;
+    return '<details class="run-stretch-history-detail"><summary class="run-stretch-history-row"><div><strong>'+(item.date?fmtDateDE(item.date):"Datum nicht erfasst")+'</strong><small>Zu Lauf vom '+fmtDateDE(item.scheduled)+'</small></div><span class="'+(p.complete?"run-stretch-history-done":"run-stretch-history-partial")+'">'+(p.complete?"✓ ":"")+p.count+'/'+p.total+' Dehnübungen</span></summary><ul class="stretch-history-list">'+p.checked.map(function(x){return '<li>'+x.name+'</li>';}).join("")+'</ul></details>';
+  }).join(""):'<p class="entry-note">Noch keine Dehnübungen gespeichert. Jede abgehakte Übung erscheint automatisch hier.</p>';
 }
 function renderRunBenchmarkHistory(){
   state.runBenchmarks=Array.isArray(state.runBenchmarks)?state.runBenchmarks:[];
@@ -330,14 +375,14 @@ function renderRunBenchmarkHistory(){
 function renderRunning(){
   const main=document.querySelector("#runningTodayCard");if(!main)return;
   renderRunHeartRateZones();
-  state.runDone=state.runDone||{};state.runStretchDone=state.runStretchDone||{};
+  state.runDone=state.runDone||{};normalizeStretchState();
   const today=todayKey(),entries=effectiveRunEntries();
   const due=entries.filter(function(s){return s.scheduledDate<=today&&!(state.runDone[s.id]&&state.runDone[s.id].done);});
   const future=entries.filter(function(s){return s.scheduledDate>today&&!(state.runDone[s.id]&&state.runDone[s.id].done);});
   const active=entries.find(function(s){return s.id===state.activeRunSessionId;});
   const activeDone=active&&state.runDone[active.id]&&state.runDone[active.id].done&&state.runDone[active.id].completedDate===today;
   const activeOpen=active&&!(state.runDone[active.id]&&state.runDone[active.id].done);
-  const selected=activeOpen?active:(due.length?due[0]:(activeDone?active:(future[0]||null)));
+  const selected=activeOpen||activeDone?active:(due.length?due[0]:(future[0]||null));
   const doneCount=RUN_SESSIONS.filter(function(s){return state.runDone[s.id]&&state.runDone[s.id].done;}).length;
   const doneKm=RUN_SESSIONS.reduce(function(sum,s){return sum+(state.runDone[s.id]&&state.runDone[s.id].done?(Number(state.runDone[s.id].km)||s.km):0);},0);
   const stats=document.querySelector("#runningStats");
@@ -370,10 +415,11 @@ function renderRunning(){
         (isDone?'<p class="run-complete-note">Erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+sessionActionButtons("run",selected.id)+'</div>')+'</div>';
     }
     if(stretchBox){
-      const values=state.runStretchDone[selected.id]||{},completed=RUN_STRETCHES.filter(function(x){return values[x.id]===true;}).length;
-      const stretchDoneAt=state.runStretchDoneAt&&state.runStretchDoneAt[selected.id];
-      stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jeweils beide Seiten ausführen. Fortschritt: <strong>'+completed+'/'+RUN_STRETCHES.length+'</strong>'+(stretchDoneAt?' · ✓ vollständig erledigt am '+fmtDateDE(stretchDoneAt):"")+'</div>'+
-        RUN_STRETCHES.map(function(x){return '<label class="stretch-item"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(values[x.id]===true?"checked":"")+'><img class="stretch-illustration" src="'+x.image+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>';}).join("")+
+      const values=state.runStretchDone[selected.id]||{},progress=stretchProgress(selected.id);
+      const stretchDoneAt=state.runStretchDoneAt[selected.id];
+      stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jede Übung wird automatisch gespeichert. Fortschritt: <strong>'+progress.count+'/'+progress.total+'</strong>'+(stretchDoneAt?' · ✓ vollständig erledigt am '+fmtDateDE(stretchDoneAt):"")+'</div>'+
+        progress.items.map(function(x){return '<label class="stretch-item'+(x.image?'':' stretch-item-text')+'"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(values[x.id]===true?"checked":"")+'>'+(x.image?'<img class="stretch-illustration" src="'+x.image+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'<span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>';}).join("")+
+        '<p class="entry-note" role="status">'+(progress.count?'✓ '+progress.count+' von '+progress.total+' Übungen lokal gespeichert.':'Noch keine Übungen abgehakt.')+'</p>'+
         '<small class="stretch-photo-credit">Fotos: Ketut Subiyanto, MART PRODUCTION, Pavel Danilyuk und RDNE Stock project · <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels-Lizenz</a></small>';
     }
   }
@@ -556,14 +602,9 @@ document.querySelector("#sessionActionDialog")?.addEventListener("click",functio
 document.addEventListener("change",function(event){
   const input=event.target.closest("[data-run-stretch]");if(!input)return;
   const sessionId=input.dataset.sessionId;
-  state.runStretchDone=state.runStretchDone||{};
-  state.runStretchDoneAt=state.runStretchDoneAt||{};
-  state.runStretchDone[sessionId]=state.runStretchDone[sessionId]||{};
-  state.runStretchDone[sessionId][input.dataset.stretchId]=input.checked;
-  const complete=RUN_STRETCHES.every(function(item){return state.runStretchDone[sessionId][item.id]===true;});
-  if(complete)state.runStretchDoneAt[sessionId]=todayKey();
-  else delete state.runStretchDoneAt[sessionId];
-  save();renderRunning();renderRunStretchHistory();renderCalendar();
+  if(storeStretchProgress(sessionId,input.dataset.stretchId,input.checked,todayKey())){
+    save();renderRunning();renderRunStretchHistory();renderCalendar();
+  }
 });
 function resetRunBenchmarkForm(preferredDate){
   const form=document.querySelector("#runBenchmarkForm");if(!form)return;
@@ -763,6 +804,8 @@ let state = {
   runDone: {},
   runStretchDone: {},
   runStretchDoneAt: {},
+  runStretchUpdatedAt: {},
+  runStretchRoutineSize: {},
   runBenchmarks: [],
   activeRunSessionId: null,
   activeStrengthSessionDate: null
@@ -827,18 +870,9 @@ function load(){
   ensurePlanControl();
   state.sessionActions=state.sessionActions||{};
   state.runDone=state.runDone||{};
-  state.runStretchDone=state.runStretchDone||{};
-  state.runStretchDoneAt=state.runStretchDoneAt||{};
+  normalizeStretchState();
   state.activeStrengthSessionDate=state.activeStrengthSessionDate||null;
   state.runBenchmarks=Array.isArray(state.runBenchmarks)?state.runBenchmarks:[];
-  RUN_SESSIONS.forEach(function(session){
-    const values=state.runStretchDone[session.id]||{};
-    const complete=RUN_STRETCHES.every(function(item){return values[item.id]===true;});
-    if(complete&&!state.runStretchDoneAt[session.id]){
-      state.runStretchDoneAt[session.id]=(state.runDone[session.id]&&state.runDone[session.id].completedDate)||session.date||todayKey();
-    }
-    if(!complete&&state.runStretchDoneAt[session.id])delete state.runStretchDoneAt[session.id];
-  });
   rollover();
   ensureRecordIds();
 }
@@ -1703,7 +1737,7 @@ if ("serviceWorker" in navigator) {
 function makeBackupPayload(){
   return {
     app: "Super Paul",
-    version: 45,
+    version: 52,
     exportedAt: new Date().toISOString(),
     storageKey: "pushupPlankCoach.v2",
     data: state
@@ -1754,6 +1788,7 @@ document.querySelector("#importBackupFile")?.addEventListener("change", async (e
     if(!ok){ event.target.value=""; return; }
 
     state=parsed.data;
+    normalizeStretchState();
     localStorage.setItem("pushupPlankCoach.v2", JSON.stringify(state));
     setBackupStatus("Backup erfolgreich wiederhergestellt.");
     event.target.value="";
