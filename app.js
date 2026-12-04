@@ -121,6 +121,12 @@ function renderStrengthActions(open){
     if(action&&action.reason)html+='<p class="session-action-note">Grund: '+action.reason+'</p>';
     html+=sessionActionButtons("strength",key)+'</div>';
   }
+  const upcoming=candidates.filter(function(x){return x.date>=today&&(!target||(x.sourceDate||x.date)!==(target.sourceDate||target.date))&&!workoutProgress(x).done;}).slice(0,4);
+  if(upcoming.length){
+    html+='<div class="session-action-panel"><div class="session-action-heading">Weitere Krafttrainings</div>'+upcoming.map(function(x){
+      return '<details class="run-upcoming-detail"><summary>'+formatRunShortDate(x.date)+' · Krafttraining</summary><p class="session-action-note">'+x.pushups+' Liegestütze · '+fmtTime(x.plank)+' Plank</p>'+sessionActionButtons("strength",x.sourceDate||x.date)+'</details>';
+    }).join("")+'</div>';
+  }
   const todayEntry=activePlanEntries().find(function(x){return x.date===today;});
   const todayAction=todayEntry?getSessionAction("strength",todayEntry.date):null;
   if(todayAction&&todayAction.status==="cancelled"){
@@ -147,7 +153,7 @@ function calendarEvents(){
   activePlanEntries().forEach(function(item){
     const action=getSessionAction("strength",item.date);
     if(action&&action.status==="cancelled"){
-      events.push({date:item.date,category:"strength",title:action.replacedBy?"Krafttraining ersetzt":"Krafttraining abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
+      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Krafttraining ersetzt":"Krafttraining abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:item.date;
@@ -155,7 +161,7 @@ function calendarEvents(){
     const progress=workoutProgress(effective);
     let status=progress.done?"done":(actualDate<today?"overdue":"planned");
     if(isPlanPaused()&&actualDate>=today)status="paused";
-    events.push({date:actualDate,category:"strength",title:"Krafttraining",detail:item.pushups+" Liegestütze · "+fmtTime(item.plank)+" Plank",status:status,moved:!!(action&&action.status==="moved"),sourceDate:item.date,reason:action&&action.reason});
+    events.push({date:actualDate,category:"strength",title:"Krafttraining",detail:item.pushups+" Liegestütze · "+fmtTime(item.plank)+" Plank",status:status,sessionKey:item.date,moved:!!(action&&action.status==="moved"),sourceDate:item.date,reason:action&&action.reason});
     const knee=kneePlanFor(item.date);
     if(knee&&knee.exercises&&knee.exercises.length){
       let done=false;
@@ -166,12 +172,12 @@ function calendarEvents(){
   RUN_SESSIONS.forEach(function(session){
     const action=getSessionAction("run",session.id);
     if(action&&action.status==="cancelled"){
-      events.push({date:session.date,category:"run",title:session.title+(action.replacedBy?" · ersetzt":" · abgesagt"),detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
+      events.push({date:action.replacedDate||session.date,category:"run",title:session.title+(action.replacedBy?" · ersetzt":" · abgesagt"),detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:session.date;
     const done=!!(state.runDone&&state.runDone[session.id]&&state.runDone[session.id].done);
-    events.push({date:actualDate,category:"run",title:session.title,detail:formatRunKm(session.km)+" · "+session.detail,status:done?"done":(actualDate<today?"overdue":"planned"),moved:!!(action&&action.status==="moved"),sourceDate:session.date,reason:action&&action.reason,race:session.race,benchmark:session.benchmark});
+    events.push({date:actualDate,category:"run",title:session.title,detail:formatRunKm(session.km)+" · "+session.detail,status:done?"done":(actualDate<today?"overdue":"planned"),sessionKey:session.id,moved:!!(action&&action.status==="moved"),sourceDate:session.date,reason:action&&action.reason,race:session.race,benchmark:session.benchmark});
     const stretchDate=state.runStretchDoneAt&&state.runStretchDoneAt[session.id];
     if(stretchDate)events.push({date:stretchDate,category:"stretch",title:"Dehnroutine erledigt",detail:"5 von 5 Dehnübungen nach dem Lauf vom "+fmtDateDE(session.date),status:"done",sourceDate:session.date});
   });
@@ -192,7 +198,8 @@ function calendarRenderDayDetails(events){
   if(!selected.length)html+='<p class="calendar-empty-note">An diesem Tag ist kein Kraft-, Stabilitäts-, Lauf- oder Dehntraining eingeplant.</p>';
   else html+='<div class="calendar-event-list">'+selected.map(function(e){
     const page=e.category==="run"||e.category==="stretch"?"running":"strength";
-    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'">Training öffnen</button></article>';
+    const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race?sessionActionButtons(e.category,e.sessionKey):"";
+    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'">Training öffnen</button>'+actions+'</article>';
   }).join("")+'</div>';
   box.innerHTML=html;
 }
@@ -399,34 +406,69 @@ function renderRunning(){
   }
   renderRunPlanOverview();
 }
-function allowedSessionMoveDate(type,key,date){
-  const maxDate=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
-  if(!date||date<todayKey()||date>maxDate)return false;
-  const prior=getSessionAction(type,key);
-  const originalDate=type==="run"?((RUN_SESSIONS.find(function(s){return s.id===key;})||{}).date):key;
-  const currentDate=prior&&prior.status==="moved"?prior.newDate:originalDate;
-  if(date===currentDate)return false;
-  const day=new Date(date+"T12:00:00").getDay();
-  if(day===6)return false;
-  if(type==="run"){
-    const source=RUN_SESSIONS.find(function(s){return s.id===key;});
-    if(!source)return false;
-    if(source.kind==="long"&&day!==0)return false;
-    if(source.kind!=="long"&&day!==2&&day!==4)return false;
-    if(source.race)return false;
-    const conflict=effectiveRunEntries().find(function(s){return s.id!==key&&s.scheduledDate===date;});
-    if(conflict&&state.runDone[conflict.id]&&state.runDone[conflict.id].done)return false;
-  }else{
-    if(day!==1&&day!==3&&day!==5)return false;
-    const conflict=effectiveStrengthEntries().find(function(s){return s.sourceDate!==key&&s.date===date;});
-    if(conflict&&workoutProgress(conflict).done)return false;
-  }
-  return true;
+function sessionMoveEntries(type){
+  return type==="run"?RUN_SESSIONS:activePlanEntries();
 }
+function sessionMoveKey(type,item){return type==="run"?item.id:item.date;}
+function sessionMoveConflicts(type,key,date){
+  return sessionMoveEntries(type).filter(function(item){return sessionMoveKey(type,item)!==key;}).map(function(item){
+    const id=sessionMoveKey(type,item);
+    let action=getSessionAction(type,id);
+    // A previous replacement by this same session is restored when moving again.
+    if(action&&action.replacedBy===key)action=action.previousAction||null;
+    if(action&&action.status==="cancelled")return null;
+    const scheduled=action&&action.status==="moved"?action.newDate:item.date;
+    return scheduled===date?{key:id,item:item,date:scheduled,action:action}:null;
+  }).filter(Boolean);
+}
+function sessionMoveDone(type,item,date){
+  if(type==="run")return !!(state.runDone&&state.runDone[item.id]&&state.runDone[item.id].done);
+  return workoutProgress(Object.assign({},item,{sourceDate:item.date,date:date})).done;
+}
+function sessionMoveProblem(type,key,date){
+  if(type!=="run"&&type!=="strength")return "Unbekannte Trainingsart.";
+  const maxDate=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
+  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<todayKey()||date>maxDate)return "Bitte einen Termin ab heute innerhalb des Trainingsplans auswählen.";
+  const day=new Date(date+"T12:00:00").getDay();
+  if(!Number.isFinite(day)||day===6)return "Samstag bleibt trainingsfrei.";
+  const source=sessionMoveEntries(type).find(function(item){return sessionMoveKey(type,item)===key;});
+  const prior=getSessionAction(type,key);
+  if(!source||source.race||prior&&prior.status==="cancelled")return "Diese Einheit kann nicht verschoben werden.";
+  const currentDate=prior&&prior.status==="moved"?prior.newDate:source.date;
+  if(date===currentDate)return "Bitte einen anderen Trainingstag auswählen.";
+  if(sessionMoveDone(type,source,currentDate))return "Ein bereits absolviertes Training kann nicht verschoben werden.";
+  const conflicts=sessionMoveConflicts(type,key,date);
+  if(conflicts.some(function(c){return c.item.race||sessionMoveDone(type,c.item,c.date);}))return "An diesem Termin liegt eine absolvierte Einheit oder der Wettkampf. Dieser Termin ist geschützt.";
+  return "";
+}
+function allowedSessionMoveDate(type,key,date){return !sessionMoveProblem(type,key,date);}
 function nextAllowedSessionDate(type,key){
-  const d=new Date(todayKey()+"T12:00:00");
-  for(let i=1;i<=35;i++){d.setDate(d.getDate()+1);const candidate=dateKeyFromDate(d);if(allowedSessionMoveDate(type,key,candidate))return candidate;}
-  return addDateKey(todayKey(),1);
+  const today=todayKey(),maxDate=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
+  for(let i=1;i<=35;i++){const candidate=addDateKey(today,i);if(candidate>maxDate)break;if(allowedSessionMoveDate(type,key,candidate))return candidate;}
+  return allowedSessionMoveDate(type,key,today)?today:"";
+}
+function sessionMoveDescription(type,item){
+  return type==="run"?item.title+" · "+formatRunKm(item.km):"Krafttraining · "+item.pushups+" Liegestütze · "+fmtTime(item.plank)+" Plank";
+}
+function renderSessionMovePreview(){
+  const mode=document.querySelector("#sessionActionMode").value;
+  const preview=document.querySelector("#sessionMovePreview"),confirm=document.querySelector("#sessionActionConfirm");
+  if(mode!=="move"){if(preview)preview.textContent="";confirm.disabled=false;confirm.textContent="Training absagen";return;}
+  const type=document.querySelector("#sessionActionType").value,key=document.querySelector("#sessionActionKey").value,date=document.querySelector("#sessionNewDate").value;
+  const problem=sessionMoveProblem(type,key,date);
+  const conflicts=problem?[]:sessionMoveConflicts(type,key,date);
+  if(preview)preview.textContent=problem||(conflicts.length?"Wird ersetzt: "+conflicts.map(function(c){return sessionMoveDescription(type,c.item);}).join(" / ")+". Die Einheit bleibt als ersetzt vermerkt.": "Der Termin ist für diese Trainingsart frei.");
+  confirm.disabled=!!problem;
+  confirm.textContent=conflicts.length?"Training ersetzen":"Verschiebung speichern";
+}
+function restoreReplacedSessions(type,key){
+  Object.keys(state.sessionActions).forEach(function(k){
+    const action=state.sessionActions[k];
+    if(k.indexOf(type+":")===0&&action.replacedBy===key){
+      if(action.previousAction)state.sessionActions[k]=action.previousAction;
+      else delete state.sessionActions[k];
+    }
+  });
 }
 function openSessionAction(type,key,mode){
   const dialog=document.querySelector("#sessionActionDialog");if(!dialog)return;
@@ -440,10 +482,11 @@ function openSessionAction(type,key,mode){
   moveFields.hidden=mode!=="move";
   dateInput.min=todayKey();
   dateInput.max=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
-  dateInput.value=mode==="move"?(action&&action.status==="moved"?action.newDate:nextAllowedSessionDate(type,key)):"";
+  dateInput.value=mode==="move"?nextAllowedSessionDate(type,key):"";
   const reasonFields=document.querySelector("#sessionReasonFields");
   if(reasonFields)reasonFields.hidden=mode==="move";
   document.querySelectorAll("[data-session-reason]").forEach(function(btn){btn.classList.remove("selected");btn.setAttribute("aria-pressed","false");});
+  renderSessionMovePreview();
   // Do not open the native date picker while the modal is opening (iOS Safari/PWA).
   // Focus the close button instead; the date picker opens only on an explicit tap.
   if(!dialog.open){
@@ -458,26 +501,19 @@ function confirmSessionAction(){
   const chosen=document.querySelector("[data-session-reason].selected");
   if(mode==="cancel"&&!chosen){alert("Bitte einen Grund über einen der drei Buttons auswählen.");return;}
   const update={status:mode==="move"?"moved":"cancelled",reason:chosen?chosen.dataset.sessionReason:null,updatedAt:new Date().toISOString()};
+  let conflicts=[];
   if(mode==="move"){
-    const date=document.querySelector("#sessionNewDate").value;
-    if(!allowedSessionMoveDate(type,key,date)){alert(type==="run"?"Läufe: Di/Do, Longrun nur So. Samstag bleibt frei; belegte Lauftage sind ausgeschlossen.":"Krafttraining: freier Wochentag Montag bis Freitag. Samstag und Sonntag bleiben frei.");return;}
+    const date=document.querySelector("#sessionNewDate").value,problem=sessionMoveProblem(type,key,date);
+    if(problem){renderSessionMovePreview();return;}
+    conflicts=sessionMoveConflicts(type,key,date);
     update.newDate=date;
   }
   state.sessionActions=state.sessionActions||{};
-  Object.keys(state.sessionActions).forEach(function(k){
-    if(k.indexOf(type+":")===0&&state.sessionActions[k].replacedBy===key)delete state.sessionActions[k];
+  restoreReplacedSessions(type,key);
+  conflicts.forEach(function(conflict){
+    const conflictKey=type+":"+conflict.key;
+    state.sessionActions[conflictKey]={status:"cancelled",reason:"Durch Verschiebung ersetzt",replacedBy:key,replacedDate:conflict.date,previousAction:state.sessionActions[conflictKey]||null,updatedAt:new Date().toISOString()};
   });
-  if(mode==="move"){
-    let conflict=null,conflictKey=null;
-    if(type==="run"){
-      conflict=effectiveRunEntries().find(function(s){return s.id!==key&&s.scheduledDate===update.newDate;});
-      if(conflict)conflictKey="run:"+conflict.id;
-    }else{
-      conflict=effectiveStrengthEntries().find(function(s){return s.sourceDate!==key&&s.date===update.newDate;});
-      if(conflict)conflictKey="strength:"+conflict.sourceDate;
-    }
-    if(conflictKey)state.sessionActions[conflictKey]={status:"cancelled",reason:"Durch Verschiebung ersetzt",replacedBy:key,updatedAt:new Date().toISOString()};
-  }
   state.sessionActions[type+":"+key]=update;
   if(type==="run"&&mode==="cancel"&&state.activeRunSessionId===key)state.activeRunSessionId=null;
   save();closeSessionAction();render();renderKnee();renderRunning();
@@ -487,13 +523,14 @@ function handleSessionActions(event){
   if(button){
     const type=button.dataset.sessionType,key=button.dataset.sessionKey,action=button.dataset.sessionAction;
     if(action==="undo"){
-      const record=getSessionAction(type,key);
       if(state.sessionActions){
-        delete state.sessionActions[type+":"+key];
-        if(record&&record.replacedBy)delete state.sessionActions[type+":"+record.replacedBy];
-        Object.keys(state.sessionActions).forEach(function(k){
-          if(k.indexOf(type+":")===0&&state.sessionActions[k].replacedBy===key)delete state.sessionActions[k];
-        });
+        let root=key,record=getSessionAction(type,root);
+        const seen=new Set();
+        while(record&&record.replacedBy&&!seen.has(root)){
+          seen.add(root);root=record.replacedBy;record=getSessionAction(type,root);
+        }
+        delete state.sessionActions[type+":"+root];
+        restoreReplacedSessions(type,root);
       }
       save();render();renderKnee();renderRunning();return;
     }
@@ -510,6 +547,8 @@ document.addEventListener("click",function(event){
   const button=event.target.closest("[data-session-reason]");if(!button)return;
   document.querySelectorAll("[data-session-reason]").forEach(function(item){const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",active?"true":"false");});
 });
+document.querySelector("#sessionNewDate")?.addEventListener("input",renderSessionMovePreview);
+document.querySelector("#sessionNewDate")?.addEventListener("change",renderSessionMovePreview);
 document.querySelector("#sessionActionConfirm")?.addEventListener("click",confirmSessionAction);
 document.querySelector("#sessionActionClose")?.addEventListener("click",closeSessionAction);
 document.querySelector("#sessionActionCloseSecondary")?.addEventListener("click",closeSessionAction);
