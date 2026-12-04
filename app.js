@@ -790,6 +790,9 @@ function fmtDateDE(key){
 
 
 const STORAGE_KEY = "pushupPlankCoach.v2";
+const BACKUP_DB_NAME="superPaul.localBackups";
+const BACKUP_META_KEY="superPaul.backupMeta.v1";
+let backupQueue=Promise.resolve(),backupDbPromise=null,backupStorageStatus="Speicherschutz wird geprüft …",backupError="",primarySaveError="",backupLoadOK=true,backupHadPrimary=false;
 
 let state = {
   todayDate: todayKey(),
@@ -865,8 +868,8 @@ function findRecordById(id){
 function load(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw) state = {...state, ...JSON.parse(raw)};
-  }catch(e){}
+    if(raw){const parsed=JSON.parse(raw);if(!validTrainingState(parsed))throw new Error("Ungültige lokale Daten");state={...state,...parsed};backupHadPrimary=true;}
+  }catch(e){backupLoadOK=false;console.error("Lokale Trainingsdaten konnten nicht gelesen werden",e);}
   ensurePlanControl();
   state.sessionActions=state.sessionActions||{};
   state.runDone=state.runDone||{};
@@ -878,7 +881,15 @@ function load(){
 }
 
 function save(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if(!backupLoadOK){primarySaveError="Lokale Daten konnten nicht gelesen werden. Bitte eine Sicherung wiederherstellen.";renderBackupSummary();return;}
+  const serialized=JSON.stringify(state);
+  try{
+    localStorage.setItem(STORAGE_KEY,serialized);
+    primarySaveError="";backupHadPrimary=true;
+    updateBackupMeta({lastSavedAt:new Date().toISOString()});
+  }catch(error){primarySaveError="Trainingsdaten konnten nicht gespeichert werden. Bitte sofort eine externe Sicherung erstellen.";renderBackupSummary();queueDailyBackup(serialized);throw error;}
+  queueDailyBackup(serialized);
+  renderBackupSummary();
 }
 
 function rollover(){
@@ -1692,6 +1703,7 @@ function setActivePage(page, {scroll=true}={}){
   if(next==="overview") renderCalendar();
   if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();setHistoryTab(historyActiveTab);}
   if(next==="running") renderRunning();
+  if(next==="settings") refreshBackupPanel();
   if(scroll) window.scrollTo({top:0,behavior:"auto"});
 }
 
@@ -1734,72 +1746,201 @@ if ("serviceWorker" in navigator) {
 // Initialisierung erfolgt am Dateiende, nachdem alle Module geladen sind.\n
 
 // ---------- Backup / Restore ----------
-function makeBackupPayload(){
-  return {
-    app: "Super Paul",
-    version: 52,
-    exportedAt: new Date().toISOString(),
-    storageKey: "pushupPlankCoach.v2",
-    data: state
-  };
+function validTrainingState(data){
+  return !!data&&typeof data==="object"&&!Array.isArray(data)&&Array.isArray(data.records)&&typeof data.todayDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(data.todayDate)&&Number.isFinite(data.todayPushups)&&Number.isFinite(data.todayPlank);
 }
-
-function setBackupStatus(message, isError=false){
-  const el=document.querySelector("#backupStatus");
-  if(!el) return;
-  el.textContent=message;
-  el.classList.toggle("error", !!isError);
+function getBackupMeta(){
+  try{return JSON.parse(localStorage.getItem(BACKUP_META_KEY)||"{}")||{};}catch(e){return {};}
 }
-
-document.querySelector("#exportBackupBtn")?.addEventListener("click", ()=>{
+function updateBackupMeta(patch){
+  try{localStorage.setItem(BACKUP_META_KEY,JSON.stringify({...getBackupMeta(),...patch}));}catch(e){}
+}
+function backupDateLabel(value){
+  if(!value)return "Noch nicht erfasst";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"–":d.toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
+}
+function externalBackupDue(meta,now=Date.now()){
+  const last=Date.parse(meta.lastExternalConfirmedAt||"");
+  return !Number.isFinite(last)||now-last>=7*86400000;
+}
+function renderBackupSummary(){
+  const m=getBackupMeta();
+  const values={backupLastSaved:backupDateLabel(m.lastSavedAt),backupLastAutomatic:backupDateLabel(m.lastAutomaticAt),backupLastExternal:backupDateLabel(m.lastExternalConfirmedAt),backupPersistence:backupStorageStatus};
+  Object.keys(values).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=values[id];});
+  const banner=document.getElementById("backupReminderBanner");
+  if(banner)banner.hidden=!externalBackupDue(m)&&!primarySaveError;
+  const notice=document.getElementById("backupReminderText");if(notice)notice.textContent=primarySaveError||"Externe Sicherung in iCloud Drive empfohlen.";
+  const warning=document.getElementById("backupAutomaticError");
+  if(warning){warning.textContent=primarySaveError||backupError;warning.hidden=!(primarySaveError||backupError);}
+  const confirmButton=document.getElementById("confirmExternalBackupBtn");
+  if(confirmButton)confirmButton.disabled=!m.lastExportAt||(Date.parse(m.lastExternalConfirmedAt||"")>=Date.parse(m.lastExportAt));
+}
+function backupCutoff(day){
+  const d=new Date(day+"T12:00:00");d.setDate(d.getDate()-29);return dateKeyFromDate(d);
+}
+function backupKeep(record,day){
+  return record&&typeof record.day==="string"&&record.day>=backupCutoff(day);
+}
+function openBackupDB(){
+  if(backupDbPromise)return backupDbPromise;
+  backupDbPromise=new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error("IndexedDB nicht verfügbar"));return;}
+    const request=indexedDB.open(BACKUP_DB_NAME,1);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("snapshots"))db.createObjectStore("snapshots",{keyPath:"id"});};
+    request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();backupDbPromise=null;};resolve(db);};
+    request.onerror=()=>reject(request.error||new Error("Sicherungsspeicher nicht verfügbar"));
+    request.onblocked=()=>reject(new Error("Sicherungsspeicher blockiert"));
+  }).catch(error=>{backupDbPromise=null;throw error;});
+  return backupDbPromise;
+}
+async function readLocalBackups(){
+  const db=await openBackupDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("snapshots","readonly"),req=tx.objectStore("snapshots").getAll();
+    req.onsuccess=()=>resolve(req.result.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function putLocalBackup(record,onlyIfEmpty=false){
+  const db=await openBackupDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("snapshots","readwrite"),store=tx.objectStore("snapshots");
+    let written=false;
+    const req=store.getAll();
+    req.onsuccess=()=>{
+      const existing=req.result;
+      if(onlyIfEmpty&&existing.length)return;
+      store.put(record);written=true;
+      existing.forEach(item=>{if(item.id!==record.id&&!backupKeep(item,record.day))store.delete(item.id);});
+    };
+    tx.oncomplete=()=>resolve(written);
+    tx.onerror=()=>reject(tx.error||new Error("Sicherung fehlgeschlagen"));
+    tx.onabort=()=>reject(tx.error||new Error("Sicherung abgebrochen"));
+  });
+}
+function makeLocalBackupRecord(serialized,kind="daily"){
+  const day=todayKey(),createdAt=new Date().toISOString();
+  return {id:kind==="daily"?day:"restore-"+createdAt+"-"+Math.random().toString(36).slice(2),day,createdAt,kind,data:JSON.parse(serialized)};
+}
+function queueDailyBackup(serialized,onlyIfEmpty=false){
+  if(!backupLoadOK)return backupQueue;
+  const record=makeLocalBackupRecord(serialized);
+  if(!validTrainingState(record.data))return backupQueue;
+  backupQueue=backupQueue.catch(()=>{}).then(async()=>{
+    try{
+      const written=await putLocalBackup(record,onlyIfEmpty);
+      if(written)updateBackupMeta({lastAutomaticAt:record.createdAt});
+      backupError="";
+    }catch(error){backupError="Automatische lokale Sicherung fehlgeschlagen. Bitte externes Backup erstellen.";console.warn(error);}
+    renderBackupSummary();
+  });
+  return backupQueue;
+}
+async function refreshBackupPanel(){
+  renderBackupSummary();
+  const list=document.getElementById("localBackupList");if(!list)return;
   try{
-    save();
-    const payload=makeBackupPayload();
-    const blob=new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    const d=new Date();
-    const stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    a.href=url;
-    a.download=`Super-Paul-Backup-${stamp}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setBackupStatus("Backup wurde erstellt. Speichere die Datei z. B. in iCloud Drive.");
-  }catch(err){
-    setBackupStatus("Backup konnte nicht erstellt werden.", true);
-  }
+    await backupQueue;
+    const records=await readLocalBackups();
+    list.replaceChildren();
+    if(!records.length){list.textContent="Noch keine lokalen Sicherungen vorhanden.";return;}
+    records.forEach(record=>{
+      const row=document.createElement("div");row.className="local-backup-row";
+      const label=document.createElement("span");label.textContent=(record.kind==="restore"?"Vor Wiederherstellung · ":"Tagesbackup · ")+backupDateLabel(record.createdAt);
+      const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent="Wiederherstellen";
+      button.addEventListener("click",()=>restoreTrainingBackup(record.data,backupDateLabel(record.createdAt)));
+      row.append(label,button);list.append(row);
+    });
+  }catch(error){list.textContent="Lokale Sicherungen sind nicht verfügbar. Externer Export bleibt möglich.";}
+}
+async function checkBackupPersistence(request=false){
+  const storage=navigator.storage;
+  if(!storage||typeof storage.persisted!=="function"){backupStorageStatus="Auf diesem Gerät nicht verfügbar";renderBackupSummary();return;}
+  try{
+    let granted=await storage.persisted();
+    if(!granted&&request&&typeof storage.persist==="function")granted=await storage.persist();
+    backupStorageStatus=granted?"Dauerhafter Speicher gewährt":"Dauerhafter Speicher nicht gewährt";
+  }catch(error){backupStorageStatus="Speicherschutz konnte nicht geprüft werden";}
+  renderBackupSummary();
+}
+function makeBackupPayload(){
+  return {app:"Super Paul",version:53,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+}
+function setBackupStatus(message,isError=false){
+  const el=document.querySelector("#backupStatus");
+  if(!el)return;
+  el.textContent=message;el.classList.toggle("error",!!isError);
+}
+function downloadBackup(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function markBackupExported(){
+  updateBackupMeta({lastExportAt:new Date().toISOString()});renderBackupSummary();
+  setBackupStatus("Backup bereitgestellt. Speichere es in iCloud Drive oder an einem anderen sicheren Ort und bestätige anschließend die externe Sicherung.");
+}
+document.querySelector("#exportBackupBtn")?.addEventListener("click",async()=>{
+  try{
+    const blob=new Blob([JSON.stringify(makeBackupPayload(),null,2)],{type:"application/json"}),name="Super-Paul-Backup-"+todayKey()+".json";
+    const file=typeof File==="function"?new File([blob],name,{type:blob.type}):null;
+    if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});markBackupExported();return;}
+      catch(error){if(error.name==="AbortError"){setBackupStatus("Export abgebrochen.");return;}}
+    }
+    downloadBackup(blob,name);markBackupExported();
+  }catch(error){setBackupStatus("Backup konnte nicht exportiert werden.",true);}
 });
-
-document.querySelector("#importBackupBtn")?.addEventListener("click", ()=>{
-  document.querySelector("#importBackupFile")?.click();
+document.querySelector("#confirmExternalBackupBtn")?.addEventListener("click",()=>{
+  if(!getBackupMeta().lastExportAt)return;
+  if(!confirm("Hast du die Backup-Datei außerhalb von Super Paul gespeichert, z. B. in iCloud Drive?"))return;
+  updateBackupMeta({lastExternalConfirmedAt:new Date().toISOString()});
+  renderBackupSummary();setBackupStatus("Externe Sicherung bestätigt.");
 });
-
-document.querySelector("#importBackupFile")?.addEventListener("change", async (event)=>{
-  const file=event.target.files?.[0];
-  if(!file) return;
+document.querySelector("#requestPersistentStorageBtn")?.addEventListener("click",()=>checkBackupPersistence(true));
+document.querySelector("#refreshLocalBackupsBtn")?.addEventListener("click",refreshBackupPanel);
+document.querySelector("#backupReminderOpen")?.addEventListener("click",()=>{setActivePage("settings");document.getElementById("dataSecurityCard")?.scrollIntoView({block:"start"});});
+async function restoreTrainingBackup(data,label){
+  if(!validTrainingState(data)){setBackupStatus("Ungültiges Backup.",true);return false;}
+  if(!confirm("Backup "+label+" wiederherstellen? Der aktuelle Trainingsstand wird ersetzt. Vorher wird eine lokale Sicherheitskopie erstellt."))return false;
+  try{
+    await backupQueue;
+    if(backupLoadOK&&validTrainingState(state))await putLocalBackup(makeLocalBackupRecord(JSON.stringify(state),"restore"));
+    const next={...state,...JSON.parse(JSON.stringify(data))};
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+    state=next;backupLoadOK=true;primarySaveError="";backupHadPrimary=true;
+    normalizeStretchState();ensurePlanControl();rollover();ensureRecordIds();save();
+    render();renderKnee();renderRunning();
+    await refreshBackupPanel();setBackupStatus("Backup erfolgreich wiederhergestellt.");
+    return true;
+  }catch(error){setBackupStatus("Wiederherstellung fehlgeschlagen. Bitte zuerst eine externe Sicherung erstellen oder den Speicher prüfen.",true);return false;}
+}
+document.querySelector("#importBackupBtn")?.addEventListener("click",()=>document.querySelector("#importBackupFile")?.click());
+document.querySelector("#importBackupFile")?.addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
   try{
     const parsed=JSON.parse(await file.text());
-    if(!["356 Coach","Super Paul"].includes(parsed?.app) || !parsed?.data || typeof parsed.data!=="object"){
-      throw new Error("Ungültiges Backup");
-    }
-    const ok=confirm("Backup wiederherstellen? Die aktuell lokal gespeicherten Super-Paul-Daten werden durch das Backup ersetzt.");
-    if(!ok){ event.target.value=""; return; }
-
-    state=parsed.data;
-    normalizeStretchState();
-    localStorage.setItem("pushupPlankCoach.v2", JSON.stringify(state));
-    setBackupStatus("Backup erfolgreich wiederhergestellt.");
-    event.target.value="";
-    render();
-    renderKnee();
-  }catch(err){
-    setBackupStatus("Diese Datei ist kein gültiges Super-Paul-Backup.", true);
-    event.target.value="";
+    if(!["356 Coach","Super Paul"].includes(parsed?.app)||!validTrainingState(parsed.data))throw new Error("Ungültiges Backup");
+    await restoreTrainingBackup(parsed.data,file.name);
+  }catch(error){setBackupStatus("Diese Datei ist kein gültiges Super-Paul-Backup.",true);}
+  finally{event.target.value="";}
+});
+function initializeDataSecurity(){
+  renderBackupSummary();
+  if(!backupLoadOK){primarySaveError="Lokale Trainingsdaten konnten nicht gelesen werden. Bitte Backup wiederherstellen.";renderBackupSummary();}
+  else queueDailyBackup(JSON.stringify(state),!backupHadPrimary);
+  const meta=getBackupMeta();
+  if(!meta.persistenceRequested){updateBackupMeta({persistenceRequested:true});checkBackupPersistence(true);}
+  else checkBackupPersistence();
+  refreshBackupPanel();
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"){
+    if(backupLoadOK&&backupHadPrimary)queueDailyBackup(JSON.stringify(state));
+    renderBackupSummary();
   }
 });
-
 
 // ---- Knee / stability plan ----
 const KNEE_START="2026-09-14";
@@ -2677,6 +2818,7 @@ function bootstrapCoachApp(){
 }
 
 bootstrapCoachApp();
+initializeDataSecurity();
 
 if(document.readyState==="complete"){
   initTrainingPush();

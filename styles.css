@@ -1012,3 +1012,7 @@ html[data-theme="light"] .stretch-item strong{color:var(--text)}html[data-theme=
 .run-stretch-history-detail[open] summary::after{content:"⌃"}
 .run-stretch-history-partial{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
 .stretch-history-list{margin:0 0 10px;padding-left:22px;font-size:12px;line-height:1.55;color:var(--muted)}
+
+/* v53: local backup management */
+.backup-reminder-banner{margin:10px 0;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);border-radius:12px;background:var(--card);font-size:12px}.backup-reminder-banner[hidden]{display:none}.backup-reminder-banner button{flex-shrink:0;font-size:11px;padding:8px}
+.backup-metadata{margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:12px}.backup-metadata dt{color:var(--muted)}.backup-metadata dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:700}.backup-section{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.backup-section summary{cursor:pointer;font-weight:700;font-size:13px}.local-backup-list{margin:8px 0}.local-backup-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:12px}.local-backup-row button{font-size:11px;padding:8px;flex-shrink:0}.backup-section #confirmExternalBackupBtn{margin:8px 0}.backup-card button:disabled{opacity:.5;cursor:default}
