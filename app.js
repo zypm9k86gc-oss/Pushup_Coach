@@ -794,7 +794,7 @@ const BACKUP_DB_NAME="superPaul.localBackups";
 const BACKUP_META_KEY="superPaul.backupMeta.v1";
 let backupQueue=Promise.resolve(),backupDbPromise=null,backupStorageStatus="Speicherschutz wird geprüft …",backupError="",primarySaveError="",backupLoadOK=true,backupHadPrimary=false;
 
-let state = {
+function initialTrainingState(){return {
   todayDate: todayKey(),
   todayPushups: 0,
   todayPlank: 0,
@@ -812,7 +812,8 @@ let state = {
   runBenchmarks: [],
   activeRunSessionId: null,
   activeStrengthSessionDate: null
-};
+};}
+let state=initialTrainingState();
 
 let timer = null;
 let timerStart = null;
@@ -1865,7 +1866,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:53,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:54,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
@@ -1907,7 +1908,7 @@ async function restoreTrainingBackup(data,label){
   try{
     await backupQueue;
     if(backupLoadOK&&validTrainingState(state))await putLocalBackup(makeLocalBackupRecord(JSON.stringify(state),"restore"));
-    const next={...state,...JSON.parse(JSON.stringify(data))};
+    const next={...initialTrainingState(),...JSON.parse(JSON.stringify(data))};
     localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
     state=next;backupLoadOK=true;primarySaveError="";backupHadPrimary=true;
     normalizeStretchState();ensurePlanControl();rollover();ensureRecordIds();save();
@@ -1929,7 +1930,14 @@ document.querySelector("#importBackupFile")?.addEventListener("change",async eve
 function initializeDataSecurity(){
   renderBackupSummary();
   if(!backupLoadOK){primarySaveError="Lokale Trainingsdaten konnten nicht gelesen werden. Bitte Backup wiederherstellen.";renderBackupSummary();}
-  else queueDailyBackup(JSON.stringify(state),!backupHadPrimary);
+  else if(backupHadPrimary)queueDailyBackup(JSON.stringify(state));
+  else {
+    readLocalBackups().then(records=>{
+      if(!backupHadPrimary&&records.length){
+        backupLoadOK=false;primarySaveError="Trainingsspeicher fehlt, lokale Sicherungen sind vorhanden. Bitte eine Sicherung wiederherstellen.";renderBackupSummary();
+      }else if(!backupHadPrimary)queueDailyBackup(JSON.stringify(state),true);
+    }).catch(()=>queueDailyBackup(JSON.stringify(state),true));
+  }
   const meta=getBackupMeta();
   if(!meta.persistenceRequested){updateBackupMeta({persistenceRequested:true});checkBackupPersistence(true);}
   else checkBackupPersistence();
