@@ -444,12 +444,12 @@ function openSessionAction(type,key,mode){
   const reasonFields=document.querySelector("#sessionReasonFields");
   if(reasonFields)reasonFields.hidden=mode==="move";
   document.querySelectorAll("[data-session-reason]").forEach(function(btn){btn.classList.remove("selected");btn.setAttribute("aria-pressed","false");});
-  dialog.showModal();
-  if(mode==="move"){
-    try{
-      if(typeof dateInput.showPicker==="function")dateInput.showPicker();
-      else{dateInput.focus();dateInput.click();}
-    }catch(error){dateInput.focus();}
+  // Do not open the native date picker while the modal is opening (iOS Safari/PWA).
+  // Focus the close button instead; the date picker opens only on an explicit tap.
+  if(!dialog.open){
+    const closeButton=document.querySelector("#sessionActionClose");
+    if(closeButton)closeButton.setAttribute("autofocus","");
+    dialog.showModal();
   }
 }
 function closeSessionAction(){const dialog=document.querySelector("#sessionActionDialog");if(dialog&&dialog.open)dialog.close();}
