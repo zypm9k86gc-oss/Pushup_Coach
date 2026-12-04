@@ -502,7 +502,7 @@ function handleSessionActions(event){
   const complete=event.target.closest("[data-run-complete]");
   if(complete){
     const id=complete.dataset.runComplete,session=RUN_SESSIONS.find(function(s){return s.id===id;});if(!session)return;
-    state.runDone=state.runDone||{};state.runDone[id]={done:true,completedDate:todayKey(),km:session.km};state.activeRunSessionId=id;save();renderRunning();renderCalendar();return;
+    state.runDone=state.runDone||{};state.runDone[id]={done:true,completedDate:todayKey(),km:session.km};state.activeRunSessionId=id;save();renderRunning();renderCalendar();renderOverdueHistory();return;
   }
 }
 document.addEventListener("click",handleSessionActions);
@@ -1599,7 +1599,7 @@ function setHistoryTab(tab){
   document.querySelectorAll("[data-history-tab]").forEach(function(button){
     const active=button.dataset.historyTab===historyActiveTab;button.classList.toggle("active",active);button.setAttribute("aria-selected",active?"true":"false");
   });
-  if(historyActiveTab==="running")renderRunBenchmarkHistory();
+  if(historyActiveTab==="running"){renderRunBenchmarkHistory();renderRunStretchHistory();}
   if(historyActiveTab==="stats")renderWeeklyChart();
 }
 document.addEventListener("click",function(event){const button=event.target.closest("[data-history-tab]");if(button)setHistoryTab(button.dataset.historyTab);});
@@ -1617,7 +1617,7 @@ function setActivePage(page, {scroll=true}={}){
   });
   localStorage.setItem("356Coach.activePage",next);
   if(next==="overview") renderCalendar();
-  if(next==="history"){renderWeeklyChart();renderRunBenchmarkHistory();setHistoryTab(historyActiveTab);}
+  if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();setHistoryTab(historyActiveTab);}
   if(next==="running") renderRunning();
   if(scroll) window.scrollTo({top:0,behavior:"auto"});
 }
@@ -1629,7 +1629,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=46", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=47", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {

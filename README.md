@@ -349,3 +349,9 @@ Wenn Safari-Website-Daten gelöscht werden, können auch diese App-Daten verlore
 - Die Kraft-Trainingsauswahl arbeitet offene Einheiten chronologisch ab und lässt ältere, noch nicht erledigte Termine nicht mehr hinter dem letzten fälligen Termin verschwinden.
 - Eine Dehnroutine wird als vollständig gespeichert, sobald alle fünf Übungen abgehakt sind. Das Erledigungsdatum erscheint auf der Laufseite, in der Historie und als Kalendereintrag.
 - Bestehende Trainingsdaten und der Local-Storage-Schlüssel bleiben erhalten. Service-Worker- und Asset-Version auf v46 angehoben.
+
+
+## Update v47 – Historie-Aktualisierung
+- Die Liste der offenen Einheiten wird beim Öffnen der Historie und nach dem Abschluss eines Laufs sofort aktualisiert.
+- Die Dehn-Historie wird auch beim erneuten Öffnen des Historie-Reiters aktualisiert.
+- Asset- und Service-Worker-Version auf v47 angehoben.
