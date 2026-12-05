@@ -6,6 +6,14 @@ const KEY="sb_publishable_sptirg9hLhNkK4otj-sfXQ_DucVcuA3";
 const SDK="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1";
 const META="superPaul.cloudMeta.v1";
 let client=null,session=null,timer=null,busy=false,pending=false,decision=null,loading=null;
+const RECOVERY_KEY="superPaul.passwordRecovery.v1";
+let recovering=false;
+try{recovering=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery"||sessionStorage.getItem(RECOVERY_KEY)==="1";}catch(e){}
+function setRecovery(value){
+ recovering=value;
+ try{if(value)sessionStorage.setItem(RECOVERY_KEY,"1");else sessionStorage.removeItem(RECOVERY_KEY);}catch(e){}
+ if(value)clearTimeout(timer);
+}
 const el=id=>document.getElementById(id);
 function meta(){try{return JSON.parse(localStorage.getItem(META)||"{}")||{};}catch(e){return {};}}
 function setMeta(m){localStorage.setItem(META,JSON.stringify(m));}
@@ -13,8 +21,12 @@ function status(s){el("cloudStatus").textContent=s;}
 function ui(){
  const signed=!!session,owner=meta().owner,wrong=signed&&owner&&owner!==session.user.id;
  el("cloudAccount").textContent=signed?(session.user.email||"Angemeldet"):"Nicht angemeldet";
- el("cloudAuthForm").hidden=signed;
- el("cloudSignedIn").hidden=!signed;
+ el("cloudAuthForm").hidden=signed||recovering;
+ el("cloudSignedIn").hidden=!signed||recovering;
+ el("cloudRecoveryForm").hidden=!recovering;
+ el("cloudNewPassword").disabled=!signed;
+ el("cloudNewPasswordConfirm").disabled=!signed;
+ el("cloudUpdatePassword").disabled=!signed;
  el("cloudDecision").hidden=!(signed&&!wrong&&decision);
  el("cloudUseLocal").hidden=!decision;
  el("cloudUseRemote").hidden=!decision||!decision.remote;
@@ -56,10 +68,12 @@ async function getClient(){
      script.onload=resolve;script.onerror=()=>{script.remove();reject(Error("Anmeldedienst nicht erreichbar"));};document.head.append(script);
    });
    client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"superPaul.cloudAuth.v1"}});
-   client.auth.onAuthStateChange((_event,next)=>{
+   client.auth.onAuthStateChange((event,next)=>{
+     if(event==="PASSWORD_RECOVERY")setRecovery(true);
      const changed=session?.user.id!==next?.user.id;
      session=next;if(changed)decision=null;ui();
-     if(next)setTimeout(()=>schedule(0),0);
+     if(recovering){setTimeout(()=>{setActivePage("settings");el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");},0);}
+     else if(next)setTimeout(()=>schedule(0),0);
    });
    const result=await client.auth.getSession();if(result.error)throw result.error;session=result.data.session;ui();
    return client;
@@ -107,6 +121,7 @@ async function adopt(id,remote,expectedLocal){
  if(canonical(state)!==canonical(snapshot))pending=true;
 }
 async function run(choice=null){
+ if(recovering)return;
  if(busy){pending=true;return;}
  if(!navigator.onLine){status("Offline · Änderungen bleiben lokal gespeichert.");return;}
  if(!session){status("Bitte anmelden, um die Cloud-Sicherung zu aktivieren.");return;}
@@ -142,7 +157,7 @@ async function run(choice=null){
 }
 function schedule(delay=2000){
  clearTimeout(timer);
- if(!session)return;
+ if(!session||recovering)return;
  timer=setTimeout(()=>run(),delay);
 }
 window.scheduleSuperPaulCloudSync=()=>schedule();
@@ -157,11 +172,43 @@ async function auth(mode){
    el("cloudPassword").value="";
    if(result.data.session){session=result.data.session;ui();schedule(0);}
    else status("Registrierung angefragt. Bestätige deine E-Mail und melde dich danach hier an.");
- }catch(e){status("Anmeldung fehlgeschlagen: "+(e.message||"Verbindung prüfen"));}
+ }catch(e){status(e.message==="Invalid login credentials"?"E-Mail oder Passwort stimmt nicht überein. Nutze bei Bedarf „Passwort vergessen“ (keine neue Registrierung nötig).":"Anmeldung fehlgeschlagen: "+(e.message||"Verbindung prüfen"));}
  finally{el("cloudLogin").disabled=el("cloudRegister").disabled=false;}
 }
 el("cloudAuthForm").addEventListener("submit",e=>{e.preventDefault();auth("login");});
 el("cloudRegister").addEventListener("click",()=>auth("register"));
+el("cloudForgotPassword").addEventListener("click",async()=>{
+ const input=el("cloudEmail"),email=input.value.trim();
+ if(!email||!input.checkValidity()){input.reportValidity();status("Bitte zuerst deine registrierte E-Mail-Adresse eingeben.");return;}
+ el("cloudForgotPassword").disabled=true;
+ try{
+   const c=await getClient();
+   const result=await c.auth.resetPasswordForEmail(email,{redirectTo:"https://zypm9k86gc-oss.github.io/Pushup_Coach/"});
+   if(result.error)throw result.error;
+   status("Falls das Konto existiert, wurde ein Link zum Zurücksetzen angefordert. Prüfe deinen Posteingang und Spam-Ordner.");
+ }catch(e){status("Passwort-Link konnte nicht angefordert werden: "+(e.message||"Verbindung prüfen"));}
+ finally{el("cloudForgotPassword").disabled=false;}
+});
+el("cloudRecoveryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!recovering||!session){status("Bitte zuerst einen gültigen Wiederherstellungslink öffnen.");return;}
+ const password=el("cloudNewPassword").value;
+ if(password.length<8||password!==el("cloudNewPasswordConfirm").value){status("Mindestens 8 Zeichen verwenden und beide Passwörter identisch eingeben.");return;}
+ el("cloudUpdatePassword").disabled=true;
+ try{
+   const c=await getClient();
+   const result=await c.auth.updateUser({password});
+   if(result.error)throw result.error;
+   const out=await c.auth.signOut({scope:"local"});
+   if(out.error){status("Passwort geändert. Abmeldung fehlgeschlagen; bitte diese Ansicht schließen und erneut anmelden.");return;}
+   session=null;decision=null;setRecovery(false);el("cloudRecoveryForm").reset();el("cloudPassword").value="";
+   ui();status("Passwort erfolgreich geändert. Melde dich auf deinem iPhone jetzt mit dem neuen Passwort an.");
+ }catch(e){status("Passwort konnte nicht geändert werden: "+(e.message||"Verbindung prüfen"));}
+ finally{ui();}
+});
+el("cloudCancelRecovery").addEventListener("click",async()=>{
+ try{if(session){const r=await client.auth.signOut({scope:"local"});if(r.error)throw r.error;}session=null;decision=null;setRecovery(false);el("cloudRecoveryForm").reset();ui();status("Passwort-Wiederherstellung beendet. Du kannst einen neuen Link anfordern.");}catch(e){status("Abmeldung fehlgeschlagen. Bitte erneut versuchen.");}
+});
 el("cloudSyncNow").addEventListener("click",()=>run());
 el("cloudUseLocal").addEventListener("click",()=>{if(confirm("Den lokalen Trainingsstand als neue Cloud-Version sichern? Frühere Cloud-Versionen bleiben erhalten."))run("local");});
 el("cloudUseRemote").addEventListener("click",()=>{if(confirm("Den Cloud-Stand auf diesem Gerät übernehmen? Der bisherige lokale Stand wird vorher gesichert."))run("remote");});
@@ -183,7 +230,7 @@ function garminDuration(seconds){
  return h?h+":"+String(m).padStart(2,"0")+":"+s:m+":"+s;
 }
 function garminAllowed(){
- return !!session&&!decision&&!busy&&backupLoadOK&&meta().owner===session.user.id&&!!meta().revision;
+ return !!session&&!recovering&&!decision&&!busy&&backupLoadOK&&meta().owner===session.user.id&&!!meta().revision;
 }
 function garminCard(a){
  const article=document.createElement("article");article.className="garmin-run";
@@ -251,5 +298,5 @@ window.addEventListener("online",()=>fetchGarmin(true));
 renderGarmin();
 
 ui();
-getClient().then(()=>{if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
+getClient().then(()=>{if(recovering){setActivePage("settings");el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");}else if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
 })();
