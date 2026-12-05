@@ -810,6 +810,7 @@ function initialTrainingState(){return {
   runStretchUpdatedAt: {},
   runStretchRoutineSize: {},
   runBenchmarks: [],
+  garminRuns: {},
   activeRunSessionId: null,
   activeStrengthSessionDate: null
 };}
@@ -1867,7 +1868,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:55,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:56,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
