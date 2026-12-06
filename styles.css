@@ -1025,3 +1025,6 @@ html[data-theme="light"] .stretch-item strong{color:var(--text)}html[data-theme=
 
 /* v58: one strength and stability workout card */
 .combined-knee{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);min-width:0}.combined-knee[hidden]{display:none}.combined-knee .entry-heading{margin-bottom:8px}.combined-knee #kneeProgram{font-size:13px;color:var(--muted);margin-bottom:8px}
+
+/* v60: combined running and stretching recovery */
+.run-stretch-card[hidden]{display:none!important}.stretch-item-done{opacity:.68}.stretch-item-done strong{text-decoration:line-through}.run-recovery{margin:8px 0 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}.run-recovery .rest-title{color:var(--text)}.run-recovery .next-date{margin-top:8px}

@@ -253,7 +253,7 @@ function garminCard(a){
        const target=effectiveRunEntries().find(s=>s.id===select.value&&s.scheduledDate===a.date&&!s.race);
        if(!target||state.runDone?.[target.id]?.garminId||Object.values(state.runDone||{}).some(v=>v?.garminId===a.id))return;
        if(!confirm("Garmin-Lauf dem Training „"+target.title+"“ zuordnen und als erledigt speichern?"))return;
-       state.runDone=state.runDone||{};state.runDone[target.id]={...state.runDone[target.id],done:true,completedDate:a.date,km:a.distanceKm??target.km,garminId:a.id};
+       state.runDone=state.runDone||{};state.runDone[target.id]={...state.runDone[target.id],done:true,completedDate:a.date,km:a.distanceKm??target.km,garminId:a.id};if(a.date===todayKey()&&!runUnitProgress(target.id).done)state.activeRunSessionId=target.id;
        save();renderRunning();renderCalendar();renderOverdueHistory();renderGarmin();
      });article.append(select,button);
    }

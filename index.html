@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=59" rel="manifest"/>
-<link href="favicon-32.png?v=59" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=59" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=59" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=59" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=60" rel="manifest"/>
+<link href="favicon-32.png?v=60" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=60" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=60" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=60" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=59"></script>
+<script src="push-config.js?v=60"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -49,7 +49,7 @@
 <div class="page-heading"><div class="eyebrow">Super Paul · Trainingsübersicht</div><h1>Kalender</h1><p>Alle fälligen gemeinsamen Kraft- und Stabilitätseinheiten sowie Läufe auf einen Blick.</p></div>
 <section class="card calendar-card">
   <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
-  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen</span><span><i class="calendar-dot calendar-dot-stretch"></i>Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
+  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen &amp; Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
   <div id="calendarGrid" class="calendar-grid" aria-label="Trainingskalender"></div><div id="calendarDayDetails" class="calendar-day-details"></div>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
@@ -190,10 +190,10 @@
 <p class="entry-note">Die Grenzwerte sind auf ganze bpm gerundet und überschneiden sich nicht; ein Grenzwert zählt jeweils zur höheren Zone.</p>
 <p class="entry-note" id="runningPaceGuidance"><strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Einlaufen und Trabpausen in HF-Zone 1–2.</p></section>
 <section class="card running-stats-card"><div id="runningStats" class="running-stats"></div></section>
-</details><section class="card run-session-card"><div class="entry-heading">Ablauf der Einheit</div><div id="runningTodayCard"></div></section>
+</details><section class="card run-session-card"><div class="entry-heading">Laufen &amp; Dehnen</div><div id="runningTodayCard"></div></section>
 <section class="card garmin-card"><div class="entry-heading">Garmin Venu 3 · Laufdaten</div><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><div id="garminRecentRuns"></div></section>
 <section class="card run-stretch-card"><div class="entry-heading">Dehnen: Beine, Hüfte & Oberkörper</div><p class="entry-note">Nach jedem Lauf, ohne in den Schmerz hineinzudehnen. Ruhig atmen und beide Seiten gleichmäßig bearbeiten.</p><div id="runningStretchRoutine"></div></section>
-<section class="card run-upcoming-card"><div class="entry-heading">Weitere Laufeinheiten · antippen für Details</div><div id="runningUpcoming"></div></section>
+<section class="card run-upcoming-card"><div class="entry-heading">Weitere Laufeinheiten &amp; Dehnen · antippen für Details</div><div id="runningUpcoming"></div></section>
 <section class="card run-plan-overview-card"><details><summary class="entry-heading">Kompletter verschärfter 19-Wochen-Laufplan anzeigen</summary><div id="runningPlanOverview" class="running-plan-overview"></div></details></section>
 <footer>Dienstag und Donnerstag sind Lauftage ohne Armtraining. Sonntag ist Longrun- oder Testtag; Samstag ist grundsätzlich frei.</footer></section>
 <section class="page-view" data-page="history" hidden="" id="page-history"><div class="page-heading">
@@ -378,8 +378,8 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="app.js?v=59"></script>
-<script src="cloud.js?v=59"></script>
+<script src="app.js?v=60"></script>
+<script src="cloud.js?v=60"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

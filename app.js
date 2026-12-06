@@ -115,6 +115,24 @@ function stretchProgress(id){
   const checked=items.filter(function(x){return values[x.id]===true;});
   return {items:items,checked:checked,count:checked.length,total:items.length,complete:checked.length===items.length};
 }
+// Existing completed runs without a stretching record remain historical completions.
+const COMBINED_RUN_START="2026-12-06";
+function runUnitProgress(id){
+  const run=state.runDone?.[id],stretch=stretchProgress(id),runDone=!!run?.done;
+  const legacy=runDone&&!!run.completedDate&&run.completedDate<COMBINED_RUN_START&&stretch.count===0;
+  return {runDone,stretch,legacy,done:runDone&&(stretch.complete||legacy)};
+}
+function selectRunUnit(entries,today,activeId){
+  const open=entries.filter(s=>!runUnitProgress(s.id).done);
+  const due=open.filter(s=>s.scheduledDate<=today||runUnitProgress(s.id).runDone);
+  const active=due.find(s=>s.id===activeId);
+  const selected=active||due.find(s=>s.scheduledDate===today)||due.find(s=>runUnitProgress(s.id).runDone)||null;
+  return {selected,open,due,next:open.find(s=>s.scheduledDate>today&&!runUnitProgress(s.id).runDone)||null};
+}
+function runUnitDetail(id){
+  const p=runUnitProgress(id);
+  return p.legacy?"Lauf erledigt · keine Dehnroutine erfasst":(p.runDone?"Lauf ✓":"Lauf offen")+" · Dehnen "+p.stretch.count+"/"+p.stretch.total+(p.stretch.complete?" ✓":"");
+}
 function storeStretchProgress(id,exerciseId,checked,date){
   normalizeStretchState();
   if(!RUN_SESSIONS.some(function(s){return s.id===id;})||!stretchRoutineItems(id).some(function(x){return x.id===exerciseId;}))return false;
@@ -212,15 +230,13 @@ function calendarEvents(){
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:session.date;
-    const done=!!(state.runDone&&state.runDone[session.id]&&state.runDone[session.id].done);
-    events.push({date:actualDate,category:"run",title:session.title,detail:formatRunKm(session.km)+" · "+session.detail,status:done?"done":(actualDate<today?"overdue":"planned"),sessionKey:session.id,moved:!!(action&&action.status==="moved"),sourceDate:session.date,reason:action&&action.reason,race:session.race,benchmark:session.benchmark});
-    const stretchDate=state.runStretchDoneAt&&state.runStretchDoneAt[session.id];
-    if(stretchDate)events.push({date:stretchDate,category:"stretch",title:"Dehnroutine erledigt",detail:stretchProgress(session.id).count+" von "+stretchProgress(session.id).total+" Dehnübungen nach dem Lauf vom "+fmtDateDE(actualDate),status:"done",sourceDate:session.date});
+    const progress=runUnitProgress(session.id),stretchDate=state.runStretchDoneAt?.[session.id];
+    events.push({date:actualDate,category:"run",title:session.title+" & Dehnen",detail:formatRunKm(session.km)+" · "+runUnitDetail(session.id)+(stretchDate?" · Dehnen erledigt am "+fmtDateDE(stretchDate):"")+" · "+session.detail,status:progress.done?"done":(actualDate<today?"overdue":"planned"),sessionKey:session.id,runDone:progress.runDone,moved:!!(action&&action.status==="moved"),sourceDate:session.date,reason:action&&action.reason,race:session.race,benchmark:session.benchmark});
   });
   return events.sort(function(a,b){if(a.date!==b.date)return a.date.localeCompare(b.date);const order={strength:0,stability:1,run:2,stretch:3};return (order[a.category]||0)-(order[b.category]||0);});
 }
 function calendarStatusText(e){return ({done:"Erledigt",overdue:"Noch offen",planned:"Geplant",paused:"Plan pausiert",cancelled:"Abgesagt",replaced:"Ersetzt"})[e.status]||"Geplant";}
-function calendarCategoryText(k){return k==="strength"?"Kraft & Stabilität":k==="stretch"?"Dehnen":"Laufen";}
+function calendarCategoryText(k){return k==="strength"?"Kraft & Stabilität":k==="stretch"?"Dehnen":"Laufen & Dehnen";}
 function calendarShiftMonth(delta){
   const p=calendarMonthKey.split("-").map(Number),day=Number(calendarSelectedDate.slice(8,10))||1;
   const d=new Date(p[0],p[1]-1+Number(delta),1,12),next=dateKeyFromDate(d).slice(0,7);
@@ -234,8 +250,8 @@ function calendarRenderDayDetails(events){
   if(!selected.length)html+='<p class="calendar-empty-note">An diesem Tag ist kein Training eingeplant.</p>';
   else html+='<div class="calendar-event-list">'+selected.map(function(e){
     const page=e.category==="run"||e.category==="stretch"?"running":"strength";
-    const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race?sessionActionButtons(e.category,e.sessionKey):"";
-    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+(e.category==="strength"&&e.sessionKey&&e.status!=="done"&&e.date<=todayKey()?' data-calendar-strength="'+e.sessionKey+'"':"")+'>Training öffnen</button>'+actions+'</article>';
+    const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race&&!e.runDone?sessionActionButtons(e.category,e.sessionKey):"";
+    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+(e.category==="strength"&&e.sessionKey&&e.status!=="done"&&e.date<=todayKey()?' data-calendar-strength="'+e.sessionKey+'"':"")+(e.category==="run"&&e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&(e.date<=todayKey()||e.runDone)?' data-calendar-run="'+e.sessionKey+'"':"")+'>Training öffnen</button>'+actions+'</article>';
   }).join("")+'</div>';
   box.innerHTML=html;
 }
@@ -269,7 +285,7 @@ document.addEventListener("click",function(event){
   const today=event.target.closest("[data-calendar-today]");
   if(today){calendarSelectedDate=todayKey();calendarMonthKey=todayKey().slice(0,7);renderCalendar();return;}
   const open=event.target.closest("[data-calendar-open]");
-  if(open){if(open.dataset.calendarStrength){if(!selectStrengthSession(open.dataset.calendarStrength))return;save();render();}setActivePage(open.dataset.calendarOpen);return;}
+  if(open){if(open.dataset.calendarStrength){if(!selectStrengthSession(open.dataset.calendarStrength))return;save();render();}if(open.dataset.calendarRun){state.activeRunSessionId=open.dataset.calendarRun;save();}setActivePage(open.dataset.calendarOpen);return;}
 });
 
 function renderRunPlanOverview(){
@@ -278,11 +294,11 @@ function renderRunPlanOverview(){
   for(let w=1;w<=RUN_WEEK_PLAN.length;w++){
     const entries=RUN_SESSIONS.filter(function(x){return x.week===w;});
     const lines=entries.map(function(s){
-      const action=getSessionAction("run",s.id),done=state.runDone&&state.runDone[s.id]&&state.runDone[s.id].done;
-      let status=done?" · erledigt":"";
+      const action=getSessionAction("run",s.id),progress=runUnitProgress(s.id);
+      let status=progress.done?" · erledigt":progress.runDone?" · Lauf erledigt, Dehnen offen":"";
       if(action&&action.replacedBy)status=" · durch verschobene Einheit ersetzt";
       else if(action&&action.status==="cancelled")status=" · abgesagt ("+action.reason+")";
-      else if(action&&action.status==="moved")status=" · verschoben auf "+formatRunShortDate(action.newDate);
+      else if(action&&action.status==="moved")status+=(status?"":" · ")+" · verschoben auf "+formatRunShortDate(action.newDate);
       return '<div class="run-plan-line"><span>'+formatRunShortDate(s.date)+' · '+s.title+'</span><strong>'+formatRunKm(s.km)+'</strong><small>'+status.replace(/^ · /,"")+'</small></div>';
     }).join("");
     weeks.push('<details class="run-week-detail"><summary>Woche '+String(w).padStart(2,"0")+' · '+formatRunShortDate(entries[0].date)+' bis '+formatRunShortDate(entries[2].date)+'</summary>'+lines+'</details>');
@@ -371,12 +387,8 @@ function renderRunning(){
   renderRunHeartRateZones();
   state.runDone=state.runDone||{};normalizeStretchState();
   const today=todayKey(),entries=effectiveRunEntries();
-  const due=entries.filter(function(s){return s.scheduledDate<=today&&!(state.runDone[s.id]&&state.runDone[s.id].done);});
-  const future=entries.filter(function(s){return s.scheduledDate>today&&!(state.runDone[s.id]&&state.runDone[s.id].done);});
-  const active=entries.find(function(s){return s.id===state.activeRunSessionId;});
-  const activeDone=active&&state.runDone[active.id]&&state.runDone[active.id].done&&state.runDone[active.id].completedDate===today;
-  const activeOpen=active&&!(state.runDone[active.id]&&state.runDone[active.id].done);
-  const selected=activeOpen||activeDone?active:(due.length?due[0]:(future[0]||null));
+  const selection=selectRunUnit(entries,today,state.activeRunSessionId),selected=selection.selected;
+  const finishedToday=entries.filter(s=>runUnitProgress(s.id).done&&(state.runDone[s.id]?.completedDate===today||state.runStretchDoneAt?.[s.id]===today));
   const doneCount=RUN_SESSIONS.filter(function(s){return state.runDone[s.id]&&state.runDone[s.id].done;}).length;
   const doneKm=RUN_SESSIONS.reduce(function(sum,s){return sum+(state.runDone[s.id]&&state.runDone[s.id].done?(Number(state.runDone[s.id].km)||s.km):0);},0);
   const stats=document.querySelector("#runningStats");
@@ -384,12 +396,15 @@ function renderRunning(){
   const paceInfo=document.querySelector("#runningPaceGuidance");
   if(paceInfo)paceInfo.innerHTML='<strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Lockere Läufe nach HF-Zone 2 (117–136 bpm), Einlaufen und Trabpausen nach HF-Zone 1–2 (98–136 bpm). Der identische 5-km-Test startet am 13.12. und wiederholt sich alle 14 Tage. Die Tempobereiche werden anhand der Testentwicklung und der nachfolgenden Laufeinheiten angepasst.';
   const stretchBox=document.querySelector("#runningStretchRoutine");
+  const stretchCard=stretchBox?.closest(".run-stretch-card");
+  if(stretchCard)stretchCard.hidden=!selected;
   if(!selected){
-    main.innerHTML='<div class="empty">Der Laufplan ist abgeschlossen. Gute Arbeit!</div>';
-    if(stretchBox)stretchBox.innerHTML='<p class="entry-note">Kein aktiver Lauf ausgewählt.</p>';
+    const next=selection.next,overdue=selection.due.length;
+    main.innerHTML='<div class="rest-card run-recovery"><div class="rest-icon">↻</div><div><div class="rest-title">'+(!selection.open.length?"Laufplan abgeschlossen":"Regenerationstag")+'</div><p>'+(finishedToday.length?"✓ Lauftraining und Dehnroutine abgeschlossen.":!selection.open.length?"Alle Laufeinheiten sind erledigt.":"Heute ist keine aktive Laufeinheit fällig.")+'</p>'+(next?'<div class="next-date">Nächster Lauf: '+fmtDateDE(next.scheduledDate)+' · '+next.title+' · '+formatRunKm(next.km)+'</div>':"")+(overdue?'<p class="entry-note">'+overdue+' ältere offene Einheit(en) kannst du unter „Weitere Laufeinheiten“ oder in der Historie nachholen.</p>':"")+'</div></div>';
+    if(stretchBox)stretchBox.replaceChildren();
   }else{
-    const isDone=!!(state.runDone[selected.id]&&state.runDone[selected.id].done);
-    const label=isDone?"Heute absolviert":selected.scheduledDate<today?"Offen seit "+formatRunShortDate(selected.scheduledDate):selected.scheduledDate===today?"Heute geplant":"Nächster Lauf";
+    const unit=runUnitProgress(selected.id),isDone=unit.runDone;
+    const label=isDone?"Lauf erledigt · Dehnen offen":selected.scheduledDate<today?"Offen seit "+formatRunShortDate(selected.scheduledDate):selected.scheduledDate===today?"Heute geplant":"Lauftraining";
     const action=getSessionAction("run",selected.id);
     if(selected.benchmark){
       main.innerHTML='<div class="run-feature-card run-benchmark-feature">'+
@@ -405,21 +420,23 @@ function renderRunning(){
     }else{
       main.innerHTML='<div class="run-feature-card"><div class="run-feature-meta"><span class="run-status">'+label+'</span><span>Woche '+selected.week+' / 19 · '+selected.dayName+'</span></div>'+
         '<h3>'+selected.title+'</h3><div class="run-distance">'+formatRunKm(selected.km)+'</div><p>'+selected.detail+'</p>'+
-        (selected.moved?'<p class="session-action-note">Verschoben vom '+formatRunShortDate(selected.date)+' · Grund: '+(action?action.reason:"–")+'</p>':"")+
+        (selected.moved?'<p class="session-action-note">Verschoben vom '+formatRunShortDate(selected.date)+(action?.reason?' · Grund: '+action.reason:"")+'</p>':"")+
         (isDone?'<p class="run-complete-note">Erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+sessionActionButtons("run",selected.id)+'</div>')+'</div>';
     }
     if(stretchBox){
       const values=state.runStretchDone[selected.id]||{},progress=stretchProgress(selected.id);
       const stretchDoneAt=state.runStretchDoneAt[selected.id];
-      stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jede Übung wird automatisch gespeichert. Fortschritt: <strong>'+progress.count+'/'+progress.total+'</strong>'+(stretchDoneAt?' · ✓ vollständig erledigt am '+fmtDateDE(stretchDoneAt):"")+'</div>'+
-        progress.items.map(function(x){return '<label class="stretch-item'+(x.image?'':' stretch-item-text')+'"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(values[x.id]===true?"checked":"")+'>'+(x.image?'<img class="stretch-illustration" src="'+x.image+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'<span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>';}).join("")+
+      if(progress.complete){
+        stretchBox.innerHTML='<div class="run-complete-note" role="status">✓ Dehnroutine erledigt · '+progress.count+'/'+progress.total+' Übungen gespeichert'+(stretchDoneAt?' am '+fmtDateDE(stretchDoneAt):"")+'.</div><p class="entry-note">Sobald auch der Lauf abgeschlossen ist, beginnt die Regeneration.</p>';
+      }else stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jede Übung wird automatisch gespeichert. Fortschritt: <strong>'+progress.count+'/'+progress.total+'</strong></div>'+
+        progress.items.map(function(x){return '<label class="stretch-item'+(x.image?'':' stretch-item-text')+(values[x.id]===true?' stretch-item-done':'')+'"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(values[x.id]===true?"checked":"")+'>'+(x.image?'<img class="stretch-illustration" src="'+x.image+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'<span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>';}).join("")+
         '<p class="entry-note" role="status">'+(progress.count?'✓ '+progress.count+' von '+progress.total+' Übungen lokal gespeichert.':'Noch keine Übungen abgehakt.')+'</p>'+
         '<small class="stretch-photo-credit">Fotos: Ketut Subiyanto, MART PRODUCTION, Pavel Danilyuk und RDNE Stock project · <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels-Lizenz</a></small>';
     }
   }
   const upcoming=document.querySelector("#runningUpcoming");
   if(upcoming){
-    const next=entries.filter(function(s){return (!selected||s.id!==selected.id)&&!(state.runDone[s.id]&&state.runDone[s.id].done);}).slice(0,4);
+    const next=selection.open.filter(s=>!selected||s.id!==selected.id).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate)).slice(0,4);
     let html=next.length?next.map(function(s){
       const action=getSessionAction("run",s.id);
       return '<details class="run-upcoming-detail">'+
@@ -429,9 +446,11 @@ function renderRunning(){
           '<span class="run-upcoming-toggle">Details</span><span class="run-upcoming-chevron" aria-hidden="true">⌄</span>'+
         '</summary>'+
         '<div class="run-upcoming-expanded">'+
-          (s.moved?'<p class="session-action-note">Verschoben vom '+formatRunShortDate(s.date)+' · Grund: '+(action?action.reason:"–")+'</p>':"")+
+          (s.moved?'<p class="session-action-note">Verschoben vom '+formatRunShortDate(s.date)+(action?.reason?' · Grund: '+action.reason:"")+'</p>':"")+
           '<p class="run-upcoming-detail-text">'+s.detail+'</p>'+
-          sessionActionButtons("run",s.id)+
+          '<p class="entry-note">'+runUnitDetail(s.id)+'</p>'+
+          (s.scheduledDate<=today||runUnitProgress(s.id).runDone?'<button type="button" class="secondary-button wide" data-catch-up-run="'+s.id+'">'+(runUnitProgress(s.id).runDone?"Dehnen fortsetzen":"Training öffnen")+'</button>':"")+
+          (runUnitProgress(s.id).runDone?"":sessionActionButtons("run",s.id))+
         '</div>'+
       '</details>';
     }).join(""):'<p class="entry-note">Keine weiteren offenen Läufe in der Vorschau.</p>';
@@ -593,7 +612,9 @@ function handleSessionActions(event){
   const complete=event.target.closest("[data-run-complete]");
   if(complete){
     const id=complete.dataset.runComplete,session=RUN_SESSIONS.find(function(s){return s.id===id;});if(!session)return;
-    state.runDone=state.runDone||{};state.runDone[id]={done:true,completedDate:todayKey(),km:session.km};state.activeRunSessionId=id;save();renderRunning();renderCalendar();renderOverdueHistory();return;
+    state.runDone=state.runDone||{};if(state.runDone[id]?.done)return;
+    const current=effectiveRunEntries().find(s=>s.id===id);if(!current||current.scheduledDate>todayKey())return;
+    state.runDone[id]={done:true,completedDate:todayKey(),km:session.km};state.activeRunSessionId=id;save();renderRunning();renderCalendar();renderOverdueHistory();return;
   }
 }
 document.addEventListener("click",handleSessionActions);
@@ -611,7 +632,8 @@ document.addEventListener("change",function(event){
   const input=event.target.closest("[data-run-stretch]");if(!input)return;
   const sessionId=input.dataset.sessionId;
   if(storeStretchProgress(sessionId,input.dataset.stretchId,input.checked,todayKey())){
-    save();renderRunning();renderRunStretchHistory();renderCalendar();
+    state.activeRunSessionId=sessionId;
+    save();renderRunning();renderRunStretchHistory();renderCalendar();renderOverdueHistory();
   }
 });
 function resetRunBenchmarkForm(preferredDate){
@@ -1208,7 +1230,7 @@ function overdueStrengthEntries(){
 function overdueRunEntries(){
   const today=todayKey();
   return effectiveRunEntries().filter(function(item){
-    return item.scheduledDate<today&&!(state.runDone[item.id]&&state.runDone[item.id].done);
+    return item.scheduledDate<today&&!runUnitProgress(item.id).done;
   });
 }
 function renderOverdueHistory(){
@@ -1223,7 +1245,7 @@ function renderOverdueHistory(){
     return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Kraft &amp; Stabilität</span><strong>'+fmtDateDE(item.date)+'</strong>'+(item.moved?'<small>Verschoben von '+fmtDateDE(item.sourceDate)+'</small>':"")+'</div><div class="history-overdue-description"><strong>'+combinedWorkoutDescription(item)+'</strong><small>Fortschritt: '+combinedWorkoutProgressText(item,progress)+'</small></div><button type="button" class="secondary-button" data-catch-up-strength="'+item.sourceDate+'">Nachholen</button></article>';
   }).join("");
   const runHtml=runs.map(function(item){
-    return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Laufen</span><strong>'+fmtDateDE(item.scheduledDate)+'</strong>'+(item.optional?'<small>Optional</small>':"")+'</div><div class="history-overdue-description"><strong>'+item.title+' · '+formatRunKm(item.km)+'</strong><small>'+item.detail+'</small></div><button type="button" class="secondary-button" data-catch-up-run="'+item.id+'">Nachholen</button></article>';
+    return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Laufen &amp; Dehnen</span><strong>'+fmtDateDE(item.scheduledDate)+'</strong>'+(item.optional?'<small>Optional</small>':"")+'</div><div class="history-overdue-description"><strong>'+item.title+' · '+formatRunKm(item.km)+'</strong><small>'+runUnitDetail(item.id)+' · '+item.detail+'</small></div><button type="button" class="secondary-button" data-catch-up-run="'+item.id+'">'+(runUnitProgress(item.id).runDone?"Dehnen fortsetzen":"Nachholen")+'</button></article>';
   }).join("");
   box.innerHTML=(strengthHtml?'<div class="history-overdue-group"><strong>Kraft &amp; Stabilität</strong>'+strengthHtml+'</div>':"")+
     (runHtml?'<div class="history-overdue-group"><strong>Laufeinheiten</strong>'+runHtml+'</div>':"");
@@ -1898,7 +1920,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:59,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:60,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
