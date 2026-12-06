@@ -1,18 +1,18 @@
-const CACHE = "super-paul-v60";
+const CACHE = "super-paul-v61";
 const CORE = [
-  "./push-config.js?v=60",
-  "./styles.css?v=60",
-  "./app.js?v=60",
-  "./cloud.js?v=60",
-  "./manifest.webmanifest?v=60",
-  "./icon-192.png?v=60",
-  "./favicon-32.png?v=60",
-  "./super-paul-icon.svg?v=60",
-  "./stretch-calf.svg?v=60",
-  "./stretch-quadriceps.svg?v=60",
-  "./stretch-hamstring.svg?v=60",
-  "./stretch-hip-flexor.svg?v=60",
-  "./stretch-glute.svg?v=60",
+  "./push-config.js?v=61",
+  "./styles.css?v=61",
+  "./app.js?v=61",
+  "./cloud.js?v=61",
+  "./manifest.webmanifest?v=61",
+  "./icon-192.png?v=61",
+  "./favicon-32.png?v=61",
+  "./super-paul-icon.svg?v=61",
+  "./stretch-calf.svg?v=61",
+  "./stretch-quadriceps.svg?v=61",
+  "./stretch-hamstring.svg?v=61",
+  "./stretch-hip-flexor.svg?v=61",
+  "./stretch-glute.svg?v=61",
   "./trainingsplan.json"
 ];
 
@@ -50,7 +50,7 @@ self.addEventListener("fetch", event => {
   }
 
   const url = new URL(req.url);
-  if (req.destination === "image" && url.hostname === "images.pexels.com") {
+  if (req.destination === "image" && ["images.pexels.com","api.army.mil","pub.mdpi-res.com","pmc.ncbi.nlm.nih.gov"].includes(url.hostname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(req);

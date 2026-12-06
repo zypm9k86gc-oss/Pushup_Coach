@@ -79,16 +79,90 @@ function buildRunPlan(){
 }
 const RUN_SESSIONS=buildRunPlan();
 const RUN_STRETCHES=[
-{id:"hip-flexor",name:"Hüftbeuger im Ausfallschritt",detail:"Becken leicht nach hinten kippen, Hüfte sanft nach vorn schieben · 30 Sekunden je Seite",image:"https://images.pexels.com/photos/4803713/pexels-photo-4803713.jpeg?auto=compress&cs=tinysrgb&w=480"},
-{id:"quadriceps",name:"Quadrizeps im Stand",detail:"Ferse Richtung Gesäß führen, Knie nebeneinander halten · 30 Sekunden je Seite",image:"https://images.pexels.com/photos/7879934/pexels-photo-7879934.jpeg?auto=compress&cs=tinysrgb&w=480"},
-{id:"hamstring",name:"Beinrückseite",detail:"Ein Bein leicht gestreckt nach vorn, Hüfte nach hinten schieben · 30 Sekunden je Seite",image:"https://images.pexels.com/photos/6926025/pexels-photo-6926025.jpeg?auto=compress&cs=tinysrgb&w=480"},
-{id:"glute",name:"Gesäß / Figure-4",detail:"Im Liegen Knöchel über das andere Knie legen und das Bein sanft heranziehen · 30 Sekunden je Seite",image:"https://images.pexels.com/photos/8172911/pexels-photo-8172911.jpeg?auto=compress&cs=tinysrgb&w=480"},
-{id:"calf",name:"Wade an der Wand",detail:"Hinteres Bein gestreckt halten, Ferse am Boden lassen; danach leicht gebeugtes Knie · 30 Sekunden je Variante",image:"https://images.pexels.com/photos/4853031/pexels-photo-4853031.jpeg?auto=compress&cs=tinysrgb&w=480"},
-{id:"adductors",name:"Oberschenkelinnenseite / Schmetterling",detail:"Im Sitzen Fußsohlen zusammenbringen, Knie entspannt nach außen sinken lassen. Nicht auf die Knie drücken · 30 Sekunden"},
-{id:"hip-rotation",name:"Hüftrotation im 90/90-Sitz",detail:"Beide Knie bequem anwinkeln, ein Bein vorn und eines seitlich. Oberkörper sanft über das vordere Bein neigen · 30 Sekunden je Seite"},
-{id:"foot-sole",name:"Fußsohle und Zehen",detail:"Im Sitzen einen Fuß auf das andere Knie legen. Zehen sanft zum Schienbein ziehen, bis die Fußsohle leicht gedehnt wird · 20–30 Sekunden je Fuß"},
-{id:"lateral-trunk",name:"Seitliche Rumpfmuskulatur",detail:"Im Stand einen Arm über den Kopf führen und den Oberkörper leicht zur Gegenseite neigen. Becken ruhig halten · 30 Sekunden je Seite"},
-{id:"chest",name:"Brust und Schultervorderseite",detail:"Unterarm locker an einen Türrahmen legen, Oberkörper sanft wegdrehen. Schulter nicht hochziehen · 30 Sekunden je Seite"}
+  {
+    "id": "hip-flexor",
+    "name": "Hüftbeuger im Ausfallschritt",
+    "detail": "Becken leicht nach hinten kippen, Hüfte sanft nach vorn schieben · 30 Sekunden je Seite",
+    "image": "https://images.pexels.com/photos/4803713/pexels-photo-4803713.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "source": "https://www.pexels.com/photo/4803713/",
+    "credit": "Pexels · Foto 4803713"
+  },
+  {
+    "id": "quadriceps",
+    "name": "Quadrizeps im Stand",
+    "detail": "Ferse Richtung Gesäß führen, Knie nebeneinander halten · 30 Sekunden je Seite",
+    "image": "https://images.pexels.com/photos/7879934/pexels-photo-7879934.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "source": "https://www.pexels.com/photo/7879934/",
+    "credit": "Pexels · Foto 7879934"
+  },
+  {
+    "id": "hamstring",
+    "name": "Beinrückseite",
+    "detail": "Ein Bein leicht gestreckt nach vorn, Hüfte nach hinten schieben · 30 Sekunden je Seite",
+    "image": "https://images.pexels.com/photos/6926025/pexels-photo-6926025.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "source": "https://www.pexels.com/photo/6926025/",
+    "credit": "Pexels · Foto 6926025"
+  },
+  {
+    "id": "glute",
+    "name": "Gesäß / Figure-4",
+    "detail": "Im Liegen Knöchel über das andere Knie legen und das Bein sanft heranziehen · 30 Sekunden je Seite",
+    "image": "https://images.pexels.com/photos/8172911/pexels-photo-8172911.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "source": "https://www.pexels.com/photo/8172911/",
+    "credit": "Pexels · Foto 8172911"
+  },
+  {
+    "id": "calf",
+    "name": "Wade an der Wand",
+    "detail": "Hinteres Bein gestreckt halten, Ferse am Boden lassen; danach leicht gebeugtes Knie · 30 Sekunden je Variante",
+    "image": "https://images.pexels.com/photos/4853031/pexels-photo-4853031.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "source": "https://www.pexels.com/photo/4853031/",
+    "credit": "Pexels · Foto 4853031"
+  },
+  {
+    "id": "adductors",
+    "name": "Oberschenkelinnenseite / Schmetterling",
+    "detail": "Im Sitzen Fußsohlen zusammenbringen, Knie entspannt nach außen sinken lassen. Nicht auf die Knie drücken · 30 Sekunden",
+    "image": "https://images.pexels.com/photos/7593065/pexels-photo-7593065.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "source": "https://www.pexels.com/photo/cheerful-asian-woman-in-activewear-sitting-on-floor-7593065/",
+    "credit": "Miriam Alonso · Pexels"
+  },
+  {
+    "id": "hip-rotation",
+    "name": "Hüftrotation im 90/90-Sitz",
+    "detail": "Beide Knie bequem anwinkeln, ein Bein vorn und eines seitlich. Oberkörper sanft über das vordere Bein neigen · 30 Sekunden je Seite",
+    "image": "https://api.army.mil/e2/c/images/2021/06/28/18c85d47/original.jpg",
+    "source": "https://www.army.mil/article/247924/aj_maste_yoga_tips_for_a_healthy_deployment",
+    "credit": "Staff Sgt. Daisy Broker · U.S. Army (amtliches Foto)"
+  },
+  {
+    "id": "foot-sole",
+    "name": "Fußsohle und Zehen",
+    "detail": "Im Sitzen einen Fuß auf das andere Knie legen. Zehen sanft zum Schienbein ziehen, bis die Fußsohle leicht gedehnt wird · 20–30 Sekunden je Fuß",
+    "image": "https://pub.mdpi-res.com/biomedicines/biomedicines-12-01729/article_deploy/html/images/biomedicines-12-01729-g001.png",
+    "fallbackImage": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11351923/bin/biomedicines-12-01729-g001.jpg",
+    "source": "https://doi.org/10.3390/biomedicines12081729",
+    "credit": "Biomedicines 2024, 12, 1729 · Abb. 1d · CC BY 4.0",
+    "photoNote": "Foto d (ganz rechts) zeigt die Fußsohlendehnung."
+  },
+  {
+    "id": "lateral-trunk",
+    "name": "Seitliche Rumpfmuskulatur",
+    "detail": "Im Stand einen Arm über den Kopf führen und den Oberkörper leicht zur Gegenseite neigen. Becken ruhig halten · 30 Sekunden je Seite",
+    "image": "https://images.pexels.com/photos/6551228/pexels-photo-6551228.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "source": "https://www.pexels.com/photo/happy-young-multiracial-friends-stretching-body-before-training-on-street-6551228/",
+    "credit": "Pexels · Overhead Side Reach"
+  },
+  {
+    "id": "chest",
+    "name": "Brust und Schultervorderseite",
+    "detail": "Unterarm locker an einen Türrahmen legen, Oberkörper sanft wegdrehen. Schulter nicht hochziehen · 30 Sekunden je Seite",
+    "image": "https://pub.mdpi-res.com/diagnostics/diagnostics-07-00046/article_deploy/html/images/diagnostics-07-00046-g007.png",
+    "fallbackImage": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5617946/bin/diagnostics-07-00046-g007.jpg",
+    "source": "https://doi.org/10.3390/diagnostics7030046",
+    "credit": "Sanders & Annest · Diagnostics 2017, 7, 46 · Abb. 7 · CC BY 4.0",
+    "photoNote": "Das Foto zeigt die beidarmige Variante am Türrahmen. Du kannst auch wie beschrieben einseitig dehnen."
+  }
 ];
 const LEGACY_STRETCH_COUNT=5;
 function normalizeStretchState(){
@@ -429,9 +503,14 @@ function renderRunning(){
       if(progress.complete){
         stretchBox.innerHTML='<div class="run-complete-note" role="status">✓ Dehnroutine erledigt · '+progress.count+'/'+progress.total+' Übungen gespeichert'+(stretchDoneAt?' am '+fmtDateDE(stretchDoneAt):"")+'.</div><p class="entry-note">Sobald auch der Lauf abgeschlossen ist, beginnt die Regeneration.</p>';
       }else stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jede Übung wird automatisch gespeichert. Fortschritt: <strong>'+progress.count+'/'+progress.total+'</strong></div>'+
-        progress.items.map(function(x){return '<label class="stretch-item'+(x.image?'':' stretch-item-text')+(values[x.id]===true?' stretch-item-done':'')+'"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(values[x.id]===true?"checked":"")+'>'+(x.image?'<img class="stretch-illustration" src="'+x.image+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'<span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>';}).join("")+
+        progress.items.map(function(x){
+          const checked=values[x.id]===true;
+          return '<article class="stretch-photo-item'+(checked?' stretch-item-done':'')+'"><label class="stretch-photo-check"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(checked?"checked":"")+'><span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>'+
+          '<button type="button" class="stretch-photo-open" data-stretch-photo="'+x.id+'" aria-label="Foto vergrößern: '+x.name+'"><img class="stretch-illustration" src="'+x.image+'" data-stretch-image="'+x.id+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="stretch-photo-zoom">Foto vergrößern</span></button>'+
+          (x.photoNote?'<p class="stretch-photo-note">'+x.photoNote+'</p>':"")+'<a class="stretch-photo-source" href="'+x.source+'" target="_blank" rel="noopener noreferrer">'+x.credit+'</a></article>';
+        }).join("")+
         '<p class="entry-note" role="status">'+(progress.count?'✓ '+progress.count+' von '+progress.total+' Übungen lokal gespeichert.':'Noch keine Übungen abgehakt.')+'</p>'+
-        '<small class="stretch-photo-credit">Fotos: Ketut Subiyanto, MART PRODUCTION, Pavel Danilyuk und RDNE Stock project · <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels-Lizenz</a></small>';
+        '<small class="stretch-photo-credit">Bildquellen stehen unter den Übungen. <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels-Lizenz</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Fotos unverändert dargestellt.</small>';
     }
   }
   const upcoming=document.querySelector("#runningUpcoming");
@@ -465,6 +544,26 @@ function renderRunning(){
   }
   renderRunPlanOverview();
 }
+// The photo viewer is independent of the completion checkbox.
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-stretch-photo]");
+  if(!button)return;
+  const item=RUN_STRETCHES.find(x=>x.id===button.dataset.stretchPhoto),dialog=document.querySelector("#stretchPhotoDialog");
+  if(!item||!dialog)return;
+  document.querySelector("#stretchPhotoTitle").textContent=item.name;
+  document.querySelector("#stretchPhotoDescription").textContent=item.detail+(item.photoNote?" "+item.photoNote:"");
+  const img=document.querySelector("#stretchPhotoLarge");img.hidden=false;img.dataset.stretchImage=item.id;delete img.dataset.fallbackTried;img.alt="Übungsfoto: "+item.name;img.src=item.image;
+  const source=document.querySelector("#stretchPhotoLink");source.href=item.source;source.textContent=item.credit+" · Originalquelle öffnen";
+  if(!dialog.open)dialog.showModal();
+});
+document.addEventListener("error",event=>{
+  const img=event.target;if(!(img instanceof HTMLImageElement)||!img.dataset.stretchImage)return;
+  const item=RUN_STRETCHES.find(x=>x.id===img.dataset.stretchImage);
+  if(item?.fallbackImage&&!img.dataset.fallbackTried){img.dataset.fallbackTried="1";img.src=item.fallbackImage;return;}
+  img.hidden=true;
+  const button=img.closest(".stretch-photo-open");if(button){button.querySelector(".stretch-photo-zoom").textContent="Foto derzeit nicht verfügbar · Originalquelle unten";}
+},true);
+document.querySelector("#stretchPhotoClose")?.addEventListener("click",()=>document.querySelector("#stretchPhotoDialog").close());
 function sessionMoveEntries(type){
   return type==="run"?RUN_SESSIONS:activePlanEntries();
 }
@@ -1920,7 +2019,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:60,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:61,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
