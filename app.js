@@ -158,27 +158,27 @@ function renderStrengthActions(open){
   let html="";
   if(target){
     const key=target.sourceDate||target.date,action=getSessionAction("strength",key);
-    html+='<div class="session-action-panel"><div class="session-action-heading">'+(open?"Offenes Krafttraining":"Nächster Krafttermin")+'</div>';
+    html+='<div class="session-action-panel"><div class="session-action-heading">'+(open?"Offene gemeinsame Einheit":"Nächste Einheit Kraft & Stabilität")+'</div>';
     if(target.moved)html+='<p class="session-action-note">Verschoben von '+fmtDateDE(key)+' auf '+fmtDateDE(target.date)+'.</p>';
     if(action&&action.reason)html+='<p class="session-action-note">Grund: '+action.reason+'</p>';
     html+=sessionActionButtons("strength",key)+'</div>';
   }
   const upcoming=candidates.filter(function(x){return x.date>=today&&(!target||(x.sourceDate||x.date)!==(target.sourceDate||target.date))&&!workoutProgress(x).done;}).slice(0,4);
   if(upcoming.length){
-    html+='<div class="session-action-panel"><div class="session-action-heading">Weitere Krafttrainings</div>'+upcoming.map(function(x){
-      return '<details class="run-upcoming-detail"><summary>'+formatRunShortDate(x.date)+' · Krafttraining</summary><p class="session-action-note">'+x.pushups+' Liegestütze · '+fmtTime(x.plank)+' Plank</p>'+sessionActionButtons("strength",x.sourceDate||x.date)+'</details>';
+    html+='<div class="session-action-panel"><div class="session-action-heading">Weitere Einheiten Kraft &amp; Stabilität</div>'+upcoming.map(function(x){
+      return '<details class="run-upcoming-detail"><summary>'+formatRunShortDate(x.date)+' · Kraft &amp; Stabilität</summary><p class="session-action-note">'+combinedWorkoutDescription(x)+'</p>'+sessionActionButtons("strength",x.sourceDate||x.date)+'</details>';
     }).join("")+'</div>';
   }
   const todayEntry=activePlanEntries().find(function(x){return x.date===today;});
   const todayAction=todayEntry?getSessionAction("strength",todayEntry.date):null;
   if(todayAction&&todayAction.status==="cancelled"){
-    html+='<div class="session-action-note session-cancelled-note">Heutiges Krafttraining abgesagt · Grund: '+todayAction.reason+' <button type="button" class="text-button" data-session-action="undo" data-session-type="strength" data-session-key="'+todayEntry.date+'">Rückgängig</button></div>';
+    html+='<div class="session-action-note session-cancelled-note">Heutige Einheit Kraft &amp; Stabilität abgesagt · Grund: '+todayAction.reason+' <button type="button" class="text-button" data-session-action="undo" data-session-type="strength" data-session-key="'+todayEntry.date+'">Rückgängig</button></div>';
   }
   const cancelled=Object.keys(state.sessionActions||{}).filter(function(k){return k.indexOf("strength:")===0&&state.sessionActions[k].status==="cancelled";}).slice(-3);
   if(cancelled.length){
     html+='<div class="session-cancelled-list">'+cancelled.map(function(k){
       const key=k.slice("strength:".length),action=state.sessionActions[k];
-      return '<div class="session-cancelled-note">'+fmtDateDE(key)+' '+(action.replacedBy?"durch verschobenes Krafttraining ersetzt":"abgesagt · "+action.reason)+' <button type="button" class="text-button" data-session-action="undo" data-session-type="strength" data-session-key="'+key+'">Rückgängig</button></div>';
+      return '<div class="session-cancelled-note">'+fmtDateDE(key)+' '+(action.replacedBy?"durch verschobene gemeinsame Einheit ersetzt":"abgesagt · "+action.reason)+' <button type="button" class="text-button" data-session-action="undo" data-session-type="strength" data-session-key="'+key+'">Rückgängig</button></div>';
     }).join("")+'</div>';
   }
   box.innerHTML=html;
@@ -195,7 +195,7 @@ function calendarEvents(){
   activePlanEntries().forEach(function(item){
     const action=getSessionAction("strength",item.date);
     if(action&&action.status==="cancelled"){
-      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Krafttraining ersetzt":"Krafttraining abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
+      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Kraft & Stabilität ersetzt":"Kraft & Stabilität abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:item.date;
@@ -203,13 +203,7 @@ function calendarEvents(){
     const progress=workoutProgress(effective);
     let status=progress.done?"done":(actualDate<today?"overdue":"planned");
     if(isPlanPaused()&&actualDate>=today)status="paused";
-    events.push({date:actualDate,category:"strength",title:"Krafttraining",detail:item.pushups+" Liegestütze · "+fmtTime(item.plank)+" Plank",status:status,sessionKey:item.date,moved:!!(action&&action.status==="moved"),sourceDate:item.date,reason:action&&action.reason});
-    const knee=kneePlanFor(item.date);
-    if(knee&&knee.exercises&&knee.exercises.length){
-      let done=false;
-      try{done=allRequiredKneeSetsDone(item.date,knee)||!!findKneeRecordByDate(item.date)?.kneeSessionCompleted;}catch(e){}
-      events.push({date:actualDate,category:"stability",title:"Beinstabilität",detail:knee.exercises.map(function(ex){return ex.name+" ("+ex.sets+" Sätze)";}).join(" · "),status:done?"done":(actualDate<today?"overdue":"planned"),moved:!!(action&&action.status==="moved"),sourceDate:item.date});
-    }
+    events.push({date:actualDate,category:"strength",title:"Kraft & Stabilität",detail:combinedWorkoutDescription(effective)+(progress.done?"":" · "+combinedWorkoutProgressText(effective,progress)),status:status,sessionKey:item.date,moved:!!(action&&action.status==="moved"),sourceDate:item.date,reason:action&&action.reason});
   });
   RUN_SESSIONS.forEach(function(session){
     const action=getSessionAction("run",session.id);
@@ -226,7 +220,7 @@ function calendarEvents(){
   return events.sort(function(a,b){if(a.date!==b.date)return a.date.localeCompare(b.date);const order={strength:0,stability:1,run:2,stretch:3};return (order[a.category]||0)-(order[b.category]||0);});
 }
 function calendarStatusText(e){return ({done:"Erledigt",overdue:"Noch offen",planned:"Geplant",paused:"Plan pausiert",cancelled:"Abgesagt",replaced:"Ersetzt"})[e.status]||"Geplant";}
-function calendarCategoryText(k){return k==="strength"?"Kraft":k==="stability"?"Beinstabilität":k==="stretch"?"Dehnen":"Laufen";}
+function calendarCategoryText(k){return k==="strength"?"Kraft & Stabilität":k==="stretch"?"Dehnen":"Laufen";}
 function calendarShiftMonth(delta){
   const p=calendarMonthKey.split("-").map(Number),day=Number(calendarSelectedDate.slice(8,10))||1;
   const d=new Date(p[0],p[1]-1+Number(delta),1,12),next=dateKeyFromDate(d).slice(0,7);
@@ -237,11 +231,11 @@ function calendarRenderDayDetails(events){
   const box=document.querySelector("#calendarDayDetails");if(!box)return;
   const selected=events.filter(function(e){return e.date===calendarSelectedDate;});
   let html='<div class="calendar-selected-heading"><div><div class="label">Ausgewählter Tag</div><h3>'+fmtDateDE(calendarSelectedDate)+'</h3></div><button type="button" class="text-button" data-calendar-today>Heute</button></div>';
-  if(!selected.length)html+='<p class="calendar-empty-note">An diesem Tag ist kein Kraft-, Stabilitäts-, Lauf- oder Dehntraining eingeplant.</p>';
+  if(!selected.length)html+='<p class="calendar-empty-note">An diesem Tag ist kein Training eingeplant.</p>';
   else html+='<div class="calendar-event-list">'+selected.map(function(e){
     const page=e.category==="run"||e.category==="stretch"?"running":"strength";
     const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race?sessionActionButtons(e.category,e.sessionKey):"";
-    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'">Training öffnen</button>'+actions+'</article>';
+    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+(e.category==="strength"&&e.sessionKey&&e.status!=="done"&&e.date<=todayKey()?' data-calendar-strength="'+e.sessionKey+'"':"")+'>Training öffnen</button>'+actions+'</article>';
   }).join("")+'</div>';
   box.innerHTML=html;
 }
@@ -275,7 +269,7 @@ document.addEventListener("click",function(event){
   const today=event.target.closest("[data-calendar-today]");
   if(today){calendarSelectedDate=todayKey();calendarMonthKey=todayKey().slice(0,7);renderCalendar();return;}
   const open=event.target.closest("[data-calendar-open]");
-  if(open){setActivePage(open.dataset.calendarOpen);return;}
+  if(open){if(open.dataset.calendarStrength){if(!selectStrengthSession(open.dataset.calendarStrength))return;save();render();}setActivePage(open.dataset.calendarOpen);return;}
 });
 
 function renderRunPlanOverview(){
@@ -484,7 +478,7 @@ function sessionMoveProblem(type,key,date){
   if(date===currentDate)return "Bitte einen anderen Trainingstag auswählen.";
   if(sessionMoveDone(type,source,currentDate))return "Ein bereits absolviertes Training kann nicht verschoben werden.";
   const conflicts=sessionMoveConflicts(type,key,date);
-  if(conflicts.some(function(c){return c.item.race||sessionMoveDone(type,c.item,c.date);}))return "An diesem Termin liegt eine absolvierte Einheit oder der Wettkampf. Dieser Termin ist geschützt.";
+  if(conflicts.some(function(c){return c.item.race||sessionMoveDone(type,c.item,c.date)||(type==="strength"&&hasCombinedProgress({...c.item,sourceDate:c.item.date,date:c.date}));}))return "An diesem Termin liegt eine begonnene oder absolvierte Einheit bzw. der Wettkampf. Dieser Termin ist geschützt.";
   return "";
 }
 function allowedSessionMoveDate(type,key,date){return !sessionMoveProblem(type,key,date);}
@@ -494,7 +488,7 @@ function nextAllowedSessionDate(type,key){
   return allowedSessionMoveDate(type,key,today)?today:"";
 }
 function sessionMoveDescription(type,item){
-  return type==="run"?item.title+" · "+formatRunKm(item.km):"Krafttraining · "+item.pushups+" Liegestütze · "+fmtTime(item.plank)+" Plank";
+  return type==="run"?item.title+" · "+formatRunKm(item.km):"Kraft & Stabilität · "+combinedWorkoutDescription(item);
 }
 function renderSessionMovePreview(){
   const mode=document.querySelector("#sessionActionMode").value;
@@ -519,10 +513,12 @@ function restoreReplacedSessions(type,key){
 function openSessionAction(type,key,mode){
   const dialog=document.querySelector("#sessionActionDialog");if(!dialog)return;
   const action=getSessionAction(type,key);
+  const item=sessionMoveEntries(type).find(x=>sessionMoveKey(type,x)===key);
+  if(!item||sessionMoveDone(type,item,action?.newDate||item.date))return;
   document.querySelector("#sessionActionType").value=type;
   document.querySelector("#sessionActionKey").value=key;
   document.querySelector("#sessionActionMode").value=mode;
-  document.querySelector("#sessionActionTitle").textContent=mode==="move"?"Training verschieben":"Training absagen";
+  document.querySelector("#sessionActionTitle").textContent=(type==="strength"?"Kraft & Stabilität gemeinsam":"Training")+(mode==="move"?" verschieben":" absagen");
   document.querySelector("#sessionActionConfirm").textContent=mode==="move"?"Verschiebung speichern":"Training absagen";
   const moveFields=document.querySelector("#sessionMoveFields"),dateInput=document.querySelector("#sessionNewDate");
   moveFields.hidden=mode!=="move";
@@ -553,6 +549,13 @@ function confirmSessionAction(){
     if(problem){renderSessionMovePreview();return;}
     conflicts=sessionMoveConflicts(type,key,date);
     update.newDate=date;
+  }
+  const source=sessionMoveEntries(type).find(x=>sessionMoveKey(type,x)===key);
+  const oldAction=getSessionAction(type,key);
+  if(!source||sessionMoveDone(type,source,oldAction?.newDate||source.date))return;
+  if(type==="strength"&&state.activeStrengthSessionDate===key){
+    if(timer||timerElapsed){alert("Bitte zuerst den Plank-Timer stoppen und speichern oder zurücksetzen.");return;}
+    stashActiveStrengthInputs();state.activeStrengthSessionDate=null;
   }
   state.sessionActions=state.sessionActions||{};
   restoreReplacedSessions(type,key);
@@ -756,15 +759,46 @@ function latestPlanOnOrBefore(k){
   return found;
 }
 
-function workoutProgress(item){
+function strengthOnlyProgress(item){
   const plan=effectiveStrengthEntries(),sourceDate=item.sourceDate||item.date;
   const idx=plan.findIndex(x=>x.sourceDate===sourceDate),next=idx>=0?(plan[idx+1]||null):null,end=next?next.date:"9999-12-31";
-  const recs=state.records.filter(r=>r.type!=="knee"&&r.date>=item.date&&r.date<end&&(!r.targetDate||r.targetDate===sourceDate));
+  const recs=state.records.filter(r=>r.type!=="knee"&&(r.targetDate?r.targetDate===sourceDate:r.date>=item.date&&r.date<end));
   const savedPush=recs.reduce((a,r)=>a+(r.pushups||0),0),savedPlank=recs.reduce((a,r)=>a+(r.plank||0),0);
-  const includeToday=state.activeStrengthSessionDate===sourceDate||(todayKey()>=item.date&&todayKey()<end);
+  const includeToday=state.activeStrengthSessionDate?state.activeStrengthSessionDate===sourceDate:(todayKey()>=item.date&&todayKey()<end);
   const push=savedPush+(includeToday?state.todayPushups:0),plank=savedPlank+(includeToday?state.todayPlank:0);
   const manuallyCompleted=state.records.some(r=>r.type!=="knee"&&r.completedWorkout===true&&r.targetDate===sourceDate);
   return {push,plank,done:manuallyCompleted||(savedPush>=item.pushups&&savedPlank>=item.plank)};
+}
+function combinedKneeProgress(sourceDate){
+  const plan=kneePlanFor(sourceDate),total=totalKneeSetCount(plan),record=findKneeRecordByDate(sourceDate);
+  const completed=completedKneeSetCount(sourceDate,plan);
+  const legacy=!!(state.kneeDone?.[sourceDate]&&!Object.keys(state.kneeSets?.[sourceDate]||{}).length);
+  return {plan,total,completed:legacy?total:completed,done:total===0||legacy||completed===total||record?.kneeSessionCompleted===true};
+}
+function workoutProgress(item){
+  const strength=strengthOnlyProgress(item),knee=combinedKneeProgress(item.sourceDate||item.date);
+  return {...strength,strengthDone:strength.done,kneeDone:knee.done,kneeCompleted:knee.completed,kneeTotal:knee.total,done:strength.done&&knee.done};
+}
+function combinedWorkoutDescription(item){
+  const knee=combinedKneeProgress(item.sourceDate||item.date);
+  return item.pushups+" Liegestütze · "+fmtTime(item.plank)+" Plank"+(knee.total?" · "+knee.plan.exercises.length+" Beinübungen ("+knee.total+" Sätze)":"");
+}
+function combinedWorkoutProgressText(item,p){
+  return p.push+"/"+item.pushups+" Liegestütze · "+fmtTime(p.plank)+"/"+fmtTime(item.plank)+" Plank"+(p.kneeTotal?" · "+p.kneeCompleted+"/"+p.kneeTotal+" Beinsätze":"");
+}
+function hasCombinedProgress(item){
+  const p=workoutProgress(item);return p.push>0||p.plank>0||p.kneeCompleted>0||p.strengthDone||!!findKneeRecordByDate(item.sourceDate||item.date);
+}
+function stashActiveStrengthInputs(){
+  const key=state.activeStrengthSessionDate;
+  if(!key||!(state.todayPushups||state.todayPlank))return;
+  state.records.push({id:createRecordId(),date:state.todayDate,targetDate:key,pushups:state.todayPushups,plank:state.todayPlank,bestSinglePlank:state.todayBestSinglePlank||0});
+  state.todayPushups=0;state.todayPlank=0;state.todayBestSinglePlank=0;
+}
+function selectStrengthSession(key){
+  if(timer||timerElapsed){alert("Bitte zuerst den laufenden Plank-Timer stoppen und speichern oder zurücksetzen.");return false;}
+  if(state.activeStrengthSessionDate!==key){stashActiveStrengthInputs();state.activeStrengthSessionDate=key;}
+  return true;
 }
 function openWorkout(){
   if(isPlanPaused())return null;
@@ -772,10 +806,12 @@ function openWorkout(){
   let due=effectiveStrengthEntries().filter(x=>x.date<=key);
   if(key>=PLAN_RESET_EFFECTIVE)due=due.filter(x=>x.sourceDate>=PLAN_RESET_DATE);
   let selected=due.find(x=>x.sourceDate===state.activeStrengthSessionDate)||null;
-  if(selected&&workoutProgress(selected).done){selected=null;state.activeStrengthSessionDate=null;}
+  if(selected&&workoutProgress(selected).done){selected=null;stashActiveStrengthInputs();state.activeStrengthSessionDate=null;}
   if(!selected){
     selected=due.find(x=>!workoutProgress(x).done)||null;
-    state.activeStrengthSessionDate=selected?selected.sourceDate:null;
+    const nextKey=selected?selected.sourceDate:null;
+    if(state.activeStrengthSessionDate&&state.activeStrengthSessionDate!==nextKey)stashActiveStrengthInputs();
+    state.activeStrengthSessionDate=nextKey;
   }
   if(!selected)return null;
   const p=workoutProgress(selected);
@@ -902,6 +938,7 @@ function rollover(){
       state.records.push({
         id: createRecordId(),
         date: state.todayDate,
+        targetDate: state.activeStrengthSessionDate||null,
         pushups: state.todayPushups,
         plank: state.todayPlank,
         bestSinglePlank: state.todayBestSinglePlank || 0
@@ -1176,18 +1213,18 @@ function renderOverdueHistory(){
   }
   const strengthHtml=strength.map(function(item){
     const progress=workoutProgress(item);
-    return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Kraft</span><strong>'+fmtDateDE(item.date)+'</strong>'+(item.moved?'<small>Verschoben von '+fmtDateDE(item.sourceDate)+'</small>':"")+'</div><div class="history-overdue-description"><strong>'+item.pushups+' Liegestütze · '+fmtTime(item.plank)+' Plank</strong><small>Fortschritt: '+progress.push+'/'+item.pushups+' Liegestütze · '+fmtTime(progress.plank)+'/'+fmtTime(item.plank)+'</small></div><button type="button" class="secondary-button" data-catch-up-strength="'+item.sourceDate+'">Nachholen</button></article>';
+    return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Kraft &amp; Stabilität</span><strong>'+fmtDateDE(item.date)+'</strong>'+(item.moved?'<small>Verschoben von '+fmtDateDE(item.sourceDate)+'</small>':"")+'</div><div class="history-overdue-description"><strong>'+combinedWorkoutDescription(item)+'</strong><small>Fortschritt: '+combinedWorkoutProgressText(item,progress)+'</small></div><button type="button" class="secondary-button" data-catch-up-strength="'+item.sourceDate+'">Nachholen</button></article>';
   }).join("");
   const runHtml=runs.map(function(item){
     return '<article class="history-overdue-row"><div class="history-overdue-meta"><span class="history-overdue-type">Laufen</span><strong>'+fmtDateDE(item.scheduledDate)+'</strong>'+(item.optional?'<small>Optional</small>':"")+'</div><div class="history-overdue-description"><strong>'+item.title+' · '+formatRunKm(item.km)+'</strong><small>'+item.detail+'</small></div><button type="button" class="secondary-button" data-catch-up-run="'+item.id+'">Nachholen</button></article>';
   }).join("");
-  box.innerHTML=(strengthHtml?'<div class="history-overdue-group"><strong>Krafttraining</strong>'+strengthHtml+'</div>':"")+
+  box.innerHTML=(strengthHtml?'<div class="history-overdue-group"><strong>Kraft &amp; Stabilität</strong>'+strengthHtml+'</div>':"")+
     (runHtml?'<div class="history-overdue-group"><strong>Laufeinheiten</strong>'+runHtml+'</div>':"");
 }
 document.addEventListener("click",function(event){
   const strength=event.target.closest("[data-catch-up-strength]");
   if(strength){
-    state.activeStrengthSessionDate=strength.dataset.catchUpStrength;
+    if(!selectStrengthSession(strength.dataset.catchUpStrength))return;
     save();render();setActivePage("strength");return;
   }
   const run=event.target.closest("[data-catch-up-run]");
@@ -1225,7 +1262,7 @@ function render(){
   }else if(open){
     const overdue=open.date<key;
     program.innerHTML=(overdue?`<strong>Training noch offen.</strong>`:`<strong>Training ist heute fällig.</strong>`)
-      +`<br>${open.pushups} Liegestütze + ${fmtTime(open.plank)} Plank`
+      +`<br>${combinedWorkoutDescription(open)}`
       +(open.sets?`<br><span>Satzvorschlag: ${open.sets}</span>`:"")
       +(overdue?`<br><span>Fällig seit: ${fmtDateDE(open.date)}</span>`:"")
       +(open.checkpoint?`<br><span>✓ Kontrollpunkt / Zieltest</span>`:"");
@@ -1302,6 +1339,7 @@ function render(){
   renderWeeklyChart();
   renderRunBenchmarkHistory();
   renderStrengthActions(open);
+  renderKnee(open);
   renderRunning();
   renderCalendar();
 }
@@ -1341,33 +1379,17 @@ document.querySelector("#addPlankBtn").addEventListener("click", ()=>{
 
 document.querySelector("#finishWorkout").addEventListener("click", ()=>{
   const open=openWorkout();
-  const kneeStatus=activeKneeWorkoutStatus();
-  if(state.todayPushups===0 && state.todayPlank===0 && !open && (!kneeStatus.date || kneeStatus.done)) return;
-
-  // Exakt den aktuellen Stand speichern: fehlende Stabilitätssätze werden NICHT ergänzt.
-  if(kneeStatus.date && kneeStatus.plan && !kneeStatus.done){
-    syncKneeHistoryForDate(kneeStatus.date,kneeStatus.plan,true,state.todayDate,true);
+  if(timer||timerElapsed){alert("Bitte zuerst den Plank-Timer stoppen und speichern oder zurücksetzen.");return;}
+  if(!open&&!state.todayPushups&&!state.todayPlank)return;
+  if(open){
+    const p=workoutProgress(open),k=open.sourceDate||open.date;
+    const complete=p.push>=open.pushups&&p.plank>=open.plank&&p.kneeCompleted===p.kneeTotal;
+    if(!complete&&!confirm("Die gemeinsame Einheit ist noch nicht vollständig: "+combinedWorkoutProgressText(open,p)+". Trotzdem gemeinsam abschließen und nur die tatsächlich erfassten Leistungen speichern?"))return;
+    if(p.kneeTotal){const plan=kneePlanFor(k);syncKneeHistoryForDate(k,plan,true,state.todayDate,true);}
   }
-
-  if(state.todayPushups>0 || state.todayPlank>0 || open){
-    state.records.push({
-      id:createRecordId(),
-      date:state.todayDate,
-      targetDate:open ? (open.sourceDate||open.date) : null,
-      pushups:state.todayPushups,
-      plank:state.todayPlank,
-      bestSinglePlank:state.todayBestSinglePlank || 0,
-      completedWorkout:!!open
-    });
-  }
-
-  state.todayPushups=0;
-  state.todayPlank=0;
-  state.todayBestSinglePlank=0;
-  state.activeStrengthSessionDate=null;
-  save();
-  render();
-  renderKnee();
+  state.records.push({id:createRecordId(),date:state.todayDate,targetDate:open?(open.sourceDate||open.date):null,pushups:state.todayPushups,plank:state.todayPlank,bestSinglePlank:state.todayBestSinglePlank||0,completedWorkout:!!open});
+  state.todayPushups=0;state.todayPlank=0;state.todayBestSinglePlank=0;state.activeStrengthSessionDate=null;
+  save();render();
 });
 
 document.querySelector("#resetToday").addEventListener("click", ()=>{
@@ -1706,6 +1728,7 @@ function setActivePage(page, {scroll=true}={}){
   if(next==="overview") renderCalendar();
   if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();setHistoryTab(historyActiveTab);}
   if(next==="running") renderRunning();
+  if(next==="strength") renderKnee();
   if(next==="settings") refreshBackupPanel();
   if(scroll) window.scrollTo({top:0,behavior:"auto"});
 }
@@ -1868,7 +1891,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:57,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:58,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
@@ -2293,20 +2316,14 @@ function migrateLegacyKneeDone(k, plan){
 }
 
 
-function activeKneeWorkoutStatus(){
-  ensureKneeState();
+function activeKneeWorkoutStatus(selected){
   if(isPlanPaused())return {date:null,plan:null,done:true,overdue:false,paused:true};
-  const today=todayKey();
-  const due=effectiveStrengthEntries().filter(function(item){return item.date<=today&&item.sourceDate>=KNEE_START&&item.sourceDate<=KNEE_END;});
-  const latest=due.length?due[due.length-1]:null;
-  if(!latest||(today>=PLAN_RESET_EFFECTIVE&&latest.sourceDate<PLAN_RESET_DATE))return {date:null,plan:null,done:true,overdue:false};
-  const latestDue=latest.sourceDate,plan=kneePlanFor(latestDue);
-  migrateLegacyKneeDone(latestDue,plan);
-  const existing=findKneeRecordByDate(latestDue),doneBySets=allRequiredKneeSetsDone(latestDue,plan);
-  const sessionCompleted=existing?.kneeSessionCompleted===true,done=doneBySets||sessionCompleted;
-  state.kneeDone[latestDue]=doneBySets;
-  if(doneBySets)syncKneeHistoryForDate(latestDue,plan,false,latest.date,true);
-  return {date:latestDue,sessionDate:latest.date,moved:latest.date!==latestDue,plan:plan,done:done,overdue:!done&&latest.date<today,sessionCompleted:sessionCompleted};
+  const item=selected===undefined?openWorkout():selected;
+  if(!item)return {date:null,plan:null,done:true,overdue:false};
+  const key=item.sourceDate||item.date,progress=combinedKneeProgress(key);
+  if(!progress.total)return {date:null,plan:null,done:true,overdue:false};
+  migrateLegacyKneeDone(key,progress.plan);
+  return {date:key,sessionDate:item.date,moved:item.date!==key,plan:progress.plan,done:progress.done,overdue:item.date<todayKey()};
 }
 
 function exerciseCompletionCount(k, exercise){
@@ -2364,77 +2381,18 @@ function renderKneeBatteries(k, plan){
   box.innerHTML=batteries;
 }
 
-function renderKnee(){
-  const box=document.querySelector(".knee-card");
-  const p=document.querySelector("#kneeProgram");
-  const e=document.querySelector("#kneeExercises");
-  const progress=document.querySelector("#kneeProgress");
-  const b=document.querySelector("#toggleKneeDone");
-  if(!box || !p || !e || !b) return;
-
-  const today=todayKey();
-  const status=activeKneeWorkoutStatus();
-
-  if(!status.date || !status.plan){
-    const nextEntry=effectiveStrengthEntries().find(function(x){return x.date>today&&x.sourceDate>=KNEE_START&&x.sourceDate<=KNEE_END;});
-    const next=nextEntry?nextEntry.date:nextKneeDateAfter(today);
-    p.innerHTML=isPlanPaused()
-      ? `<strong>Stabilitätsplan pausiert.</strong><br><span>Beim Fortsetzen wird das Training wieder aktiviert.</span>`
-      : `<strong>Noch kein Stabilitätstraining fällig.</strong>${next?`<br><span>Nächste Stabilitätsübungen: ${fmtDateDE(next)}</span>`:""}`;
-    e.innerHTML="";
-    renderKneeBatteries(today,{exercises:[]});
-    if(progress) progress.textContent="";
-    b.hidden=true;
-    return;
-  }
-
-  if(status.done){
-    syncKneeHistoryForDate(status.date,status.plan,false,status.sessionDate||null);
-    const nextEntry=effectiveStrengthEntries().find(function(x){return x.date>today&&x.sourceDate>=KNEE_START&&x.sourceDate<=KNEE_END;});
-    const next=nextEntry?nextEntry.date:nextKneeDateAfter(today);
-    p.innerHTML=`<strong style="color:var(--plank)">Stabilitätsübungen erledigt.</strong><br><span>Regeneration${next?` · nächster Termin: ${fmtDateDE(next)}`:""}</span>`;
-    e.innerHTML="";
-    renderKneeBatteries(status.date,{exercises:[]});
-    if(progress) progress.textContent="";
-    b.hidden=true;
-    save();
-    return;
-  }
-
-  const k=status.date;
-  const plan=status.plan;
-  const title=kneeTitleForPlan(plan);
-
-  p.innerHTML=`<strong>${status.overdue?"Stabilitätstraining noch offen":"Stabilitätstraining fällig"}: ${title}</strong>`
-    +`${status.moved?`<br><span>Verschoben auf: ${fmtDateDE(status.sessionDate)}</span>`:""}`
-    +`${status.overdue?`<br><span>Fällig seit: ${fmtDateDE(status.sessionDate||k)}</span>`:""}`
-    +`<br><span>Das Training bleibt sichtbar, bis es erledigt ist oder der nächste Stabilitätstermin fällig wird.</span>`;
-
+function renderKnee(selected){
+  const box=document.querySelector(".knee-card"),p=document.querySelector("#kneeProgram"),e=document.querySelector("#kneeExercises"),progress=document.querySelector("#kneeProgress"),b=document.querySelector("#toggleKneeDone");
+  if(!box||!p||!e||!b)return;
+  const status=activeKneeWorkoutStatus(selected);
+  box.hidden=!status.date||!status.plan;
+  if(box.hidden){p.textContent="";e.textContent="";renderKneeBatteries(todayKey(),{exercises:[]});if(progress)progress.textContent="";b.hidden=true;return;}
+  const k=status.date,plan=status.plan,required=requiredKneeSetCount(plan),completed=completedRequiredKneeSetCount(k,plan);
+  p.textContent="Beinübungen der gemeinsamen Einheit · "+fmtDateDE(status.sessionDate);
   renderKneeBatteries(k,plan);
-
-  if(plan.notes.length){
-    e.innerHTML=`<div class="knee-notes">${plan.notes.map(n=>`<div>ℹ︎ ${n}</div>`).join("")}</div>`;
-  }else{
-    e.innerHTML="";
-  }
-
-  const required=requiredKneeSetCount(plan);
-  const completed=completedRequiredKneeSetCount(k,plan);
-  const done=allRequiredKneeSetsDone(k,plan);
-  state.kneeDone[k]=done;
-  syncKneeHistoryForDate(k,plan,false,status.sessionDate||null);
-
-  if(progress){
-    progress.innerHTML=`<strong>${completed}/${required}</strong> Sätze abgeschlossen${done?" · ✓ komplett":""}`;
-  }
-
-  b.hidden=false;
-  b.textContent=done
-    ?"✓ Alle Sätze erledigt – zurücksetzen"
-    :"Alle Sätze markieren / zurücksetzen";
-  b.classList.toggle("done",done);
-
-  save();
+  e.innerHTML=plan.notes.length?'<div class="knee-notes">'+plan.notes.map(n=>'<div>ℹ︎ '+n+'</div>').join("")+'</div>':"";
+  if(progress)progress.textContent=completed+"/"+required+" Sätze abgeschlossen"+(status.done?" · ✓ erledigt":"");
+  b.hidden=status.done;b.textContent="Alle Sätze markieren / zurücksetzen";b.classList.toggle("done",status.done);
 }
 
 document.querySelector("#kneeBatteries")?.addEventListener("click",(event)=>{
@@ -2451,7 +2409,7 @@ document.querySelector("#kneeBatteries")?.addEventListener("click",(event)=>{
   if(nextSet==null) return;
 
   setKneeSetDone(status.date,exercise.id,nextSet,true);
-  syncKneeHistoryForDate(status.date,status.plan,false,status.sessionDate||null);
+  syncKneeHistoryForDate(status.date,status.plan,false,todayKey());
   save();
   render();
   renderKnee();
@@ -2473,7 +2431,7 @@ document.querySelector("#toggleKneeDone")?.addEventListener("click",()=>{
 
   state.kneeDone=state.kneeDone||{};
   state.kneeDone[k]=markDone;
-  syncKneeHistoryForDate(k,plan,false,status.sessionDate||null);
+  syncKneeHistoryForDate(k,plan,false,todayKey(),markDone);
   save();
   render();
   renderKnee();

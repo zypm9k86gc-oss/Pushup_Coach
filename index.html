@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=57" rel="manifest"/>
-<link href="favicon-32.png?v=57" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=57" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=57" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=57" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=58" rel="manifest"/>
+<link href="favicon-32.png?v=58" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=58" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=58" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=58" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=57"></script>
+<script src="push-config.js?v=58"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -39,14 +39,14 @@
 </header>
 <nav class="page-switcher" aria-label="Hauptnavigation">
   <button class="page-switcher-btn active" type="button" data-page-target="overview" aria-controls="page-overview" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span>Kalender</span></button>
-  <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft</span></button>
+  <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft &amp; Beine</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="running" aria-controls="page-running" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏃</span><span>Laufen</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="history" aria-controls="page-history" aria-pressed="false"><span class="nav-icon" aria-hidden="true">▤</span><span>Historie</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="settings" aria-controls="page-settings" aria-pressed="false"><span class="nav-icon" aria-hidden="true">⚙︎</span><span>Einstellungen</span></button>
 </nav>
 <div class="backup-reminder-banner" id="backupReminderBanner" hidden><span id="backupReminderText">Externe Sicherung in iCloud Drive empfohlen.</span><button type="button" class="secondary-button" id="backupReminderOpen">Datensicherheit</button></div>
 <section class="page-view" data-page="overview" id="page-overview">
-<div class="page-heading"><div class="eyebrow">Super Paul · Trainingsübersicht</div><h1>Kalender</h1><p>Alle fälligen Kraft-, Stabilitäts- und Laufeinheiten auf einen Blick.</p></div>
+<div class="page-heading"><div class="eyebrow">Super Paul · Trainingsübersicht</div><h1>Kalender</h1><p>Alle fälligen gemeinsamen Kraft- und Stabilitätseinheiten sowie Läufe auf einen Blick.</p></div>
 <section class="card calendar-card">
   <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
   <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen</span><span><i class="calendar-dot calendar-dot-stretch"></i>Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
@@ -57,7 +57,7 @@
 </section>
 <section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <div class="eyebrow">Ziel 31. Dezember 2026</div>
-<h1>Kraft</h1>
+<h1>Kraft &amp; Stabilität</h1>
 <p>356 Liegestütze/Tag + 3:00 Min Plank</p>
 </div><section class="card plan-control-card">
 <div class="row plan-control-row">
@@ -90,7 +90,7 @@
 </div>
 <progress id="goalPlankProgress" max="180" value="70"></progress>
 </section><h2>Heute</h2><section class="card due-card">
-<div class="label">Trainingsprogramm nach Datum</div>
+<div class="label">Gemeinsame Einheit · Kraft &amp; Stabilität</div>
 <div class="program" id="todayProgram"></div><div id="strengthSessionActions"></div>
 </section><section class="card training-battery-card" id="trainingPanel">
 <div class="battery-grid">
@@ -154,6 +154,14 @@
 </div>
 </div>
 </div>
+<div class="knee-card combined-knee" hidden>
+<div class="entry-heading">Beinübungen &amp; Stabilität</div>
+<div id="kneeProgram"></div>
+<div class="knee-batteries" id="kneeBatteries"></div>
+<div id="kneeExercises"></div>
+<div class="knee-progress" id="kneeProgress"></div>
+<button id="toggleKneeDone" type="button">Alle Pflichtsätze markieren / zurücksetzen</button>
+</div>
 </section><section class="card rest-card" hidden="" id="restPanel">
 <div class="rest-icon">↻</div>
 <div>
@@ -161,15 +169,8 @@
 <p>Heute ist kein Training fällig. Das nächste Trainingsniveau wird erst am jeweiligen Trainingstag angezeigt.</p>
 <div class="next-date" id="nextTrainingDate"></div>
 </div>
-</section><section class="card knee-card">
-<div class="entry-heading">Stabilitätsübungen Beine</div>
-<div id="kneeProgram"></div>
-<div class="knee-batteries" id="kneeBatteries"></div>
-<div id="kneeExercises"></div>
-<div class="knee-progress" id="kneeProgress"></div>
-<button id="toggleKneeDone" type="button">Alle Pflichtsätze markieren / zurücksetzen</button>
 </section><section class="card always-entry-card"><div class="entry-heading">Manuelle Eingabe</div><p class="entry-note">Jederzeit verfügbar – auch am Regenerationstag.</p><div class="always-entry-grid"><div class="entry-block"><label for="pushInputAlways">Liegestütze</label><div class="manual-row"><input id="pushInputAlways" inputmode="numeric" min="1" placeholder="z. B. 12" type="number"/><button id="addPushAlways">Eintragen</button></div></div><div class="entry-block"><label>Plank-Zeit</label><div class="time-inputs"><input id="plankMinAlways" inputmode="numeric" min="0" placeholder="Min" type="number"/><span>:</span><input id="plankSecAlways" inputmode="numeric" max="59" min="0" placeholder="Sek" type="number"/><button id="addPlankAlways">Eintragen</button></div></div></div></section><div class="actions">
-<button class="primary wide" id="finishWorkout">Trainingseintrag speichern</button>
+<button class="primary wide" id="finishWorkout">Gemeinsame Einheit abschließen / speichern</button>
 <button class="danger wide" id="resetToday">Heutige Eingaben löschen</button>
 </div></section><section class="page-view" data-page="running" hidden="" id="page-running">
 <div class="page-heading"><div class="eyebrow">Halbmarathon · Zieltermin 04. April 2027</div><h1>Laufen</h1><p>Halbmarathon unter 1:40 h · Zielpace 4:44 min/km</p></div>
@@ -200,8 +201,8 @@
 <h1>Historie</h1>
 <p>Gesamtleistung, Kontrollpunkte und Wochenentwicklung.</p>
 </div>
-<section class="card history-overdue-card"><div class="entry-heading">Offene Einheiten zum Nachholen</div><p class="history-help">Versäumte Kraft- und Laufeinheiten bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></section>
-<div class="history-tabs" role="tablist" aria-label="Historie auswählen"><button type="button" class="history-tab-button" data-history-tab="training" role="tab" aria-selected="false">Kraft</button><button type="button" class="history-tab-button active" data-history-tab="running" role="tab" aria-selected="true">Ausdauer-Tests</button><button type="button" class="history-tab-button" data-history-tab="stats" role="tab" aria-selected="false">Statistik</button></div><div class="history-tab-panel" data-history-panel="stats" hidden><h2>Gesamtübersicht</h2><section class="stats">
+<section class="card history-overdue-card"><div class="entry-heading">Offene Einheiten zum Nachholen</div><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></section>
+<div class="history-tabs" role="tablist" aria-label="Historie auswählen"><button type="button" class="history-tab-button" data-history-tab="training" role="tab" aria-selected="false">Kraft &amp; Beine</button><button type="button" class="history-tab-button active" data-history-tab="running" role="tab" aria-selected="true">Ausdauer-Tests</button><button type="button" class="history-tab-button" data-history-tab="stats" role="tab" aria-selected="false">Statistik</button></div><div class="history-tab-panel" data-history-panel="stats" hidden><h2>Gesamtübersicht</h2><section class="stats">
 <div class="stat card">
 <div class="stat-number" id="totalPushups">0</div>
 <div class="label">Liegestütze</div>
@@ -368,7 +369,7 @@
   <input id="sessionActionType" type="hidden"/><input id="sessionActionKey" type="hidden"/><input id="sessionActionMode" type="hidden"/>
   <div class="session-dialog-body">
     <div id="sessionMoveFields" hidden><label class="edit-field" for="sessionNewDate"><span>Neuer Trainingstag</span><input id="sessionNewDate" type="date"/></label>
-      <p class="entry-note">Tippe auf das Datumsfeld. Kraft und Laufen sind an allen Tagen außer Samstag möglich. Eine geplante Einheit derselben Trainingsart am Zieltermin kann ersetzt werden. Absolvierte Einheiten und der Wettkampf bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
+      <p class="entry-note">Tippe auf das Datumsfeld. Kraft und Stabilität werden immer gemeinsam verschoben oder abgesagt. Laufeinheiten bleiben separat. Samstag bleibt trainingsfrei. Eine geplante Einheit derselben Trainingsart am Zieltermin kann ersetzt werden. Absolvierte Einheiten und der Wettkampf bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
     <div id="sessionReasonFields"><div class="label">Grund auswählen (Pflicht bei Absage)</div>
     <div class="session-reason-buttons"><button type="button" data-session-reason="Keine Zeit" aria-pressed="false">Keine Zeit</button>
       <button type="button" data-session-reason="Krank/schlapp" aria-pressed="false">Krank/schlapp</button>
@@ -377,8 +378,8 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="app.js?v=57"></script>
-<script src="cloud.js?v=57"></script>
+<script src="app.js?v=58"></script>
+<script src="cloud.js?v=58"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

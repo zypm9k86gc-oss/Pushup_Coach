@@ -1022,3 +1022,6 @@ html[data-theme="light"] .stretch-item strong{color:var(--text)}html[data-theme=
 
 /* v56 Garmin */
 .garmin-card{margin-top:14px}.garmin-auto{display:flex;align-items:center;gap:8px;font-size:13px;margin:12px 0}.garmin-auto input{width:18px;height:18px;flex-shrink:0}.garmin-run{display:grid;gap:7px;border-top:1px solid var(--border);padding:10px 0;min-width:0}.garmin-run>small,.garmin-metrics small{font-size:11px;color:var(--muted)}.garmin-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.garmin-metrics div{display:grid;gap:2px;background:var(--bg);border-radius:8px;padding:8px;min-width:0}.garmin-metrics strong{font-size:14px;overflow-wrap:anywhere}.garmin-select{width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:14px}
+
+/* v58: one strength and stability workout card */
+.combined-knee{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);min-width:0}.combined-knee[hidden]{display:none}.combined-knee .entry-heading{margin-bottom:8px}.combined-knee #kneeProgram{font-size:13px;color:var(--muted);margin-bottom:8px}
