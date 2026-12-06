@@ -506,7 +506,7 @@ function renderRunning(){
         progress.items.map(function(x){
           const checked=values[x.id]===true;
           return '<article class="stretch-photo-item'+(checked?' stretch-item-done':'')+'"><label class="stretch-photo-check"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(checked?"checked":"")+'><span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>'+
-          '<button type="button" class="stretch-photo-open" data-stretch-photo="'+x.id+'" aria-label="Foto vergrößern: '+x.name+'"><img class="stretch-illustration" src="'+x.image+'" data-stretch-image="'+x.id+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="stretch-photo-zoom">Foto vergrößern</span></button>'+
+          '<div class="stretch-photo-preview"><img class="stretch-illustration" src="'+x.image+'" data-stretch-image="'+x.id+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button type="button" class="secondary-button stretch-photo-open" data-stretch-photo="'+x.id+'" aria-label="Foto vergrößern: '+x.name+'">Foto vergrößern</button><small class="stretch-photo-unavailable" hidden>Foto derzeit nicht verfügbar · Originalquelle unten</small></div>'+
           (x.photoNote?'<p class="stretch-photo-note">'+x.photoNote+'</p>':"")+'<a class="stretch-photo-source" href="'+x.source+'" target="_blank" rel="noopener noreferrer">'+x.credit+'</a></article>';
         }).join("")+
         '<p class="entry-note" role="status">'+(progress.count?'✓ '+progress.count+' von '+progress.total+' Übungen lokal gespeichert.':'Noch keine Übungen abgehakt.')+'</p>'+
@@ -561,7 +561,7 @@ document.addEventListener("error",event=>{
   const item=RUN_STRETCHES.find(x=>x.id===img.dataset.stretchImage);
   if(item?.fallbackImage&&!img.dataset.fallbackTried){img.dataset.fallbackTried="1";img.src=item.fallbackImage;return;}
   img.hidden=true;
-  const button=img.closest(".stretch-photo-open");if(button){button.querySelector(".stretch-photo-zoom").textContent="Foto derzeit nicht verfügbar · Originalquelle unten";}
+  const preview=img.closest(".stretch-photo-preview");if(preview){preview.querySelector(".stretch-photo-unavailable").hidden=false;}
 },true);
 document.querySelector("#stretchPhotoClose")?.addEventListener("click",()=>document.querySelector("#stretchPhotoDialog").close());
 function sessionMoveEntries(type){
@@ -2019,7 +2019,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:61,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:62,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
