@@ -1,18 +1,19 @@
-const CACHE = "super-paul-v64";
+const CACHE = "super-paul-v65";
 const CORE = [
-  "./push-config.js?v=64",
-  "./styles.css?v=64",
-  "./app.js?v=64",
-  "./cloud.js?v=64",
-  "./manifest.webmanifest?v=64",
-  "./icon-192.png?v=64",
-  "./favicon-32.png?v=64",
-  "./super-paul-icon.svg?v=64",
-  "./stretch-calf.svg?v=64",
-  "./stretch-quadriceps.svg?v=64",
-  "./stretch-hamstring.svg?v=64",
-  "./stretch-hip-flexor.svg?v=64",
-  "./stretch-glute.svg?v=64",
+  "./push-config.js?v=65",
+  "./styles.css?v=65",
+  "./app.js?v=65",
+  "./coach.js?v=65",
+  "./cloud.js?v=65",
+  "./manifest.webmanifest?v=65",
+  "./icon-192.png?v=65",
+  "./favicon-32.png?v=65",
+  "./super-paul-icon.svg?v=65",
+  "./stretch-calf.svg?v=65",
+  "./stretch-quadriceps.svg?v=65",
+  "./stretch-hamstring.svg?v=65",
+  "./stretch-hip-flexor.svg?v=65",
+  "./stretch-glute.svg?v=65",
   "./trainingsplan.json"
 ];
 
