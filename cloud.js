@@ -224,6 +224,23 @@ let garminBusy=false,garminLastAttempt=0;
 const GARMIN_PREF="superPaul.garminAuto.v1";
 const detailCache=new Map();let detailOwner=null,detailBusy=false;
 function cachedDetail(id){return session&&detailOwner===session.user.id?detailCache.get(id):null;}
+window.readSuperPaulReportDetails=async function(ids){
+ const details=new Map(),requested=[...new Set(ids.filter(id=>typeof id==="string"&&/^\d{1,24}$/.test(id)))],limited=requested.slice(0,40);
+ if(!session||!garminAllowed()||!navigator.onLine)return {details,message:"Garmin-Detaildaten nicht geladen: Cloud offline, nicht angemeldet oder Abgleich offen."};
+ const owner=session.user.id;let errors=0;
+ for(const id of limited){
+   try{
+     assertAccount(owner);
+     const cached=cachedDetail(id);
+     const row=cached?null:await client.from("garmin_run_details").select("data").eq("user_id",owner).eq("activity_id",id).maybeSingle();
+     assertAccount(owner);
+     if(row?.error)throw row.error;
+     const data=cached||row?.data?.data;
+     if(data&&Array.isArray(data.series)&&Array.isArray(data.laps))details.set(id,data);
+   }catch(e){errors++;if(session?.user.id!==owner){details.clear();break;}}
+ }
+ return {details,message:"Gespeicherte Garmin-Detaildaten geladen: "+details.size+"/"+requested.length+" Läufen."+(errors?" "+errors+" Abfragen fehlgeschlagen.":"")+(requested.length>40?" Maximal 40 Detailabfragen pro Bericht.":"")+" Kein neuer Garmin-Abruf ausgelöst."};
+};
 async function loadGarminDetail(a,automatic=false){
  if(detailBusy||!garminAllowed()||!navigator.onLine)return;
  const owner=session.user.id;if(detailOwner!==owner){detailCache.clear();detailOwner=owner;}

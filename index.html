@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=65" rel="manifest"/>
-<link href="favicon-32.png?v=65" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=65" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=65" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=65" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=66" rel="manifest"/>
+<link href="favicon-32.png?v=66" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=66" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=66" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=66" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=65"></script>
+<script src="push-config.js?v=66"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -194,6 +194,7 @@
 <section class="card garmin-card"><div class="entry-heading">Garmin Venu 3 · Laufdaten</div><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><div id="garminRecentRuns"></div></section>
 <section class="card run-stretch-card"><div class="entry-heading">Dehnen: Beine, Hüfte & Oberkörper</div><p class="entry-note">Nach jedem Lauf, ohne in den Schmerz hineinzudehnen. Ruhig atmen und beide Seiten gleichmäßig bearbeiten.</p><div id="runningStretchRoutine"></div></section>
 <section class="card run-upcoming-card"><div class="entry-heading">Weitere Laufeinheiten &amp; Dehnen · antippen für Details</div><div id="runningUpcoming"></div></section>
+<section class="card coach-report-card"><div class="entry-heading">Persönlicher Coach · ChatGPT</div><p class="entry-note">Erstelle einen kostenlosen Trainingsbericht für deine persönliche Analyse in ChatGPT. Kein KI-API-Schlüssel nötig. Du entscheidest selbst, ob du den Bericht teilst.</p><label for="coachReportDays">Berichtszeitraum</label><select id="coachReportDays"><option value="7">Letzte 7 Tage</option><option value="14" selected>Letzte 14 Tage</option><option value="28">Letzte 28 Tage</option></select><label class="coach-report-check"><input id="coachReportDetails" type="checkbox" checked> Bereits gespeicherte Garmin-Runden und Messreihen einbeziehen (Cloud-Abfrage)</label><button type="button" class="primary wide" id="coachReportGenerate">Trainingsbericht für ChatGPT erstellen</button><p class="entry-note" id="coachReportStatus" role="status" aria-live="polite">Noch kein Bericht erstellt.</p><textarea id="coachReportText" aria-label="Vorschau des Trainingsberichts" rows="12" readonly hidden></textarea><div class="backup-actions"><button type="button" class="secondary-button" id="coachReportCopy" disabled>Bericht kopieren</button><button type="button" class="secondary-button" id="coachReportDownload" disabled>Als Textdatei speichern</button></div><p class="entry-note">Der Bericht enthält persönliche Trainings- und gegebenenfalls Gesundheitsdaten, aber keine Kontodaten, API-Schlüssel oder GPS-Koordinaten. Prüfe den Inhalt vor dem Teilen.</p></section>
 <section class="card run-plan-overview-card"><details><summary class="entry-heading">Kompletter verschärfter 19-Wochen-Laufplan anzeigen</summary><div id="runningPlanOverview" class="running-plan-overview"></div></details></section>
 <footer>Dienstag und Donnerstag sind Lauftage ohne Armtraining. Sonntag ist Longrun- oder Testtag; Samstag ist grundsätzlich frei.</footer></section>
 <section class="page-view" data-page="history" hidden="" id="page-history"><div class="page-heading">
@@ -378,9 +379,10 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="app.js?v=65"></script>
-<script src="coach.js?v=65"></script>
-<script src="cloud.js?v=65"></script>
+<script src="app.js?v=66"></script>
+<script src="coach.js?v=66"></script>
+<script src="cloud.js?v=66"></script>
+<script src="coach-report.js?v=66"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
