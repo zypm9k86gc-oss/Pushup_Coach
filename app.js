@@ -553,8 +553,13 @@ function confirmSessionAction(){
   const source=sessionMoveEntries(type).find(x=>sessionMoveKey(type,x)===key);
   const oldAction=getSessionAction(type,key);
   if(!source||sessionMoveDone(type,source,oldAction?.newDate||source.date))return;
+  if(type==="strength"&&state.activeStrengthSessionDate===key&&(timer||timerElapsed)){alert("Bitte zuerst den Plank-Timer stoppen und speichern oder zurücksetzen.");return;}
+  if(type==="strength"){
+    // Preserve the original session association of older, undated-by-target records before rescheduling.
+    const plan=effectiveStrengthEntries(),index=plan.findIndex(x=>x.sourceDate===key),current=plan[index],next=plan[index+1];
+    if(current)state.records.forEach(r=>{if(r.type!=="knee"&&!r.targetDate&&r.date>=current.date&&r.date<(next?.date||"9999-12-31"))r.targetDate=key;});
+  }
   if(type==="strength"&&state.activeStrengthSessionDate===key){
-    if(timer||timerElapsed){alert("Bitte zuerst den Plank-Timer stoppen und speichern oder zurücksetzen.");return;}
     stashActiveStrengthInputs();state.activeStrengthSessionDate=null;
   }
   state.sessionActions=state.sessionActions||{};
@@ -802,6 +807,7 @@ function selectStrengthSession(key){
 }
 function openWorkout(){
   if(isPlanPaused())return null;
+  const previousKey=state.activeStrengthSessionDate;
   const key=todayKey();
   let due=effectiveStrengthEntries().filter(x=>x.date<=key);
   if(key>=PLAN_RESET_EFFECTIVE)due=due.filter(x=>x.sourceDate>=PLAN_RESET_DATE);
@@ -813,6 +819,7 @@ function openWorkout(){
     if(state.activeStrengthSessionDate&&state.activeStrengthSessionDate!==nextKey)stashActiveStrengthInputs();
     state.activeStrengthSessionDate=nextKey;
   }
+  if(previousKey!==state.activeStrengthSessionDate)save();
   if(!selected)return null;
   const p=workoutProgress(selected);
   return {...selected,progressPush:p.push,progressPlank:p.plank};
@@ -1891,7 +1898,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:58,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:59,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
@@ -2437,7 +2444,7 @@ document.querySelector("#toggleKneeDone")?.addEventListener("click",()=>{
   renderKnee();
 });
 
-window.addEventListener("load",renderKnee);
+window.addEventListener("load",()=>renderKnee());
 
 
 // ---------- Web Push reminders via OneSignal ----------
