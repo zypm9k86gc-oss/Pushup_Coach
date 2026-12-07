@@ -2020,7 +2020,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:66,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:67,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");

@@ -34,7 +34,7 @@ function reportText(ctx){
    lines.push(r.scheduledDate+" | "+clean(r.title)+" | "+r.status+" | Soll: "+km(r.target.km)+(r.moved?" (ursprünglich "+r.date+")":"")+(r.optional?" · optional":""));
    if(r.target.steps?.length){
      lines.push("  Soll-Abschnitte: "+r.target.steps.map(s=>({warmup:"Einlaufen",cooldown:"Auslaufen",easy:"locker",work:"Intervall",recovery:"Trabpause",test:"Test",stride:"Steigerung",race:"Wettkampf"}[s.kind]||s.kind)+" "+km(s.km)+(finite(s.paceMin)?" @ "+sec(s.paceMin)+"–"+sec(s.paceMax)+" min/km":finite(s.hrMin)?" @ "+s.hrMin+"–"+s.hrMax+" bpm":"")).join("; "));
-   }else if(r.target.historical)lines.push("  Historischer zeitbasierter Plan: nur ursprüngliche Soll-Distanz verfügbar.");
+   }else if(r.target.historical)lines.push("  Historischer zeitbasierter Plan: "+(r.target.timedSteps?.length?r.target.timedSteps.map(s=>s.kind+" "+sec(s.seconds)+" min"+(s.paceMin?" @ "+pace(s.paceMin)+"–"+pace(s.paceMax):s.hrMin?" @ "+s.hrMin+"–"+s.hrMax+" bpm":"")).join("; "):"nur ursprüngliche Soll-Distanz verfügbar.") );
    if(!a){lines.push("  Ist: "+(r.done?"manuell als erledigt markiert; erfasste Distanz "+km(r.manualKm)+" (nicht als Garmin-Messung verifiziert)":"kein verknüpfter Garmin-Lauf")+".");}
    else{
      lines.push("  Ist ("+a.date+"): "+km(a.distanceKm)+"; Dauer "+sec(a.durationSeconds)+" min; Ø Pace "+pace(a.paceSeconds)+"; Ø/Max HF "+hr(a.avgHr)+" / "+hr(a.maxHr)+"; Höhengewinn "+(finite(a.elevationGain)?fmt(a.elevationGain,0)+" m":"nicht erfasst")+".");
@@ -45,6 +45,14 @@ function reportText(ctx){
      const result=SuperPaulCoach.analyze(a,r.target,d,r.feedback);
      result.lines.forEach(x=>lines.push("  Abgleich "+x.label+": Soll "+x.goal+" | Ist "+x.actual));
      result.segments.forEach(x=>lines.push("  Distanzabschnitt "+x.index+": Soll "+sec(x.goalMin)+"–"+sec(x.goalMax)+" min/km | Ist "+pace(x.pace)+" (aus Distanzgrenzen und verstrichener Zeit, kein Nachweis echter Intervallmarkierungen)"));
+     if(d&&result.detailed){
+       const x=result.detailed;
+       x.metrics.forEach(m=>lines.push("  "+m.label+": "+m.value+" ("+m.note+")"));
+       if(x.zones.length)lines.push("  HF-Zonen (gültige Messintervalle): "+x.zones.map(z=>z.name+" "+Math.round(z.share*100)+" %").join("; "));
+       x.blocks.forEach(b=>lines.push("  Soll-Fenster "+b.index+" "+b.kind+": Ist "+pace(b.pace)+"; Ø HF "+hr(b.avgHr)+"; Max HF "+hr(b.maxHr)+(b.zone!==null?"; "+Math.round(b.zone*100)+" % HF-Ziel":"")));
+       if(x.splits.length)lines.push("  Kilometer-Splits (verstrichene Zeit): "+x.splits.map(s=>"km "+s.km+" "+pace(s.pace)+" / "+hr(s.avgHr)).join("; "));
+       x.notes.forEach(n=>lines.push("  Hinweis: "+n));
+     }
      lines.push("  Regelcoach: "+result.message);
    }
    const f=r.feedback||{};lines.push("  Dehnen: "+r.stretch.count+"/"+r.stretch.total+" Übungen "+(r.stretch.complete?"erledigt":"erfasst")+". RPE: "+(finite(f.rpe)?f.rpe+"/10":"nicht erfasst")+"; Beschwerden: "+({none:"keine",light:"leicht",strong:"deutlich"}[f.pain]||"nicht erfasst")+".");

@@ -265,14 +265,31 @@ async function loadGarminDetail(a,automatic=false){
  finally{detailBusy=false;renderGarmin();}
 }
 const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;};
-function detailPlot(series,col,caption,unit,convert){
- const data=series.filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[col])&&p[col]>0).map(p=>[p[0],convert(p[col])]).filter(p=>Number.isFinite(p[1]));
+function detailPlot(series,col,caption,unit,convert,isPace=false){
+ const data=series.filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[col])&&p[col]>0).map(p=>[p[0],convert(p[col])]).filter(p=>Number.isFinite(p[1])&&(!isPace||p[1]>=120&&p[1]<=1200));
  if(data.length<2)return null;
- const stride=Math.ceil(data.length/180),sample=data.filter((_,i)=>i%stride===0||i===data.length-1);
- const lo=Math.min(...sample.map(p=>p[1])),hi=Math.max(...sample.map(p=>p[1])),duration=sample.at(-1)[0]-sample[0][0]||1;
- const box=node("div",undefined,"coach-chart");box.append(node("strong",caption),node("small","Skala: "+lo.toFixed(1)+"–"+hi.toFixed(1)+" "+unit+" · Zeitverlauf, zur Darstellung ausgedünnt"));
- const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 320 90");svg.setAttribute("role","img");svg.setAttribute("aria-label",caption);
- const path=document.createElementNS(svg.namespaceURI,"polyline");path.setAttribute("points",sample.map(p=>(5+310*(p[0]-sample[0][0])/duration).toFixed(1)+","+(82-74*(p[1]-lo)/(hi-lo||1)).toFixed(1)).join(" "));path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");path.setAttribute("stroke-width","2");svg.append(path);box.append(svg);return box;
+ const stride=Math.ceil(data.length/300),sample=data.filter((_,i)=>i%stride===0||i===data.length-1);
+ const min=Math.min(...data.map(p=>p[1])),max=Math.max(...data.map(p=>p[1])),step=isPace?60:20;
+ const lo=Math.floor(min/step)*step,hi=Math.max(lo+step,Math.ceil(max/step)*step),t0=series[0][0],duration=series.at(-1)[0]-t0||1;
+ const box=node("div",undefined,"coach-chart");box.append(node("strong",caption),node("small",isPace?"Momentanpace · schneller oben · Werte außerhalb 2:00–20:00/km und Stillstand nicht dargestellt":"Zeitverlauf der gemessenen Herzfrequenz"));
+ if(isPace){const legend=node("div",undefined,"pace-legend");legend.append(node("span","● Schnell ≤ 5:15/km","pace-fast"),node("span","● Mittel 6:00/km","pace-middle"),node("span","● Langsam ≥ 6:45/km","pace-slow"));box.append(legend);}
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 350 155");svg.setAttribute("role","img");svg.setAttribute("aria-label",caption);
+ const add=(tag,attrs,text)=>{const e=document.createElementNS(svg.namespaceURI,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(text!==undefined)e.textContent=text;svg.append(e);return e;};
+ const x=t=>42+300*(t-t0)/duration,y=v=>isPace?10+116*(v-lo)/(hi-lo):126-116*(v-lo)/(hi-lo);
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);add("line",{x1:42,y1:yy,x2:342,y2:yy,stroke:"currentColor","stroke-opacity":.18,"stroke-dasharray":"3 3"});add("text",{x:1,y:yy+3,fill:"currentColor","font-size":9},isPace?SuperPaulCoach.paceText(v).replace("/km",""):Math.round(v));}
+ for(let i=0;i<=4;i++){const t=duration*i/4;add("text",{x:x(t0+t),y:145,fill:"currentColor","font-size":9,"text-anchor":i===0?"start":i===4?"end":"middle"},Math.round(t/60)+"m");}
+ function color(p){const ratio=Math.max(0,Math.min(1,(p-315)/90));const a=ratio<.5?[255,74,89]:[232,191,102],b=ratio<.5?[232,191,102]:[62,151,255],q=ratio<.5?ratio*2:(ratio-.5)*2;return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*q)).join(",")+")";}
+ for(let i=1;i<sample.length;i++){const a=sample[i-1],b=sample[i];if(b[0]-a[0]>Math.max(15,stride*5))continue;add("line",{x1:x(a[0]),y1:y(a[1]),x2:x(b[0]),y2:y(b[1]),stroke:isPace?color((a[1]+b[1])/2):"#52b9ee","stroke-width":2.1,"stroke-linecap":"round"});}
+ box.append(svg);return box;
+}
+function detailedCoachPanel(result){
+ const d=result.detailed,box=node("div",undefined,"coach-body");
+ if(!d)return box;
+ if(d.metrics.length){box.append(node("strong","Pace & HF · Analyse"));d.metrics.forEach(m=>{const line=node("div",undefined,"coach-line");line.append(node("small",m.label),node("strong",m.value),node("small",m.note));box.append(line);});}
+ if(d.zones.length){box.append(node("strong","Herzfrequenz-Zonen"),node("small","Anteil an auswertbarer HF-Messzeit · persönliche HFmax 195 bpm"));const colors=["#7890aa","#69b7ff","#73cb71","#e0c65c","#f69b4d","#f35963","#b5519b"];d.zones.forEach((z,i)=>{const row=node("div",undefined,"zone-report-row"),label=node("div",undefined,"zone-report-label");label.append(node("span",z.name+" · "+z.range+" bpm"),node("strong",Math.round(100*z.share)+" % · "+garminDuration(z.seconds)));const track=node("div",undefined,"zone-report-track"),bar=node("div",undefined,"zone-report-bar");bar.style.width=(100*z.share)+"%";bar.style.background=colors[i];track.append(bar);row.append(label,track);box.append(row);});}
+ if(d.blocks.length){const sub=node("details",undefined,"coach-subdetail");sub.append(node("summary","Soll-Abschnitte · Pace & HF"),node("small",d.notes.at(-1)||""));const names={warmup:"Einlaufen",work:"Intervall",recovery:"Trabpause",cooldown:"Auslaufen",easy:"Locker",test:"Test",race:"Wettkampf",stride:"Steigerung"};d.blocks.forEach(b=>{const line=node("div",undefined,"coach-line");line.append(node("strong",b.index+". "+(names[b.kind]||b.kind)+" · "+(b.seconds?garminDuration(b.seconds)+" min":b.km?.toLocaleString("de-DE")+" km")),node("small","Soll: "+(b.paceMin?SuperPaulCoach.paceText(b.paceMin)+"–"+SuperPaulCoach.paceText(b.paceMax):b.hrMin?b.hrMin+"–"+b.hrMax+" bpm":"kein fester Zielbereich")),node("span","Ist: "+SuperPaulCoach.paceText(b.pace)+" · Ø HF "+(Number.isFinite(b.avgHr)?Math.round(b.avgHr)+" bpm":"–")+" · Max HF "+(Number.isFinite(b.maxHr)?Math.round(b.maxHr)+" bpm":"–")+(b.zone!==null?" · "+Math.round(b.zone*100)+" % im HF-Ziel":"")));sub.append(line);});box.append(sub);}
+ if(d.splits.length){const sub=node("details",undefined,"coach-subdetail");sub.append(node("summary","Kilometer-Splits · Pace & HF"),node("small","Volle Kilometer ab Start; verstrichene Zeit inkl. Pausen, keine Garmin-Runden."));d.splits.forEach(s=>sub.append(node("div","km "+s.km+" · "+SuperPaulCoach.paceText(s.pace)+" · Ø HF "+(Number.isFinite(s.avgHr)?Math.round(s.avgHr)+" bpm":"–"),"coach-line")));box.append(sub);}
+ d.notes.filter(n=>!n.startsWith("Historische")&&!n.startsWith("Soll-Strecken")).forEach(n=>box.append(node("small",n)));return box;
 }
 function coachPanel(a,linked){
  const box=node("details",undefined,"garmin-coach");box.append(node("summary","Laufcoach · Soll-Ist & Messdaten"));
@@ -282,14 +299,14 @@ function coachPanel(a,linked){
  analysis.lines.forEach(row=>{const line=node("div",undefined,"coach-line "+row.status);line.append(node("strong",row.label),node("small","Soll: "+row.goal),node("span","Ist: "+row.actual));body.append(line);});
  if(analysis.segments.length){body.append(node("strong","Schnelle Soll-Abschnitte"),node("small","Pace aus Distanzgrenzen und verstrichener Zeit (inkl. Pausen). Kein Nachweis tatsächlich gestarteter Intervalle."));analysis.segments.forEach(s=>body.append(node("div","Abschnitt "+s.index+" · "+formatRunKm(s.km)+" · Soll "+formatRunClock(s.goalMin)+"–"+formatRunClock(s.goalMax)+"/km · Ist "+(s.pace===null?"–":formatRunClock(s.pace)+"/km"),"coach-line "+s.status)));}
  body.append(node("p",analysis.message,"coach-feedback"));
- if(target?.historical)body.append(node("small","Vor dem 07.12.2026 geplante Zeiteinheiten werden nicht gegen die neuen Streckenintervalle bewertet."));
+ if(target?.historical)body.append(node("small","Historische Einheit: ursprüngliche Zeitvorgaben; die neuen Streckenintervalle werden nicht rückwirkend angewendet."));
  const rpe=node("select");rpe.setAttribute("aria-label","Subjektive Belastung");rpe.append(new Option("Belastung (RPE) auswählen",""));for(let i=1;i<=10;i++)rpe.append(new Option(i+"/10",String(i)));rpe.value=String(feedback.rpe??"");
  const pain=node("select");pain.setAttribute("aria-label","Beschwerden");[["","Beschwerden auswählen"],["none","Keine Beschwerden"],["light","Leichte Beschwerden"],["strong","Deutliche Beschwerden"]].forEach(([v,l])=>pain.append(new Option(l,v)));pain.value=feedback.pain||"";
  function store(){if(!backupLoadOK)return;state.runCoachFeedback=state.runCoachFeedback||{};state.runCoachFeedback[a.id]={rpe:rpe.value?Number(rpe.value):null,pain:pain.value};save();body.querySelector(".coach-feedback").textContent=SuperPaulCoach.analyze(a,target,detail,state.runCoachFeedback[a.id]).message;}
  rpe.addEventListener("change",store);pain.addEventListener("change",store);body.append(node("strong","Dein Gefühl nach dem Lauf"),rpe,pain);
  if(detail){
    body.append(node("small",detail.series.length+" aufgezeichnete Messpunkte · "+detail.laps.length+" originale FIT-Runden · in deiner privaten Cloud gespeichert"));
-   const hr=detailPlot(detail.series,2,"Herzfrequenz","bpm",v=>v),speed=detailPlot(detail.series,3,"Geschwindigkeit","km/h",v=>v*3.6);if(hr)body.append(hr);if(speed)body.append(speed);
+   const hr=detailPlot(detail.series,2,"Herzfrequenz","bpm",v=>v),pace=detailPlot(detail.series,3,"Pace","min/km",v=>1000/v,true);if(hr)body.append(hr);if(pace)body.append(pace);body.append(detailedCoachPanel(analysis));
    if(detail.laps.length){body.append(node("strong","Originalrunden"));detail.laps.forEach((l,i)=>body.append(node("div",(i+1)+". "+(Number.isFinite(l.distanceMeters)?formatRunKm(l.distanceMeters/1000):"–")+" · "+garminDuration(l.timerSeconds)+" · Ø Pace "+(l.avgSpeed>0?formatRunClock(1000/l.avgSpeed)+"/km":"–")+" · Ø Puls "+(Number.isFinite(l.avgHr)?Math.round(l.avgHr)+" bpm":"–"),"coach-line")));}
  }else{const b=node("button","Runden & Messreihen laden","secondary-button wide");b.type="button";b.disabled=detailBusy;b.addEventListener("click",()=>loadGarminDetail(a));body.append(b,node("small","Detailanalyse erst nach erfolgreichem Garmin-FIT-Import verfügbar."));}
  box.append(body);return box;
