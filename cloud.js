@@ -153,7 +153,7 @@ async function run(choice=null){
    decision={remote,message:plan==="initial"?"Noch kein Cloud-Backup. Sichere jetzt die Trainingsdaten dieses Geräts.":"Lokaler und Cloud-Stand unterscheiden sich. Wähle bewusst, welcher Stand übernommen wird; die andere Version bleibt gesichert."};
    status(plan==="initial"?"Erstsicherung erforderlich.":"Synchronisation wartet auf deine Entscheidung.");
  }catch(e){console.warn("Super Paul Cloud",e);status("Cloud-Sicherung nicht möglich: "+(e.message||"Verbindung prüfen")+". Lokale Daten bleiben erhalten.");}
- finally{busy=false;ui();renderGarmin();if(pending)schedule(1000);else fetchGarmin(true);}
+ finally{busy=false;ui();renderGarmin();if(pending)schedule(1000);else refreshGarmin();}
 }
 function schedule(delay=2000){
  clearTimeout(timer);
@@ -220,10 +220,58 @@ window.addEventListener("online",()=>{getClient().then(()=>schedule(0)).catch(()
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(session)schedule(0);else getClient().catch(()=>{});}});
 setInterval(()=>{if(document.visibilityState==="visible"&&session&&!decision)schedule(0);},60000);
 
-let garminBusy=false,garminLastAttempt=0;
-const GARMIN_PREF="superPaul.garminAuto.v1";
-const detailCache=new Map();let detailOwner=null,detailBusy=false;
+let garminBusy=false;
+const GARMIN_PREF="superPaul.garminAuto.v1",GARMIN_SYNC_META="superPaul.garminSync.v2",GARMIN_INTERVAL=15*60000;
+const detailCache=new Map(),detailCheckedAt=new Map(),detailMessages=new Map();
+let detailOwner=null,detailBusy=false,detailActivityId=null,detailHydration=null;
+let garminMetaMemory={};
+function garminMeta(owner=session?.user.id){
+ if(!owner)return {};
+ let stored={};try{stored=JSON.parse(localStorage.getItem(GARMIN_SYNC_META)||"{}")||{};}catch(e){}
+ return garminMetaMemory.owner===owner?garminMetaMemory:stored.owner===owner?stored:{};
+}
+function setGarminMeta(owner,values){
+ const next={...garminMeta(owner),...values,owner};
+ garminMetaMemory=next;
+ try{localStorage.setItem(GARMIN_SYNC_META,JSON.stringify(next));}catch(e){}
+}
+function resetDetailOwner(owner){
+ if(detailOwner!==owner){detailCache.clear();detailCheckedAt.clear();detailMessages.clear();detailOwner=owner;}
+}
+function validDetail(d){return !!d&&Array.isArray(d.laps)&&Array.isArray(d.series)&&(d.laps.length>0||d.series.length>0);}
 function cachedDetail(id){return session&&detailOwner===session.user.id?detailCache.get(id):null;}
+function recentGarminRuns(){return Object.values(state.garminRuns||{}).filter(validGarminActivity).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));}
+function detailCount(d){return d.laps.length+" originale FIT-Runden · "+d.series.length.toLocaleString("de-DE")+" Messpunkte";}
+async function storedGarminDetail(owner,id){
+ const stored=await client.from("garmin_run_details").select("data").eq("user_id",owner).eq("activity_id",id).maybeSingle();
+ assertAccount(owner);
+ if(stored.error)throw stored.error;
+ const d=stored.data?.data;
+ if(d&&!validDetail(d))throw Error("Gespeicherte FIT-Daten sind nicht lesbar.");
+ return d||null;
+}
+// Only read saved details. Never contact Garmin or change list status here.
+async function hydrateGarminDetails(){
+ if(detailHydration)return detailHydration;
+ if(!garminAllowed()||!navigator.onLine)return;
+ const owner=session.user.id;resetDetailOwner(owner);
+ const ids=recentGarminRuns().slice(0,5).map(a=>a.id).filter(id=>!cachedDetail(id)&&Date.now()-(detailCheckedAt.get(id)||0)>=GARMIN_INTERVAL);
+ if(!ids.length)return;
+ detailHydration=(async()=>{
+   try{
+     const result=await client.from("garmin_run_details").select("activity_id,data").eq("user_id",owner).in("activity_id",ids);
+     assertAccount(owner);if(result.error)throw result.error;
+     for(const row of result.data||[]){
+       if(ids.includes(row.activity_id)&&validDetail(row.data)&&!cachedDetail(row.activity_id)){
+         detailCache.set(row.activity_id,row.data);detailMessages.delete(row.activity_id);
+       }
+     }
+     ids.forEach(id=>detailCheckedAt.set(id,Date.now()));
+   }catch(e){if(session?.user.id===owner)ids.forEach(id=>detailCheckedAt.set(id,Date.now()));}
+   finally{detailHydration=null;renderGarmin();}
+ })();
+ return detailHydration;
+}
 window.readSuperPaulReportDetails=async function(ids){
  const details=new Map(),requested=[...new Set(ids.filter(id=>typeof id==="string"&&/^\d{1,24}$/.test(id)))],limited=requested.slice(0,40);
  if(!session||!garminAllowed()||!navigator.onLine)return {details,message:"Garmin-Detaildaten nicht geladen: Cloud offline, nicht angemeldet oder Abgleich offen."};
@@ -242,27 +290,28 @@ window.readSuperPaulReportDetails=async function(ids){
  return {details,message:"Gespeicherte Garmin-Detaildaten geladen: "+details.size+"/"+requested.length+" Läufen."+(errors?" "+errors+" Abfragen fehlgeschlagen.":"")+(requested.length>40?" Maximal 40 Detailabfragen pro Bericht.":"")+" Kein neuer Garmin-Abruf ausgelöst."};
 };
 async function loadGarminDetail(a,automatic=false){
- if(detailBusy||!garminAllowed()||!navigator.onLine)return;
- const owner=session.user.id;if(detailOwner!==owner){detailCache.clear();detailOwner=owner;}
- detailBusy=true;
+ if(detailBusy||!validGarminActivity(a)||!garminAllowed()||!navigator.onLine||cachedDetail(a.id))return;
+ const owner=session.user.id;resetDetailOwner(owner);
+ detailBusy=true;detailActivityId=a.id;detailMessages.delete(a.id);renderGarmin();
  try{
-   const stored=await client.from("garmin_run_details").select("data").eq("user_id",owner).eq("activity_id",a.id).maybeSingle();
-   if(stored.error)throw stored.error;
-   assertAccount(owner);
-   let detail=stored.data?.data;
+   let detail=await storedGarminDetail(owner,a.id);
    if(!detail){
-     if(!automatic)garminStatus("Originale FIT-Datei und Messreihen werden geladen …");
-     const auth=await client.auth.getSession();if(auth.error||!auth.data.session)throw Error("Bitte erneut anmelden.");
-     const response=await fetch(URL+"/functions/v1/garmin-runs",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+auth.data.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({activityId:a.id}),cache:"no-store"});
+     const auth=await client.auth.getSession();assertAccount(owner);
+     if(auth.error||auth.data.session?.user.id!==owner)throw Error("Bitte erneut anmelden.");
+     const response=await fetch(URL+"/functions/v1/garmin-runs",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+auth.data.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({activityId:a.id}),cache:"no-store",signal:AbortSignal.timeout(60000)});
      if(!response.ok){const err=await response.json().catch(()=>({}));throw Error(err.error||"FIT-Abruf fehlgeschlagen.");}
-     detail=await SuperPaulCoach.decodeFit(new Uint8Array(await response.arrayBuffer()));
+     const candidate=await SuperPaulCoach.decodeFit(new Uint8Array(await response.arrayBuffer()));
+     if(!validDetail(candidate))throw Error("Keine gültigen FIT-Detaildaten erhalten.");
      assertAccount(owner);
-     const saved=await client.from("garmin_run_details").upsert({user_id:owner,activity_id:a.id,data:detail,updated_at:new Date().toISOString()},{onConflict:"user_id,activity_id"});
+     // The first successful import wins, even on concurrent devices.
+     const saved=await client.from("garmin_run_details").upsert({user_id:owner,activity_id:a.id,data:candidate,updated_at:new Date().toISOString()},{onConflict:"user_id,activity_id",ignoreDuplicates:true});
      if(saved.error)throw saved.error;
+     detail=await storedGarminDetail(owner,a.id);
+     if(!detail)throw Error("Die FIT-Daten konnten nicht bestätigt werden.");
    }
-   assertAccount(owner);detailCache.set(a.id,detail);garminStatus("Detaildaten gespeichert · "+detail.laps.length+" Runden · "+detail.series.length+" Messpunkte.");
- }catch(e){garminStatus("Garmin-Detaildaten: "+(e.message||"Abruf fehlgeschlagen")+". Bisherige Daten bleiben erhalten.");}
- finally{detailBusy=false;renderGarmin();}
+   assertAccount(owner);detailCache.set(a.id,detail);detailCheckedAt.set(a.id,Date.now());detailMessages.delete(a.id);
+ }catch(e){if(session?.user.id===owner&&detailOwner===owner&&!cachedDetail(a.id))detailMessages.set(a.id,"FIT-Abruf: "+(e.message||"Abruf fehlgeschlagen")+". Bereits gespeicherte Daten bleiben erhalten.");}
+ finally{detailBusy=false;detailActivityId=null;renderGarmin();}
 }
 const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;};
 function detailPlot(series,col,caption,unit,convert,isPace=false){
@@ -305,15 +354,19 @@ function coachPanel(a,linked){
  function store(){if(!backupLoadOK)return;state.runCoachFeedback=state.runCoachFeedback||{};state.runCoachFeedback[a.id]={rpe:rpe.value?Number(rpe.value):null,pain:pain.value};save();body.querySelector(".coach-feedback").textContent=SuperPaulCoach.analyze(a,target,detail,state.runCoachFeedback[a.id]).message;}
  rpe.addEventListener("change",store);pain.addEventListener("change",store);body.append(node("strong","Dein Gefühl nach dem Lauf"),rpe,pain);
  if(detail){
-   body.append(node("small",detail.series.length+" aufgezeichnete Messpunkte · "+detail.laps.length+" originale FIT-Runden · in deiner privaten Cloud gespeichert"));
+   
    const hr=detailPlot(detail.series,2,"Herzfrequenz","bpm",v=>v),pace=detailPlot(detail.series,3,"Pace","min/km",v=>1000/v,true);if(hr)body.append(hr);if(pace)body.append(pace);body.append(detailedCoachPanel(analysis));
    if(detail.laps.length){body.append(node("strong","Originalrunden"));detail.laps.forEach((l,i)=>body.append(node("div",(i+1)+". "+(Number.isFinite(l.distanceMeters)?formatRunKm(l.distanceMeters/1000):"–")+" · "+garminDuration(l.timerSeconds)+" · Ø Pace "+(l.avgSpeed>0?formatRunClock(1000/l.avgSpeed)+"/km":"–")+" · Ø Puls "+(Number.isFinite(l.avgHr)?Math.round(l.avgHr)+" bpm":"–"),"coach-line")));}
- }else{const b=node("button","Runden & Messreihen laden","secondary-button wide");b.type="button";b.disabled=detailBusy;b.addEventListener("click",()=>loadGarminDetail(a));body.append(b,node("small","Detailanalyse erst nach erfolgreichem Garmin-FIT-Import verfügbar."));}
+ }else{const b=node("button",detailBusy&&detailActivityId===a.id?"FIT-Details werden geladen …":"Runden & Messreihen laden","secondary-button wide");b.type="button";b.disabled=detailBusy;b.addEventListener("click",()=>loadGarminDetail(a));body.append(b,node("small","Detailanalyse erst nach erfolgreichem Garmin-FIT-Import verfügbar."));}
  box.append(body);return box;
 }
 
 function garminAuto(){try{return localStorage.getItem(GARMIN_PREF)==="1";}catch(e){return false;}}
 function garminStatus(message){el("garminStatus").textContent=message;}
+function renderGarminLastSuccess(){
+ const m=garminMeta();
+ el("garminLastSuccess").textContent=m.lastSuccess?"Letzter erfolgreicher Garmin-Abruf: "+backupDateLabel(m.lastSuccess):"Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst";
+}
 function garminDuration(seconds){
  if(!Number.isFinite(seconds))return "–";
  const n=Math.round(seconds),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=String(n%60).padStart(2,"0");
@@ -330,6 +383,10 @@ function garminCard(a){
  const entries=[["Distanz",Number.isFinite(a.distanceKm)?a.distanceKm.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" km":"–"],["Zeit",garminDuration(a.durationSeconds)],["Ø Pace",Number.isFinite(a.paceSeconds)?garminDuration(a.paceSeconds)+"/km":"–"],["Ø Puls",Number.isFinite(a.avgHr)?Math.round(a.avgHr)+" bpm":"–"],["Max. Puls",Number.isFinite(a.maxHr)?Math.round(a.maxHr)+" bpm":"–"],["Schrittfrequenz",Number.isFinite(a.cadence)?Math.round(a.cadence)+" spm":"–"]];
  entries.forEach(([name,value])=>{const box=document.createElement("div"),v=document.createElement("strong"),l=document.createElement("small");v.textContent=value;l.textContent=name;box.append(v,l);metrics.append(box);});
  article.append(title,date,metrics);
+ const detail=cachedDetail(a.id);
+ if(detail)article.append(node("small",detailCount(detail)+" · gespeichert"));
+ else if(detailOwner===session?.user.id&&detailMessages.has(a.id))article.append(node("small",detailMessages.get(a.id)));
+ else if(detailOwner===session?.user.id&&detailActivityId===a.id)article.append(node("small","FIT-Details werden geladen …"));
  const linked=Object.entries(state.runDone||{}).find(([,v])=>v?.garminId===a.id);
  if(linked){const note=document.createElement("small");note.textContent="✓ Mit geplantem Lauf verknüpft";article.append(note);}
  else{
@@ -352,41 +409,64 @@ function garminCard(a){
  return article;
 }
 function renderGarmin(){
- const list=Object.values(state.garminRuns||{}).filter(a=>a&&typeof a.id==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(a.date)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ const list=recentGarminRuns();
  ["garminRecentRuns","garminHistory"].forEach((id,index)=>{const box=el(id);const openIds=new Set([...box.querySelectorAll("article")].filter(x=>x.querySelector("details[open]")).map(x=>x.dataset.activityId));box.replaceChildren();if(!list.length){box.textContent="Noch keine Garmin-Läufe importiert.";return;}list.slice(0,index===0?5:100).forEach(a=>{const card=garminCard(a);card.dataset.activityId=a.id;card.querySelector("details").open=openIds.has(a.id);box.append(card);});});
  el("garminAuto").checked=garminAuto();
  el("garminSync").disabled=garminBusy;
+ renderGarminLastSuccess();
 }
 function validGarminActivity(a){return a&&typeof a.id==="string"&&/^\d+$/.test(a.id)&&/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&typeof a.name==="string"&&typeof a.type==="string"&&a.type.includes("running");}
 async function fetchGarmin(automatic=false){
- if(garminBusy||!navigator.onLine)return;
+ if(garminBusy||!navigator.onLine){if(!automatic&&!navigator.onLine)garminStatus("Offline · gespeicherte Läufe bleiben erhalten.");return;}
  if(!garminAllowed()){if(!automatic)garminStatus("Melde dich zuerst unter Einstellungen → Datensicherheit an und synchronisiere deine Trainingsdaten.");return;}
- if(automatic&&(!garminAuto()||Date.now()-garminLastAttempt<15*60000))return;
- garminLastAttempt=Date.now();garminBusy=true;renderGarmin();garminStatus("Garmin-Läufe werden abgerufen …");
- const owner=session.user.id;
+ const owner=session.user.id,previous=garminMeta(owner);
+ if(automatic&&(!garminAuto()||Date.now()-(previous.lastAttempt||0)<GARMIN_INTERVAL)){
+   if(previous.message&&!garminBusy)garminStatus(previous.message);
+   return;
+ }
+ setGarminMeta(owner,{lastAttempt:Date.now()});garminBusy=true;renderGarmin();garminStatus("Garmin Connect wird abgerufen …");
+ let success=false;
  try{
-   const auth=await client.auth.getSession();if(auth.error||!auth.data.session)throw Error("Bitte erneut anmelden.");
-   const response=await fetch(URL+"/functions/v1/garmin-runs",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+auth.data.session.access_token,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
-   const data=await response.json();
-   if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Garmin-Verbindung fehlgeschlagen.");
+   const auth=await client.auth.getSession();assertAccount(owner);
+   if(auth.error||auth.data.session?.user.id!==owner)throw Error("Bitte erneut anmelden.");
+   const response=await fetch(URL+"/functions/v1/garmin-runs",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+auth.data.session.access_token,"Content-Type":"application/json"},body:"{}",cache:"no-store",signal:AbortSignal.timeout(60000)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Garmin-Verbindung fehlgeschlagen (HTTP "+response.status+").");
    assertAccount(owner);
    if(!garminAllowed())throw Error("Cloud-Abgleich läuft. Bitte erneut versuchen.");
    if(!Array.isArray(data.activities))throw Error("Garmin-Datenformat nicht erkannt.");
+   const activities=[...new Map(data.activities.filter(validGarminActivity).map(a=>[a.id,a])).values()];
    let changed=0;state.garminRuns=state.garminRuns||{};
-   data.activities.filter(validGarminActivity).forEach(a=>{
+   activities.forEach(a=>{
      if(canonical(state.garminRuns[a.id])!==canonical(a)){state.garminRuns[a.id]=a;changed++;}
    });
    if(changed)save();
-   garminStatus("Garmin verbunden · "+data.activities.length+" Läufe abgerufen · "+changed+" neu oder aktualisiert.");
- }catch(e){garminStatus("Garmin: "+(e.message||"Abruf fehlgeschlagen")+". Bisherige Daten bleiben erhalten.");}
+   const message="Garmin verbunden · "+activities.length+" Läufe abgerufen · "+changed+" neu oder aktualisiert.";
+   setGarminMeta(owner,{lastSuccess:new Date().toISOString(),message});garminStatus(message);success=true;
+ }catch(e){
+   if(session?.user.id===owner){
+     const message="Garmin: "+(e.message||"Abruf fehlgeschlagen")+". Bisherige Daten bleiben erhalten.";
+     setGarminMeta(owner,{message});garminStatus(message);
+   }
+ }
  finally{garminBusy=false;renderGarmin();}
- if(garminAllowed()){const next=Object.values(state.garminRuns||{}).filter(validGarminActivity).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).find(a=>!cachedDetail(a.id));if(next)loadGarminDetail(next,true);}
+ // Never request a FIT from Garmin after a failed list request. Read saved cloud details separately.
+ await hydrateGarminDetails();
+ if(success&&session?.user.id===owner&&garminAllowed()){
+   const next=recentGarminRuns().slice(0,5).find(a=>!cachedDetail(a.id));
+   if(next)await loadGarminDetail(next,true);
+ }
+}
+function refreshGarmin(){
+ if(!garminAllowed()||!navigator.onLine)return;
+ hydrateGarminDetails();fetchGarmin(true);
 }
 el("garminSync").addEventListener("click",()=>fetchGarmin());
 el("garminAuto").addEventListener("change",()=>{localStorage.setItem(GARMIN_PREF,el("garminAuto").checked?"1":"0");if(garminAuto())fetchGarmin();});
-setInterval(()=>{if(document.visibilityState==="visible"){renderGarmin();fetchGarmin(true);}},60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderGarmin();fetchGarmin(true);}});
-window.addEventListener("online",()=>fetchGarmin(true));
+setInterval(()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();}},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();}});
+window.addEventListener("online",refreshGarmin);
+
 renderGarmin();
 
 ui();
