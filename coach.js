@@ -83,8 +83,122 @@ function windowStats(series,start,end){
  const distanceA=distanceAtTime(series,start),distanceB=distanceAtTime(series,end),distance=distanceA!==null&&distanceB!==null&&distanceB>=distanceA?distanceB-distanceA:null;
  return {duration,coverage,hrCoverage,hrSeconds,avgHr:hrSeconds?hrSum/hrSeconds:null,maxHr,zones,distance,pace:coverage>=.8&&distance>0?duration*1000/distance:null,movingPace:moving>0&&meters>0?moving*1000/meters:null,movingSeconds:moving,movingHr:movingHr>0?movingHrSum/movingHr:null,movingHrCoverage:moving>0?movingHr/moving:0};
 }
+// A lap's displayed pace is the same value used for the interval comparison.
+function lapPace(l){return finite(l?.avgSpeed)&&l.avgSpeed>0?1000/l.avgSpeed:finite(l?.timerSeconds)&&l.timerSeconds>0&&finite(l?.distanceMeters)&&l.distanceMeters>0?1000*l.timerSeconds/l.distanceMeters:null;}
+function sectionDistance(m){return !finite(m)||m<0?"–":m<1000?Math.round(m).toLocaleString("de-DE")+" m":(m/1000).toLocaleString("de-DE",{maximumFractionDigits:3})+" km";}
+function lapRef(numbers){return !numbers?.length?"":(numbers.length===1?"Runde ":"Runden ")+numbers[0]+(numbers.length===1?"":"–"+numbers.at(-1));}
+function targetSteps(target){return target?.timedSteps?.length?target.timedSteps:target?.steps||[];}
+const nonnegative=v=>finite(v)&&v>=0;
+const total=(laps,field)=>laps.every(l=>nonnegative(l[field]))?laps.reduce((sum,l)=>sum+l[field],0):null;
+function groupLaps(laps,first,last){
+ const group=laps.slice(first,last),distance=total(group,"distanceMeters"),timer=total(group,"timerSeconds");
+ return {first,last,lapNumbers:Array.from({length:last-first},(_,i)=>first+i+1),distance,timer,
+   pace:group.length===1?lapPace(group[0]):timer>0&&distance>0?1000*timer/distance:null,
+   avgHr:group.length===1?(finite(group[0].avgHr)&&group[0].avgHr>0?group[0].avgHr:null):timer>0&&group.every(l=>finite(l.avgHr)&&l.avgHr>0&&nonnegative(l.timerSeconds))?group.reduce((sum,l)=>sum+l.avgHr*l.timerSeconds,0)/timer:null,
+   maxHr:group.every(l=>finite(l.maxHr)&&l.maxHr>0)?Math.max(...group.map(l=>l.maxHr)):null};
+}
+function roleOfLap(l){
+ const key=String(l?.intensity||"").toLowerCase();
+ return ({warmup:"warmup",cooldown:"cooldown",rest:"recovery",recovery:"recovery",active:"work"})[key]||null;
+}
+function contiguousGroups(laps,key){
+ const groups=[];
+ for(let i=0;i<laps.length;i++){
+   const value=key(laps[i]);if(value===null||value===undefined)return null;
+   if(groups.length&&groups.at(-1).value===value)groups.at(-1).last=i+1;
+   else groups.push({value,first:i,last:i+1});
+ }
+ return groups;
+}
+function lapRoleFits(l,step){const role=roleOfLap(l);return !role||role===step.kind||(role==="work"&&["test","race","stride","easy"].includes(step.kind));}
+function compatibleGroup(g,s){
+ const planned=finite(s.seconds)&&s.seconds>0?s.seconds:finite(s.km)&&s.km>0?s.km*1000:null;
+ const actual=finite(s.seconds)&&s.seconds>0?g.timer:g.distance;
+ if(!planned||!finite(actual)||actual<=0)return false;
+ const edge=s.kind==="warmup"||s.kind==="cooldown";
+ // Wide bounds allow real deviations. They are not the criteria for pace success.
+ return actual/planned>=(edge ? .30 : .55)&&actual/planned<=(edge ? 2 : 1.65);
+}
+function mapLaps(target,detail){
+ const steps=targetSteps(target),laps=detail?.laps||[];
+ const missing={source:"unmatched",groups:[],note:"Keine eindeutige Zuordnung der Originalrunden zum Trainingsplan. Daher keine geschätzte Ist-Pace für einzelne Intervalle; die Originalrunden bleiben sichtbar."};
+ if(!steps.length)return {source:"none",groups:[],note:""};
+ if(!laps.length||laps.length>200||laps.some(l=>!l||typeof l!=="object"))return {...missing,note:"Keine auswertbaren Originalrunden für die Abschnittszuordnung."};
+ // Preserve recorded order, never sort by speed. Reject clearly disordered laps.
+ for(let i=1;i<laps.length;i++)if(finite(laps[i-1].startSeconds)&&finite(laps[i].startSeconds)&&laps[i].startSeconds<laps[i-1].startSeconds)return missing;
+ if(steps.length===1){
+   return {source:"whole-run",groups:[groupLaps(laps,0,laps.length)],note:"Ein durchgehender Soll-Abschnitt: Ist-Werte aus allen aufgezeichneten Garmin-Runden zusammen (Timerzeit und tatsächliche Distanz)."};
+ }
+ // A complete, sequential FIT workout-step index mapping is stronger than a guess.
+ const indexed=contiguousGroups(laps,l=>Number.isInteger(l.workoutStepIndex)&&l.workoutStepIndex>=0?l.workoutStepIndex:null);
+ if(indexed?.length===steps.length&&indexed.every((g,i)=>g.value===i&&laps.slice(g.first,g.last).every(l=>lapRoleFits(l,steps[i])))){
+   return {source:"fit-step",groups:indexed.map(g=>groupLaps(laps,g.first,g.last)),note:"Zuordnung über die im FIT gespeicherten Workout-Schritt-IDs. Pace und HF stammen aus den Originalrunden."};
+ }
+ const byRole=contiguousGroups(laps,roleOfLap);
+ if(byRole?.length===steps.length&&byRole.every((g,i)=>laps.slice(g.first,g.last).every(l=>lapRoleFits(l,steps[i])))){
+   return {source:"fit-role",groups:byRole.map(g=>groupLaps(laps,g.first,g.last)),note:"Zuordnung über die im FIT gespeicherten Abschnittsarten. Pace und HF stammen aus den Originalrunden."};
+ }
+ // Without step metadata, only infer a complete alternating interval sequence
+ // if exactly one chronological partition fits the lap structure. Never match by
+ // being close to the target pace or select the fastest available rounds.
+ const middle=steps.slice(1,-1);
+ if(steps[0].kind!=="warmup"||steps.at(-1).kind!=="cooldown"||middle.length<3||middle.length%2!==1||!middle.every((s,i)=>s.kind===(i%2===0?"work":"recovery"))||laps.length<steps.length)return missing;
+ let explored=0,overflow=false;const solutions=[];
+ function search(si,first,groups){
+   if(++explored>12000){overflow=true;return;}
+   if(solutions.length>1||overflow)return;
+   if(si===steps.length){if(first===laps.length)solutions.push(groups);return;}
+   const remain=steps.length-si-1,max=si===steps.length-1?laps.length:laps.length-remain;
+   const min=si===steps.length-1?laps.length:first+1;
+   for(let last=min;last<=max;last++){
+     const g=groupLaps(laps,first,last);
+     if(!compatibleGroup(g,steps[si])||!laps.slice(first,last).every(l=>lapRoleFits(l,steps[si])))continue;
+     search(si+1,last,[...groups,g]);if(solutions.length>1||overflow)return;
+   }
+ }
+ search(0,0,[]);
+ if(overflow||solutions.length!==1)return missing;
+ const groups=solutions[0],inner=groups.slice(1,-1);
+ // Ordinary kilometre/mile autolaps alone are not evidence of actual interval starts.
+ const boundaryEvidence=inner.filter(g=>{
+   const l=laps[g.last-1],d=l.distanceMeters;
+   return roleOfLap(l)!==null||(finite(d)&&d>0&&Math.abs(d-1000)>50&&Math.abs(d-1609.344)>80);
+ }).length;
+ if(boundaryEvidence<Math.ceil(inner.length/2))return missing;
+ // Sanity check on the uniquely matched sequence, not used to choose rounds.
+ let comparisons=0,contrasts=0;
+ for(let i=1;i<groups.length-1;i+=2){
+   for(const neighbor of [i-1,i+1]){
+     const a=groups[i].pace,b=groups[neighbor].pace;
+     if(a>0&&b>0){comparisons++;if(b-a>=Math.max(8,a*.03))contrasts++;}
+   }
+ }
+ if(comparisons<2||contrasts/comparisons<.7)return missing;
+ return {source:"lap-pattern",groups,note:"Automatische Zuordnung anhand der aufgezeichneten Rundenfolge (keine Workout-Schritt-ID). Ist-Pace und HF aus den Originalrunden, nicht aus Soll-Distanzfenstern."};
+}
+function lapZoneShare(series,laps,g,step){
+ if(!g||!step.hrMin||!step.hrMax||series.length<2)return null;
+ let observed=0,inside=0,expected=0;
+ for(const l of laps.slice(g.first,g.last)){
+   if(!finite(l.startSeconds)||!finite(l.elapsedSeconds)||l.elapsedSeconds<=0||!finite(l.timerSeconds)||Math.abs(l.elapsedSeconds-l.timerSeconds)>2)return null;
+   const a=l.startSeconds,b=a+l.elapsedSeconds;expected+=l.timerSeconds;
+   for(let j=1;j<series.length;j++){
+     const p=series[j-1],q=series[j],dt=q[0]-p[0],overlap=Math.min(b,q[0])-Math.max(a,p[0]);
+     if(dt<=0||dt>15||overlap<=0||!finite(p[2])||p[2]<=0||!finite(q[2])||q[2]<=0)continue;
+     observed+=overlap;if(p[2]>=step.hrMin&&p[2]<=step.hrMax)inside+=overlap;
+   }
+ }
+ return expected>0&&observed/expected>=.7?inside/observed:null;
+}
+function sectionAnalysis(target,detail){
+ const steps=targetSteps(target),mapping=mapLaps(target,detail),series=detail?.series||[],laps=detail?.laps||[];
+ return {source:mapping.source,note:mapping.note,blocks:steps.map((s,i)=>{
+   const g=mapping.groups[i];
+   return {index:i+1,kind:s.kind,km:s.km??null,seconds:s.seconds??null,paceMin:s.paceMin??null,paceMax:s.paceMax??null,hrMin:s.hrMin??null,hrMax:s.hrMax??null,pace:g?.pace??null,avgHr:g?.avgHr??null,maxHr:g?.maxHr??null,zone:lapZoneShare(series,laps,g,s),distance:g?.distance??null,timer:g?.timer??null,lapNumbers:g?.lapNumbers||[],source:mapping.source};
+ })};
+}
 function detailedAnalysis(activity,target,detail){
- const series=detail?.series||[],result={zones:[],splits:[],blocks:[],metrics:[],notes:[]};
+ const series=detail?.series||[],sections=sectionAnalysis(target,detail),result={zones:[],splits:[],blocks:sections.blocks,blockSource:sections.source,blockNote:sections.note,metrics:[],notes:[]};
  if(series.length<2)return result;
  const start=series[0][0],end=series.at(-1)[0],all=windowStats(series,start,end);
  if(!all)return result;
@@ -113,44 +227,28 @@ function detailedAnalysis(activity,target,detail){
      result.metrics.push({label:"Aerobe Entkopplung (Schätzung)",value:signed((1-ef2/ef1)*100,1)+" %",note:"Nur gleichmäßig geplante Zone-2-Läufe mit vergleichbarer Pace; Strecke, Wärme und Ermüdung können den Wert beeinflussen."});
    }else result.notes.push("Pulsdrift/Entkopplung wird nur bei ausreichend langen, gleichmäßigen Zone-2-Läufen mit guter Messabdeckung berechnet; bei Intervallen nicht aussagekräftig.");
  }
- const timed=target?.timedSteps||[],steps=timed.length?timed:target?.steps||[];let offset=0;
- steps.forEach((s,i)=>{
-   const a=offset;offset+=timed.length?s.seconds:s.km*1000;
-   const t1=timed.length?start+a:timeAtDistance(series,a),t2=timed.length?start+offset:timeAtDistance(series,offset);
-   const m=windowStats(series,t1,t2);
-   const observed=m&&t2<=end&&m.coverage>=.8?m:null;
-   let zone=null;
-   if(observed&&s.hrMin&&s.hrMax&&observed.hrCoverage>=.7){
-     let inside=0;
-     for(let j=1;j<series.length;j++){const p=series[j-1],q=series[j],dt=q[0]-p[0],overlap=Math.min(t2,q[0])-Math.max(t1,p[0]);if(dt>0&&dt<=15&&overlap>0&&finite(p[2])&&p[2]>=s.hrMin&&p[2]<=s.hrMax&&finite(q[2])&&q[2]>0)inside+=overlap;}
-     zone=inside/observed.hrSeconds;
-   }
-   result.blocks.push({index:i+1,kind:s.kind,km:s.km??null,seconds:s.seconds??null,paceMin:s.paceMin??null,paceMax:s.paceMax??null,hrMin:s.hrMin??null,hrMax:s.hrMax??null,pace:observed?.pace??null,avgHr:observed&&observed.hrCoverage>=.7?observed.avgHr:null,maxHr:observed&&observed.hrCoverage>=.7?observed.maxHr:null,zone, distance:observed?.distance??null});
- });
- if(result.blocks.length)result.notes.push(timed.length?"Historische Soll-Zeitfenster ab erstem Messpunkt, inklusive Pausen; tatsächliche Intervallstarts können abweichen.":"Soll-Streckenfenster aus kumulierter Distanz und verstrichener Zeit, inklusive Pausen; keine bestätigten Workout-Schrittgrenzen.");
+
  return result;
 }
 
 function analyze(activity,target,detail,feedback={}){
- const lines=[],segments=[];let caution=false,missing=false;
+ const lines=[],segments=[],detailed=detailedAnalysis(activity,target,detail);let caution=false,missing=false;
  if(target&&finite(activity.distanceKm)&&target.km>0){const diff=100*(activity.distanceKm-target.km)/target.km;lines.push({label:"Gesamtdistanz",goal:target.km.toLocaleString("de-DE")+" km",actual:activity.distanceKm.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" km ("+signed(diff,2)+" % · "+signed((activity.distanceKm-target.km)*1000,0)+" m)",status:Math.abs(diff)<=5?"ok":"check"});if(Math.abs(diff)>5)caution=true;}
  else if(target)missing=true;
- const series=detail?.series||[],steps=target?.steps||[];
+ const series=detail?.series||[],steps=targetSteps(target);
  if(steps.length===1&&steps[0].hrMin&&steps[0].hrMax){
    const s=steps[0],z=zoneStats(series,s.hrMin,s.hrMax),coverage=z.observed/(activity.durationSeconds||Infinity);
    if(z.share!==null&&coverage>=.7){lines.push({label:"Zeit im Zielpuls (Messintervalle)",goal:s.hrMin+"–"+s.hrMax+" bpm · überwiegend",actual:Math.round(100*z.share)+" %",status:z.share>=.8?"ok":"check"});if(z.share<.8)caution=true;}
    else{missing=true;lines.push({label:"Durchschnittspuls",goal:s.hrMin+"–"+s.hrMax+" bpm",actual:finite(activity.avgHr)?Math.round(activity.avgHr)+" bpm · Zonenzeit nicht belegbar":"Nicht erfasst",status:"info"});if(finite(activity.avgHr)&&activity.avgHr>s.hrMax)caution=true;}
  }else if(steps.length>1){
-   let distance=0;
-   steps.forEach((s,i)=>{const a=distance;distance+=1000*s.km;const t1=timeAtDistance(series,a),t2=timeAtDistance(series,distance),pace=t1!==null&&t2!==null&&t2>t1?(t2-t1)/s.km:null;if(s.kind==="work"){
-     const ok=pace!==null&&pace>=s.paceMin-5&&pace<=s.paceMax+5;
+   detailed.blocks.filter(s=>s.kind==="work"&&finite(s.paceMin)&&finite(s.paceMax)).forEach(s=>{
+     const pace=s.pace,ok=pace!==null&&pace>=s.paceMin-5&&pace<=s.paceMax+5;
      if(pace===null)missing=true;else if(!ok)caution=true;
-     segments.push({index:i+1,km:s.km,goalMin:s.paceMin,goalMax:s.paceMax,pace,status:pace===null?"info":ok?"ok":"check"});
-   }});
-   if(!series.length)missing=true;
+     segments.push({index:s.index,km:s.km,seconds:s.seconds,goalMin:s.paceMin,goalMax:s.paceMax,pace,distance:s.distance,timer:s.timer,avgHr:s.avgHr,lapNumbers:s.lapNumbers,source:s.source,status:pace===null?"info":ok?"ok":"check"});
+   });
+   if(detailed.blockSource==="unmatched"||!series.length)missing=true;
    if(steps.some(s=>s.kind==="test"))missing=true;
  }else if(target?.historical)missing=true;
- const detailed=detailedAnalysis(activity,target,detail);
  const pain=feedback.pain||"",rpe=feedback.rpe;
  let message;
  if(pain==="strong"||pain==="light")message="Bei Beschwerden keinen zusätzlichen Temporeiz setzen. Belastung reduzieren oder pausieren; bei anhaltenden, starken oder zunehmenden Beschwerden medizinisch abklären.";
@@ -161,5 +259,5 @@ function analyze(activity,target,detail,feedback={}){
  else message="Die ausgewerteten Vorgaben wurden gut getroffen. Behalte den geplanten Trainingsreiz bei; kein zusätzlicher Umfang erforderlich.";
  return {lines,segments,caution,missing,message,detailed};
 }
-window.SuperPaulCoach={decodeFit,targetFor,zoneStats,timeAtDistance,analyze,detailedAnalysis,paceText,signed,windowStats};
+window.SuperPaulCoach={decodeFit,targetFor,zoneStats,timeAtDistance,analyze,detailedAnalysis,paceText,signed,windowStats,lapPace,sectionDistance,lapRef,mapLaps};
 })();

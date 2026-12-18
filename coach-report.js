@@ -40,16 +40,18 @@ function reportText(ctx){
      lines.push("  Ist ("+a.date+"): "+km(a.distanceKm)+"; Dauer "+sec(a.durationSeconds)+" min; Ø Pace "+pace(a.paceSeconds)+"; Ø/Max HF "+hr(a.avgHr)+" / "+hr(a.maxHr)+"; Höhengewinn "+(finite(a.elevationGain)?fmt(a.elevationGain,0)+" m":"nicht erfasst")+".");
      if(d){
        lines.push("  "+zoneSummary(d,a.durationSeconds)+"; "+d.series.length+" Messpunkte, "+d.laps.length+" Originalrunden.");
-       if(d.laps.length){lines.push("  Originalrunden (Distanz | Timerzeit min:sec | Ø Pace | Ø HF):");d.laps.slice(0,40).forEach((l,i)=>lines.push("    "+(i+1)+": "+km(finite(l.distanceMeters)?l.distanceMeters/1000:null)+" | "+sec(l.timerSeconds)+" | "+pace(l.avgSpeed>0?1000/l.avgSpeed:null)+" | "+hr(l.avgHr)+(l.intensity?" | "+clean(l.intensity):"")));if(d.laps.length>40)lines.push("    Weitere "+(d.laps.length-40)+" Runden für Kompaktheit ausgelassen.");}
+       if(d.laps.length){lines.push("  Originalrunden (Distanz | Timerzeit min:sec | Ø Pace | Ø HF):");d.laps.slice(0,40).forEach((l,i)=>lines.push("    "+(i+1)+": "+SuperPaulCoach.sectionDistance(l.distanceMeters)+" | "+sec(l.timerSeconds)+" | "+pace(SuperPaulCoach.lapPace(l))+" | "+hr(l.avgHr)+(l.intensity?" | "+clean(l.intensity):"")));if(d.laps.length>40)lines.push("    Weitere "+(d.laps.length-40)+" Runden für Kompaktheit ausgelassen.");}
      }else lines.push("  Runden/Messreihen: nicht verfügbar oder nicht geladen; keine Intervall- oder Pulsdriftannahmen treffen.");
      const result=SuperPaulCoach.analyze(a,r.target,d,r.feedback);
      result.lines.forEach(x=>lines.push("  Abgleich "+x.label+": Soll "+x.goal+" | Ist "+x.actual));
-     result.segments.forEach(x=>lines.push("  Distanzabschnitt "+x.index+": Soll "+sec(x.goalMin)+"–"+sec(x.goalMax)+" min/km | Ist "+pace(x.pace)+" (aus Distanzgrenzen und verstrichener Zeit, kein Nachweis echter Intervallmarkierungen)"));
+     if(result.segments.length)lines.push("  Abschnittszuordnung: "+result.detailed.blockNote);
+     result.segments.forEach((x,i)=>lines.push("  Intervall "+(i+1)+(x.lapNumbers.length?" ("+SuperPaulCoach.lapRef(x.lapNumbers)+")":"")+": Soll "+(finite(x.seconds)?sec(x.seconds)+" min":SuperPaulCoach.sectionDistance(finite(x.km)?x.km*1000:null))+" @ "+sec(x.goalMin)+"–"+sec(x.goalMax)+" min/km | Ist "+(x.lapNumbers.length?SuperPaulCoach.sectionDistance(x.distance)+" @ "+pace(x.pace)+"; Ø HF "+hr(x.avgHr):"nicht eindeutig zugeordnet")));
      if(d&&result.detailed){
        const x=result.detailed;
        x.metrics.forEach(m=>lines.push("  "+m.label+": "+m.value+" ("+m.note+")"));
        if(x.zones.length)lines.push("  HF-Zonen (gültige Messintervalle): "+x.zones.map(z=>z.name+" "+Math.round(z.share*100)+" %").join("; "));
-       x.blocks.forEach(b=>lines.push("  Soll-Fenster "+b.index+" "+b.kind+": Ist "+pace(b.pace)+"; Ø HF "+hr(b.avgHr)+"; Max HF "+hr(b.maxHr)+(b.zone!==null?"; "+Math.round(b.zone*100)+" % HF-Ziel":"")));
+       if(x.blocks.length&&!result.segments.length)lines.push("  Abschnittszuordnung: "+x.blockNote);
+       x.blocks.forEach(b=>lines.push("  Soll-Abschnitt "+b.index+" "+b.kind+(b.lapNumbers.length?" ("+SuperPaulCoach.lapRef(b.lapNumbers)+")":"")+": Ist "+(b.lapNumbers.length?SuperPaulCoach.sectionDistance(b.distance)+" @ "+pace(b.pace)+"; Ø HF "+hr(b.avgHr)+"; Max HF "+hr(b.maxHr)+(b.zone!==null?"; "+Math.round(b.zone*100)+" % HF-Ziel (Messreihe)":""):"nicht eindeutig zugeordnet")));
        if(x.splits.length)lines.push("  Kilometer-Splits (verstrichene Zeit): "+x.splits.map(s=>"km "+s.km+" "+pace(s.pace)+" / "+hr(s.avgHr)).join("; "));
        x.notes.forEach(n=>lines.push("  Hinweis: "+n));
      }
