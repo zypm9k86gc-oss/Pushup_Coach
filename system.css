@@ -86,7 +86,7 @@ html[data-theme] body .app .calendar-card{padding:14px}
 .app .season-goal strong,.app .stronger strong{color:var(--text);font-size:clamp(25px,6.6vw,32px);line-height:1.12;letter-spacing:-.04em;margin:7px 0}
 .app .season-goal small{font-weight:650;letter-spacing:.025em;font-size:13px;text-transform:none;color:var(--accent)}
 .app #strengthGoal small{color:var(--pink)}
-.app .season-goal.stronger{padding:0}
+
 .app .season-goal:after{content:"";position:absolute;right:-34px;bottom:-52px;width:124px;height:124px;border-radius:50%;border:16px solid #0a84ff;box-shadow:0 0 0 5px var(--card),0 0 0 20px #5ac8fa,0 0 0 25px var(--card),0 0 0 40px #30d158;transform:rotate(-25deg) scaleX(.78);opacity:.9}
 .app #strengthGoal:after{border-color:#ff375f;box-shadow:0 0 0 5px var(--card),0 0 0 20px #ff9f0a,0 0 0 25px var(--card),0 0 0 40px #ffcc00}
 .app #strengthGoal:has(img):after{display:none}
@@ -115,7 +115,7 @@ html[data-theme] .app .card:has(>.fold):not(.mac-sync),html[data-theme] .app .ca
 .app .fold>summary{font-size:17px}
 .app .mac-sync #sendStatus{color:var(--text);margin-top:6px}
 .app .section-title{display:flex;align-items:center;justify-content:space-between;margin:13px 0 6px}
-#page-strength .section-title h2{margin:0}
+#page-strength .section-title h2,#page-running .section-title h2{margin:0}
 .app .program strong,.app .run-distance,.app .run-status{color:var(--accent)}
 .app .run-feature-card,.app .run-benchmark-feature,.app .run-stretch-card>.entry-heading,.app .run-recovery,.app .rest-icon,.app .run-upcoming-detail,.app .run-test-steps{background:none;border:none;color:var(--text);padding:0;margin:0}
 .app .rest-icon{color:var(--green)}
@@ -216,7 +216,7 @@ html[data-theme] body .app .page-view details.sp-screen{
  display:block;background:var(--card);border:none;box-shadow:none;color:var(--text);border-radius:21px;padding:17px;margin:0 0 14px;min-width:0;width:100%
 }
 html[data-theme] .app .page-view .sp-screen.run-extra-details{background:none;padding:0}
-html body .app.sp-deep{--safeTop:calc(env(safe-area-inset-top,0px) + 10px);padding-top:calc(var(--safeTop) + 62px)}
+html body .app.sp-deep{--safeTop:max(26px,calc(env(safe-area-inset-top,0px) + 26px));padding-top:calc(var(--safeTop) + 62px)}
 #subBar{position:fixed;top:0;left:0;right:0;z-index:90;box-sizing:border-box;display:flex;align-items:center;gap:14px;background:var(--bg);padding:var(--safeTop) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));width:100%;max-width:740px;margin:0 auto;border-bottom:1px solid var(--border)}
 html body #subBack{display:flex;align-items:center;gap:4px;color:var(--accent);background:none;border:0;border-radius:0;padding:0 6px 0 0;min-height:44px;font-size:17px;font-weight:500;flex:none}
 #subParent{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:550;color:var(--muted)}
@@ -243,7 +243,7 @@ html body main.app{overflow-x:clip}
 #goalPreview img,#strengthGoal img{width:100%;display:block;height:auto;object-fit:contain}
 #strengthGoal .goalCaption,#goalPreview .goalCaption{padding:14px 17px;margin:0;color:var(--text);font-size:16px;line-height:1.35;font-weight:650;text-align:center;text-wrap:balance}
 #goalActivation input{margin:10px 0 14px}
-#strengthGoal.stronger:after{display:none}
+
 #runHistoryMetrics{container-type:inline-size}
 .pace-table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;line-height:1.28;color:var(--text);font-size:clamp(12px,4.35cqw,16px)}
 .pace-table caption{text-align:left;font-size:17px;font-weight:650;margin-bottom:14px}
@@ -261,3 +261,21 @@ html body main.app{overflow-x:clip}
 .app .page-switcher-btn.active:is([data-page-target="overview"],[data-page-target="strength"]) rect{fill:currentColor}
 .app .page-switcher-btn.active[data-page-target="overview"] path{stroke:var(--soft)}
 .app .page-switcher-btn.active[data-page-target="overview"] path:first-of-type{stroke:currentColor}
+
+@media(display-mode:standalone) and (orientation:portrait){
+ html body .app.sp-deep{--safeTop:max(74px,calc(env(safe-area-inset-top,0px) + 26px))}
+}
+.app.sp-deep .sp-screen :is(input,textarea,select,form){scroll-margin-top:calc(var(--safeTop) + 64px)}
+.app .section-title :is(#allMoves,#allRuns){font-size:16px;font-weight:600;white-space:nowrap;margin:0;width:auto}
+.app #strengthGoal.stronger{padding:21px}
+.app #strengthGoal.stronger:has(img):after{display:none}
+html body .app .goalThumb{position:absolute;bottom:15px;right:15px;width:27%;padding:0;border-radius:12px;overflow:hidden;background:none;min-height:0}
+#strengthGoal .goalThumb img{display:block;width:100%;height:auto}
+@media(max-width:365px){.app #strengthGoal.stronger{padding:16px}.app .section-title :is(#allMoves,#allRuns){font-size:15px;padding-inline:3px}}
+.app #manualStrength .always-entry-grid{gap:16px;margin-top:12px}
+#strengthInputStatus{font-size:14px;color:var(--accent)}
+#guide .run-library h3{margin:20px 0 4px;font-size:16px;color:var(--muted)}
+#guide .run-library button{text-align:left;white-space:normal}
+#guide .run-library button span{display:grid;gap:4px;padding-block:6px}
+#guide .run-library small{font-weight:450;color:var(--muted)}
+#guide .run-steps{padding-left:22px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}

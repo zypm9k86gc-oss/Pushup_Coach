@@ -1872,7 +1872,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=81", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=82", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2935,29 +2935,26 @@ function bootstrapCoachApp(){
     console.error("Super Paul: Navigation konnte nicht initialisiert werden:",err);
   }
 
+  const manualStatus=document.querySelector("#strengthInputStatus");
   document.querySelector("#addPushAlways")?.addEventListener("click",()=>{
-    const i=document.querySelector("#pushInputAlways");
-    const n=Number(i?.value);
-    if(n>0){
-      state.todayPushups+=n;
-      i.value="";
-      save();
-      render();
-    }
+    const i=document.querySelector("#pushInputAlways"),n=Number(i.value);
+    if(!Number.isSafeInteger(n)||n<1){manualStatus.textContent="Bitte eine ganze Anzahl ab 1 eingeben.";return;}
+    state.todayPushups+=n;
+    i.value="";
+    save();render();
+    manualStatus.textContent=n+(n===1?" Liegestütz":" Liegestütze")+" eingetragen.";
   });
-
   document.querySelector("#addPlankAlways")?.addEventListener("click",()=>{
-    const mi=document.querySelector("#plankMinAlways");
-    const si=document.querySelector("#plankSecAlways");
-    const n=Math.floor((Math.max(0,Number(mi?.value)||0)*60)+Math.max(0,Math.min(59,Number(si?.value)||0)));
-    if(n>0){
-      state.todayPlank+=n;
-      state.todayBestSinglePlank=Math.max(state.todayBestSinglePlank||0,n);
-      if(mi)mi.value="";
-      if(si)si.value="";
-      save();
-      render();
+    const mi=document.querySelector("#plankMinAlways"),si=document.querySelector("#plankSecAlways");
+    const n=Number(mi.value)*60+Number(si.value);
+    if(!mi.validity.valid||!si.validity.valid||!Number.isSafeInteger(n)||n<=0){
+      manualStatus.textContent="Bitte eine Dauer eingeben. Im Sekundenfeld sind 0 bis 59 erlaubt.";return;
     }
+    state.todayPlank+=n;
+    state.todayBestSinglePlank=Math.max(state.todayBestSinglePlank||0,n);
+    mi.value=si.value="";
+    save();render();
+    manualStatus.textContent=fmtTime(n)+" min Plank eingetragen.";
   });
 }
 

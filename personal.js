@@ -6,16 +6,18 @@ function showStrengthGoal(day){
   const goal=document.getElementById("strengthGoal");
   goal.classList.toggle("stronger",day>="2027-01-01");
   if(day<"2027-01-01"){
-    goal.innerHTML="<small>Ziel · 31. Dezember 2026</small><strong>356 Liegestütze</strong>3:00 min Plank";
+    goal.innerHTML="<small>Kraft &amp; Stabilität · 2026</small><strong>356 Liegestütze</strong>3:00 min Plank<br>Bis 31. Dezember";
     return;
   }
-  goal.innerHTML='<div><small>Kraft &amp; Stabilität · 2027</small><strong>Getting Stronger</strong></div>';
+  goal.innerHTML='<small>Kraft &amp; Stabilität · 2027</small><strong>Getting Stronger</strong>100 Liegestütze<br>Mo, Mi und Fr';
   if(localPhotoURL){
     const img=document.createElement("img");
     img.alt="Persönliches Zielbild";img.src=localPhotoURL;
-    const caption=document.createElement("p");
-    caption.className="goalCaption";caption.textContent=goalCaption;
-    goal.append(img,caption);
+    const preview=document.createElement("button");
+    preview.type="button";preview.className="goalThumb";
+    preview.setAttribute("aria-label","Zielbild öffnen");
+    preview.onclick=()=>window.spPages.open("photoPage");
+    preview.append(img);goal.append(preview);
   }
 }
 function goalStorage(value){

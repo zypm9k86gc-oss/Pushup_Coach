@@ -70,7 +70,7 @@ function renderSeasonStrength(open){
   if(modern&&!open){
     seasonEl("todayProgram").textContent=isPlanPaused()?"Plan pausiert":"Heute ist kein Krafttraining mehr offen. Frühere Einheiten findest du in der Historie.";
     seasonEl("restPanel").hidden=true;
-    document.querySelector("#page-strength .actions").hidden=true;
+    document.querySelector("#page-strength .actions").hidden=!(state.todayPushups||state.todayPlank);
   }
 }
 function clockText(sec){

@@ -44,6 +44,31 @@ const c=await p.context().newCDPSession(p);
 const touch=(type,x)=>c.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y:260}]});
 await touch("touchStart",7);await touch("touchMove",48);await touch("touchMove",153);await touch("touchEnd");
 await p.waitForSelector("#queueWindow");
+await tab("strength");
+await p.click("#manualStrength > summary");
+assert(await p.isVisible("#pushInputAlways"));
+assert(!await p.isVisible("#subBack"));
+await p.fill("#pushInputAlways","12");
+await p.click("#addPushAlways");
+assert.equal(await p.evaluate(()=>state.todayPushups),12);
+await p.click("#manualStrength > summary");
+assert(!await p.isVisible("#pushInputAlways"));
+const strengthHeight=(await p.locator("#strengthGoal").boundingBox()).height;
+await tab("running");
+assert.equal((await p.locator("#page-running .season-goal").boundingBox()).height,strengthHeight);
+await p.click("#allRuns");
+const variants=p.locator("[data-run-guide]");
+const count=await variants.count();
+assert(count>0);
+const plannedWeeks=[];
+for(let i=0;i<count;i++){
+  await variants.nth(i).click();
+  assert(await p.locator(".run-steps li").count()>0);
+  plannedWeeks.push(...(await p.innerText("#guideBody > strong")).split("Woche").at(-1).match(/[0-9]+/g));
+  await p.click("#guideBody button");
+}
+assert.equal(plannedWeeks.length,72);
+await p.click("#guideClose");
 assert.deepEqual(errors,[]);
 console.log("Mobile navigation, forms, scroll restoration, swipe and nested screens passed");
 }finally{await browser.close()}

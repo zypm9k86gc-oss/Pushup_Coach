@@ -11,15 +11,15 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=81" rel="manifest"/>
-<link href="favicon-32.png?v=81" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=81" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=81" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=81" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=82" rel="manifest"/>
+<link href="favicon-32.png?v=82" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=82" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=82" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=82" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=81"></script>
+<script src="push-config.js?v=82"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=81"/>
+<link rel="stylesheet" href="system.css?v=82"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -58,10 +58,15 @@
 <details id="calendarChanges" hidden><summary>Absagen in diesem Monat</summary><div id="calendarChangesList"></div></details>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v81 · <time datetime="2026-12-28">28.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v82 · <time datetime="2026-12-28">28.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
-<details class="local-photo" id="photoPage"><summary>Mein Zielbild für 2027</summary>
+<details class="local-photo" id="photoPage"><summary>Ziel &amp; Trainingsbereiche</summary>
+<div class="entry-heading">Getting Stronger · 2027</div>
+<p>Montag, Mittwoch und Freitag jeweils 100 Liegestütze, verteilt auf 5 × 20 oder 10 × 10.</p>
+<div class="entry-heading">Rumpf &amp; Stabilität</div>
+<p>Dead Bug, Reverse Crunch und Vierfüßler diagonal im Wechsel. Dazu kommen Übungen für Beine, Rücken und Arme mit dem Gymnastikband.</p>
+<div class="entry-heading">Dein Zielbild</div>
 <form id="goalActivation" autocomplete="off" hidden>
 <label for="goalCode">Einmaliger Freischaltcode</label>
 <input id="goalCode" type="password" autocomplete="off" placeholder="Code aus dem Chat" required spellcheck="false">
@@ -90,7 +95,7 @@
 </section></div><div class="section-title"><h2>Offenes Training</h2><button id="allMoves" type="button">Übungen</button></div><section class="card due-card">
 <div class="label">Gemeinsame Einheit · Kraft &amp; Stabilität</div>
 <div class="program" id="todayProgram"></div><div id="strengthSessionActions"></div>
-</section><h2>Daten erfassen</h2><section class="card training-battery-card" id="trainingPanel">
+</section><section class="card training-battery-card" id="trainingPanel">
 <div class="battery-grid">
 <div class="battery-column pushup-battery-column">
 <div class="battery-title">Liegestütze<button type="button" class="info" data-move="pushups" aria-label="Liegestütze erklären"></button></div>
@@ -167,7 +172,7 @@
 <p>Heute ist kein Training fällig. Das nächste Trainingsniveau wird erst am jeweiligen Trainingstag angezeigt.</p>
 <div class="next-date" id="nextTrainingDate"></div>
 </div>
-</section><section class="card always-entry-card"><div class="entry-heading">Manuelle Eingabe</div><p class="entry-note">Jederzeit verfügbar – auch am Regenerationstag.</p><div class="always-entry-grid"><div class="entry-block"><label for="pushInputAlways">Liegestütze</label><div class="manual-row"><input id="pushInputAlways" inputmode="numeric" min="1" placeholder="z. B. 12" type="number"/><button id="addPushAlways">Eintragen</button></div></div><div class="entry-block"><label>Plank-Zeit</label><div class="time-inputs"><input id="plankMinAlways" inputmode="numeric" min="0" placeholder="Min" type="number"/><span>:</span><input id="plankSecAlways" inputmode="numeric" max="59" min="0" placeholder="Sek" type="number"/><button id="addPlankAlways">Eintragen</button></div></div></div></section><div class="actions">
+</section><h2>Daten erfassen</h2><section class="card"><details id="manualStrength" class="fold" data-inline><summary>Manueller Eintrag</summary><p class="entry-note">Jederzeit verfügbar – auch am Regenerationstag.</p><div class="always-entry-grid"><div class="entry-block"><label for="pushInputAlways">Liegestütze</label><div class="manual-row"><input id="pushInputAlways" inputmode="numeric" min="1" placeholder="z. B. 12" type="number"/><button id="addPushAlways">Eintragen</button></div></div><div class="entry-block"><label>Plank-Zeit</label><div class="time-inputs"><input id="plankMinAlways" inputmode="numeric" min="0" placeholder="Min" type="number"/><span>:</span><input id="plankSecAlways" inputmode="numeric" max="59" min="0" placeholder="Sek" type="number"/><button id="addPlankAlways">Eintragen</button></div></div></div><p role="status" id="strengthInputStatus"></p></details></section><div class="actions">
 <button class="primary wide" id="finishWorkout">Einheit speichern</button>
 <button class="danger wide" id="resetToday">Heutige Eingaben löschen</button>
 </div></section><section class="page-view" data-page="running" hidden="" id="page-running">
@@ -186,8 +191,8 @@
 <p class="entry-note">Die Grenzwerte sind auf ganze bpm gerundet und überschneiden sich nicht; ein Grenzwert zählt jeweils zur höheren Zone.</p>
 <p class="entry-note" id="runningPaceGuidance"><strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Einlaufen und Trabpausen in HF-Zone 1–2.</p></section>
 <section class="card running-stats-card"><div id="runningStats" class="running-stats"></div></section>
-</details><h2>Offenes Training</h2><section class="card run-session-card"><div id="runningTodayCard"></div></section>
-<h2 class="connection-title">Datenverbindung <span id="syncBadge" role="status" aria-live="polite" aria-label="Status wird geprüft">⏳</span></h2>
+</details><div class="section-title"><h2>Offenes Training</h2><button class="text-button" id="allRuns" type="button">Übungen</button></div><section class="card run-session-card"><div id="runningTodayCard"></div></section>
+<h2 class="connection-title">Daten erfassen <span id="syncBadge" role="status" aria-live="polite" aria-label="Status wird geprüft">⏳</span></h2>
 <section class="card season-form mac-sync"><details class="fold" id="toGarmin"><summary>An Garmin senden</summary>
 <div class="entry-heading">Garmin Connect · Venu 3</div>
 <div role="status" aria-live="polite">
@@ -351,7 +356,7 @@
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
 </details></section>
 <div aria-live="polite" class="backup-status" id="backupStatus"></div>
-<footer class="release">SuperPaul v81 · <time datetime="2026-12-28">28.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
+<footer class="release">SuperPaul v82 · <time datetime="2026-12-28">28.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
 <div class="edit-dialog-head">
 <div>
@@ -414,11 +419,11 @@
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=81"></script><script src="season.js?v=81"></script><script src="app.js?v=81"></script>
-<script src="coach.js?v=81"></script>
-<script src="cloud.js?v=81"></script>
-<script src="coach-report.js?v=81"></script>
-<script src="photos.js?v=81"></script><script src="interface.js?v=81"></script>
+<script src="personal.js?v=82"></script><script src="season.js?v=82"></script><script src="app.js?v=82"></script>
+<script src="coach.js?v=82"></script>
+<script src="cloud.js?v=82"></script>
+<script src="coach-report.js?v=82"></script>
+<script src="photos.js?v=82"></script><script src="interface.js?v=82"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
@@ -460,6 +465,6 @@
   window.activateSuperPaulPage=activateSuperPaulPage;
 })();
 </script>
-<script src="navigation.js?v=81"></script>
+<script src="navigation.js?v=82"></script>
 </body>
 </html>

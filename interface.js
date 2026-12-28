@@ -70,6 +70,40 @@
    present("Übungen",tag("p","Kraft & Stabilität · 2026 und 2027. Fotos werden beim Öffnen von externen Seiten geladen."),list);
  }
  $("#allMoves").onclick=library;
+ function runningLibrary(restore=0){
+   const list=tag("div","");list.className="move-list run-library";
+   const types=["Lockere Dauerläufe","Tempo & Intervalle","Lange Läufe","Ausdauer-Tests","Wettkampf"];
+   const groups=types.map(()=>new Map());
+   for(const run of RUN_SESSIONS){
+     const idx=run.race?4:run.benchmark?3:run.kind==="long"?2:run.kind==="easy"||run.steps.every(x=>x.kind==="easy")?0:1;
+     const key=JSON.stringify([run.title,run.km,run.detail,run.steps]);
+     if(!groups[idx].has(key))groups[idx].set(key,{run,weeks:[]});
+     groups[idx].get(key).weeks.push(run.week);
+   }
+   groups.forEach((group,i)=>{
+     if(!group.size)return;
+     list.append(tag("h3",types[i]));
+     for(const {run,weeks} of [...group.values()].sort((a,b)=>a.run.km-b.run.km)){
+       const btn=tag("button",""),label=tag("span","");
+       btn.type="button";btn.dataset.runGuide=run.id;
+       const dates=(weeks.length>1?"Wochen ":"Woche ")+weeks.join(", ");
+       label.append(tag("strong",run.title),tag("small",formatRunKm(run.km)+(run.optional?" · optional":"")+" · "+(weeks.length>1?weeks.length+" Termine":dates)));
+       btn.append(label);
+       btn.onclick=()=>{
+         const y=body.scrollTop;
+         const steps=tag("ol","");steps.className="run-steps";
+         for(const step of run.steps)steps.append(tag("li",describeStep(step)));
+         const back=tag("button","Alle Laufübungen");back.type="button";
+         back.onclick=()=>runningLibrary(y);
+         present(run.title,tag("strong",formatRunKm(run.km)+" · "+dates),tag("p",run.detail),steps,back);
+       };
+       list.append(btn);
+     }
+   });
+   present("Übungen",tag("p","Lauftrainings aus allen 24 Wochen. Gleiche Einheiten sind zusammengefasst."),list);
+   body.scrollTop=restore;
+ }
+ $("#allRuns").onclick=()=>runningLibrary();
  document.addEventListener("click",e=>{const btn=e.target.closest("[data-move]");if(btn)showMove(btn.dataset.move,btn);});
  function explain(heading,notes,title){
    if(!heading||!notes.length)return;

@@ -85,7 +85,7 @@
  window.spPages={root,open,finish};
  main.addEventListener("click",event=>{
    const summary=event.target.closest(".page-view details > summary");
-   if(!summary||event.target.closest("button,a,input,select"))return;
+   if(!summary||summary.parentElement.hasAttribute("data-inline")||event.target.closest("button,a,input,select"))return;
    event.preventDefault();
    open(summary.parentElement);
  },true);
@@ -186,6 +186,8 @@
   photoPage:["#ff719e","#df2467",line("M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Z M3 17l6-6 5 5 3-3 4 4 M16 8h.1")],
   runGoalPage:["#ff6b85","#f4184c",disk(10.6)+cut("M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M12 12h.01",2.7)]
  };
+ icons.manualStrength=icons.manualFold;
+ icons.photoPage=icons.runGoalPage;
  for(const [id,[top,bottom,glyph]] of Object.entries(icons)){
    const host=byId(id);if(!host)continue;
    const row=menu(host);
