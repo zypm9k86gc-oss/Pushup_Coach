@@ -92,6 +92,11 @@
  }
  explain($(".yearNotes strong"),[$(".yearNotes p")]);
  for(const [selector,heading,txt] of [
+   ["#reminderFold > p.entry-note","#reminderFold","Zeitplan"],
+   ["#cloudFold > p.entry-note","#cloudFold","Konto und Geräte"],
+   ["#automaticFold > p.entry-note","#automaticFold","Speicherung"],
+   ["#localBackupsFold > p.entry-note","#localBackupsFold","Wiederherstellung"],
+   ["#externalFold > p.entry-note","#externalFold","Export und Import"],
    ["#toGarmin > p.entry-note","#toGarmin","Übertragung zum Mac"],
    ["#fold-garmin-card > p.entry-note:not([id])","#fold-garmin-card","Garmin-Import"],
    ["#fold-coach-report-card > p:first-of-type","#fold-coach-report-card","Trainingsbericht"],
@@ -102,7 +107,7 @@
  }
  for(const fold of document.querySelectorAll(".fold")){
    const key="sp.fold."+fold.id;
-   try{fold.open=localStorage.getItem(key)==="1";}catch{}
+   try{if(!fold.open)fold.open=localStorage.getItem(key)==="1";}catch{}
    fold.addEventListener("toggle",()=>{try{localStorage.setItem(key,fold.open?"1":"0");}catch{}});
  }
 })();

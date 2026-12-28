@@ -40,7 +40,7 @@ seasonRuns(RUN_WEEK_PLAN);
 const RUN_PLAN_WEEK_START="2026-11-23";
 const RUN_PLAN_GOAL_DATE="2027-05-08";
 const RUN_BENCHMARK_DATES=["2026-12-13","2026-12-27","2027-01-10","2027-01-24","2027-02-07","2027-02-21","2027-03-07","2027-03-21","2027-04-04","2027-04-18","2027-05-02"];
-let historyActiveTab="running";
+
 const RUN_TARGET_PACE_SECONDS=284;
 const RUN_HR_MAX=195;
 const RUN_HR_ZONES=[
@@ -761,7 +761,7 @@ document.querySelector("#runBenchmarkForm")?.addEventListener("submit",function(
 document.querySelector("#runBenchmarkCancel")?.addEventListener("click",function(){resetRunBenchmarkForm();});
 document.addEventListener("click",function(event){
   const open=event.target.closest("[data-open-run-benchmark]");
-  if(open){setActivePage("history");resetRunBenchmarkForm(open.dataset.openRunBenchmark);document.querySelector("#runBenchmarkFormDetails").open=true;document.querySelector("#runBenchmarkForm")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("#runBenchmarkTime")?.focus({preventScroll:true});return;}
+  if(open){setActivePage("history");resetRunBenchmarkForm(open.dataset.openRunBenchmark);document.querySelector("#benchmarkFold").open=true;document.querySelector("#runBenchmarkFormDetails").open=true;document.querySelector("#runBenchmarkForm")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("#runBenchmarkTime")?.focus({preventScroll:true});return;}
   const edit=event.target.closest("[data-run-benchmark-edit]");
   if(edit){
     const item=(state.runBenchmarks||[]).find(function(x){return x.id===edit.dataset.runBenchmarkEdit;});if(!item)return;
@@ -774,7 +774,7 @@ document.addEventListener("click",function(event){
     document.querySelector("#runBenchmarkSaveButton").textContent="Änderungen speichern";
     document.querySelector("#runBenchmarkCancel").hidden=false;
     document.querySelector("#runBenchmarkFormMessage").textContent="Eintrag wird bearbeitet.";
-    document.querySelector("#runBenchmarkFormDetails").open=true;
+    document.querySelector("#benchmarkFold").open=true;document.querySelector("#runBenchmarkFormDetails").open=true;
     document.querySelector("#runBenchmarkForm")?.scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   const remove=event.target.closest("[data-run-benchmark-delete]");
@@ -1836,16 +1836,6 @@ document.querySelector("#pausePlanBtn")?.addEventListener("click",pauseTrainingP
 document.querySelector("#resumePlanBtn")?.addEventListener("click",resumeTrainingPlan);
 
 // ---------- Vier-Seiten-Navigation ----------
-function setHistoryTab(tab){
-  const valid=["training","running","stats"];historyActiveTab=valid.includes(tab)?tab:"running";
-  document.querySelectorAll("[data-history-panel]").forEach(function(panel){panel.hidden=panel.dataset.historyPanel!==historyActiveTab;});
-  document.querySelectorAll("[data-history-tab]").forEach(function(button){
-    const active=button.dataset.historyTab===historyActiveTab;button.classList.toggle("active",active);button.setAttribute("aria-selected",active?"true":"false");
-  });
-  if(historyActiveTab==="running"){renderRunBenchmarkHistory();renderRunStretchHistory();}
-  if(historyActiveTab==="stats")renderWeeklyChart();
-}
-document.addEventListener("click",function(event){const button=event.target.closest("[data-history-tab]");if(button)setHistoryTab(button.dataset.historyTab);});
 function setActivePage(page, {scroll=true}={}){
   const requested=page==="training"?"strength":page;
   const valid=["overview","strength","running","history","settings"];
@@ -1860,7 +1850,7 @@ function setActivePage(page, {scroll=true}={}){
   });
   try{localStorage.setItem("356Coach.activePage",next);}catch{}
   if(next==="overview") renderCalendar();
-  if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();setHistoryTab(historyActiveTab);}
+  if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();}
   if(next==="running") renderRunning();
   if(next==="strength") render();
   if(next==="settings") refreshBackupPanel();
@@ -1874,7 +1864,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=78", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=79", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {

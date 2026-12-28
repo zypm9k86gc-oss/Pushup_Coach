@@ -11,15 +11,15 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=78" rel="manifest"/>
-<link href="favicon-32.png?v=78" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=78" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=78" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=78" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=79" rel="manifest"/>
+<link href="favicon-32.png?v=79" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=79" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=79" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=79" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=78"></script>
+<script src="push-config.js?v=79"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=78"/>
+<link rel="stylesheet" href="system.css?v=79"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -211,8 +211,36 @@
 <p>Gesamtleistung, Kontrollpunkte und Wochenentwicklung.</p>
 </div>
 <section class="card history-overdue-card"><details class="fold" id="overdueFold"><summary>Offene Einheiten zum Nachholen</summary><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></details></section>
-<div class="history-tabs" role="tablist" aria-label="Historie auswählen"><button type="button" class="history-tab-button" data-history-tab="training" role="tab" aria-selected="false">Kraft</button><button type="button" class="history-tab-button active" data-history-tab="running" role="tab" aria-selected="true">Ausdauer-Tests</button><button type="button" class="history-tab-button" data-history-tab="stats" role="tab" aria-selected="false">Statistik</button></div><div class="history-tab-panel" data-history-panel="stats" hidden><h2>Gesamtübersicht</h2><section class="stats">
-<div class="stat card">
+<h2>Kraft &amp; Stabilität</h2>
+<section class="card "><details class="fold" id="strengthHistoryFold"><summary>Trainingstage</summary>
+<div class="history-help">Pro Tag werden Liegestütze, Plank und Stabilitätsübungen gemeinsam dargestellt und können zusammen bearbeitet werden.</div>
+<div class="history" id="history"></div>
+</details></section>
+<h2>Laufen</h2>
+<section class="card run-benchmark-history-card"><details class="fold" id="benchmarkFold"><summary>Ausdauer-Tests</summary>
+<p class="history-help">Alle 14 Tage am Sonntag derselbe 5-km-Test: 2 km Einlaufen, 5 km Testlauf und 2 km Auslaufen. Möglichst dieselbe flache, vermessene Strecke verwenden.</p>
+<div class="run-benchmark-next" id="runBenchmarkNext"></div><details class="run-benchmark-chart-card fold" id="benchmarkChartFold"><summary>5-km-Test · Entwicklung</summary><div class="run-benchmark-chart-legend"><span><i class="chart-key chart-key-pace"></i>Pace (min/km)</span><span><i class="chart-key chart-key-hr"></i>Ø HF (bpm)</span></div><div id="runBenchmarkChart" class="run-benchmark-chart"></div></details>
+<details id="runBenchmarkFormDetails" class="run-benchmark-form-details fold"><summary>Ergebnisse eintragen</summary><form class="run-benchmark-form" id="runBenchmarkForm">
+<input id="runBenchmarkId" type="hidden"/>
+<label class="run-benchmark-field"><span>Datum</span><input id="runBenchmarkDate" type="date" required/></label>
+<label class="run-benchmark-field"><span>Zeit (5 km · mm:ss)</span><input id="runBenchmarkTime" type="text" inputmode="text" placeholder="25:45" pattern="[0-9]{1,3}:[0-5][0-9]" required/></label>
+<label class="run-benchmark-field"><span>Distanz (km)</span><input id="runBenchmarkDistance" type="number" min="0.01" max="100" step="0.01" value="5.00" placeholder="5,00" required/></label>
+<label class="run-benchmark-field"><span>Ø Herzfrequenz (bpm)</span><input id="runBenchmarkHr" type="number" min="50" max="220" step="1" placeholder="128" required/></label>
+<label class="run-benchmark-field"><span>Ø Pace (mm:ss/km) · automatisch berechnet</span><input id="runBenchmarkPace" type="text" inputmode="text" placeholder="6:00" pattern="[0-9]{1,2}:[0-5][0-9]" required/></label>
+<div class="run-benchmark-form-actions"><button class="primary" id="runBenchmarkSaveButton" type="submit">Ergebnis speichern</button><button class="secondary-button" id="runBenchmarkCancel" type="button" hidden>Abbrechen</button></div>
+<div class="backup-status" id="runBenchmarkFormMessage" aria-live="polite"></div>
+</form></details>
+<details class="fold" id="benchmarkListFold"><summary>Bisherige Ergebnisse</summary><div class="run-benchmark-history-list" id="runBenchmarkHistoryList"></div></details>
+</details></section>
+<section class="card garmin-card"><details class="fold" id="garminHistoryFold"><summary>Garmin-Laufhistorie</summary>
+<p class="entry-note">Die letzten 100 gespeicherten Garmin-Läufe.</p><div id="garminHistory"></div>
+</details></section>
+<section class="card run-stretch-history-card"><details class="fold" id="stretchHistoryFold"><summary>Dehnroutinen</summary>
+<p class="history-help">Jede abgehakte Dehnübung wird lokal gespeichert. Hier findest du auch teilweise erledigte Routinen; antippen zeigt die einzelnen Übungen.</p><div id="runStretchHistory"></div>
+</details></section>
+<h2>Statistik</h2>
+<section class="card "><details class="fold" id="totalsFold"><summary>Gesamtübersicht</summary>
+<section class="stats"><div class="stat card">
 <div class="stat-number" id="totalPushups">0</div>
 <div class="label">Liegestütze</div>
 </div>
@@ -232,37 +260,21 @@
 <div class="label">Gesamte Plank-Zeit</div>
 <div class="big" id="totalPlankTime">0m 0s</div>
 </section><p class="history-note">„Längster Plank“ zeigt den längsten einzelnen Plank am Stück. Einzelversuche werden ab dieser Version separat erfasst; ältere Einträge kannst du über „Bearbeiten“ ergänzen.</p>
-<h2>Kontrollpunkte</h2><section class="card checkpoints" id="checkpoints"></section><h2>Wochenverlauf</h2>
-<section class="card weekly-chart-card">
+</details></section>
+<section class="card "><details class="fold" id="checkpointsFold"><summary>Kontrollpunkte</summary>
+<div class="checkpoints" id="checkpoints"></div>
+</details></section>
+<section class="card weekly-chart-card"><details class="fold" id="weeklyFold"><summary>Wochenverlauf</summary>
 <div class="entry-heading">Letzte 8 Wochen</div>
 <p class="entry-note">Gespeicherte Liegestütze und gesamte Plank-Zeit je Kalenderwoche.</p>
 <div aria-label="Wochenverlauf Liegestütze und Plank" class="weekly-chart" id="weeklyChart"></div>
-</section>
-</div><div class="history-tab-panel" data-history-panel="training" hidden><h2>Historie in Zahlen</h2><section class="card">
-<div class="history-help">Pro Tag werden Liegestütze, Plank und Stabilitätsübungen gemeinsam dargestellt und können zusammen bearbeitet werden.</div>
-<div class="history" id="history"></div>
-</section>
-</div><div class="history-tab-panel" data-history-panel="running"><h2>Ausdauer-Tests</h2><section class="card run-benchmark-history-card">
-<p class="history-help">Alle 14 Tage am Sonntag derselbe 5-km-Test: 2 km Einlaufen, 5 km Testlauf und 2 km Auslaufen. Möglichst dieselbe flache, vermessene Strecke verwenden.</p>
-<div class="run-benchmark-next" id="runBenchmarkNext"></div><div class="run-benchmark-chart-card"><div class="entry-heading">5-km-Test – Entwicklung</div><div class="run-benchmark-chart-legend"><span><i class="chart-key chart-key-pace"></i>Pace (min/km)</span><span><i class="chart-key chart-key-hr"></i>Ø HF (bpm)</span></div><div id="runBenchmarkChart" class="run-benchmark-chart"></div></div>
-<details id="runBenchmarkFormDetails" class="run-benchmark-form-details"><summary>Ergebnisse eintragen</summary><form class="run-benchmark-form" id="runBenchmarkForm">
-<input id="runBenchmarkId" type="hidden"/>
-<label class="run-benchmark-field"><span>Datum</span><input id="runBenchmarkDate" type="date" required/></label>
-<label class="run-benchmark-field"><span>Zeit (5 km · mm:ss)</span><input id="runBenchmarkTime" type="text" inputmode="text" placeholder="25:45" pattern="[0-9]{1,3}:[0-5][0-9]" required/></label>
-<label class="run-benchmark-field"><span>Distanz (km)</span><input id="runBenchmarkDistance" type="number" min="0.01" max="100" step="0.01" value="5.00" placeholder="5,00" required/></label>
-<label class="run-benchmark-field"><span>Ø Herzfrequenz (bpm)</span><input id="runBenchmarkHr" type="number" min="50" max="220" step="1" placeholder="128" required/></label>
-<label class="run-benchmark-field"><span>Ø Pace (mm:ss/km) · automatisch berechnet</span><input id="runBenchmarkPace" type="text" inputmode="text" placeholder="6:00" pattern="[0-9]{1,2}:[0-5][0-9]" required/></label>
-<div class="run-benchmark-form-actions"><button class="primary" id="runBenchmarkSaveButton" type="submit">Ergebnis speichern</button><button class="secondary-button" id="runBenchmarkCancel" type="button" hidden>Abbrechen</button></div>
-<div class="backup-status" id="runBenchmarkFormMessage" aria-live="polite"></div>
-</form></details>
-<div class="run-benchmark-history-list" id="runBenchmarkHistoryList"></div>
-</section><section class="card garmin-card"><div class="entry-heading">Garmin-Laufhistorie</div><p class="entry-note">Die letzten 100 gespeicherten Garmin-Läufe.</p><div id="garminHistory"></div></section><section class="card run-stretch-history-card"><div class="entry-heading">Dehnroutinen</div><p class="history-help">Jede abgehakte Dehnübung wird lokal gespeichert. Hier findest du auch teilweise erledigte Routinen; antippen zeigt die einzelnen Übungen.</p><div id="runStretchHistory"></div></section></div></section><section class="page-view" data-page="settings" hidden="" id="page-settings"><div class="page-heading">
-
+</details></section>
+</section><section class="page-view" data-page="settings" hidden id="page-settings"><div class="page-heading">
 <h1>Einstellungen</h1>
 <p>Erinnerungen, Push-Einstellungen und Datensicherung.</p>
 </div>
-<section class="card reminder-card">
-<div class="entry-heading">Trainingserinnerungen</div>
+<h2>Mitteilungen</h2>
+<section class="card reminder-card"><details class="fold" id="reminderFold"><summary>Trainingserinnerungen</summary>
 <p class="entry-note">Lege deine beiden Push-Zeiten direkt hier fest. Die Zeiten werden über OneSignal mit deinem Push-Gerät synchronisiert.</p>
 <div class="reminder-settings">
 <div class="reminder-setting-row">
@@ -285,21 +297,24 @@
 <button class="primary wide" id="saveReminderTimesBtn" type="button">Erinnerungszeiten speichern</button>
 <div class="reminder-saved-summary" id="reminderSavedSummary">Zeitplan: 18:00 &amp; 18:55 Uhr</div>
 <p class="push-device-help">Jede geplante Kraft- und Laufeinheit erhält eigene Erinnerungen, auch optionale Läufe. Der Versanddienst prüft Änderungen mehrmals am Tag. Kurzfristige Änderungen können sich mit dem Versand überschneiden.</p>
+</details></section>
+<section class="card reminder-card"><details class="fold" id="pushFold"><summary>Push-Einstellungen</summary>
 <button id="enablePushBtn" type="button">Erinnerungen aktivieren</button>
 <button class="secondary-button" hidden="" id="disablePushBtn" type="button">Erinnerungen deaktivieren</button>
 <div class="push-device-panel" hidden="" id="pushDevicePanel">
-<div class="push-device-title">Persönliche Push-ID dieses iPhones</div>
+<details class="fold" id="deviceIdFold"><summary>Persönliche Push-ID</summary>
 <div class="subscription-row">
 <code id="pushSubscriptionId">–</code>
 <button id="copySubscriptionId" type="button">Kopieren</button>
 </div>
 <p class="push-device-help">Nach einer Neuinstallation oder einem Gerätewechsel muss diese ID zum privaten GitHub-Secret <code>ONESIGNAL_SUBSCRIPTION_ID</code> passen.</p>
-</div>
+</details></div>
 <button type="button" class="secondary-button wide" id="localPushTest">Mitteilung auf diesem Gerät testen</button>
 <div class="backup-status" id="pushSchedule"></div>
+</details></section>
 <div aria-live="polite" class="backup-status" id="pushStatus"></div>
-</section><h2>Datensicherheit</h2><section class="card backup-card" id="dataSecurityCard">
-<div class="entry-heading">Cloud-Sicherung · Supabase</div>
+<h2>Datensicherheit</h2>
+<section class="card backup-card" id="dataSecurityCard"><details class="fold" id="cloudFold"><summary>Cloud-Sicherung · Supabase</summary>
 <p class="entry-note">Melde dich auf iPhone und Mac mit demselben Konto an. Trainingsstände werden bei Verbindung automatisch synchronisiert. Die App bleibt offline nutzbar.</p>
 <dl class="backup-metadata"><dt>Konto</dt><dd id="cloudAccount">–</dd><dt>Letzter Cloud-Abgleich</dt><dd id="cloudLastSync">–</dd><dt>Cloud-Version</dt><dd id="cloudRevision">–</dd></dl>
 <form id="cloudAuthForm" class="cloud-auth"><label for="cloudEmail">E-Mail</label><input id="cloudEmail" type="email" autocapitalize="none" spellcheck="false" autocomplete="username" required><label for="cloudPassword">Passwort</label><input id="cloudPassword" type="password" autocomplete="current-password" required><div class="backup-actions"><button class="primary" type="submit" id="cloudLogin">Anmelden</button><button type="button" class="secondary-button" id="cloudRegister">Konto erstellen</button></div><button type="button" class="secondary-button wide" id="cloudForgotPassword">Passwort vergessen</button></form>
@@ -307,15 +322,18 @@
 <div id="cloudSignedIn" hidden><div class="backup-actions"><button type="button" class="primary" id="cloudSyncNow">Jetzt synchronisieren</button><button type="button" class="secondary-button" id="cloudSignOut">Abmelden</button></div>
 <div id="cloudDecision" class="cloud-decision" hidden><p id="cloudDecisionText"></p><div class="backup-actions"><button id="cloudUseLocal" type="button" class="primary">Lokalen Stand sichern</button><button id="cloudUseRemote" type="button" class="secondary-button">Cloud-Stand übernehmen</button></div></div></div>
 <p id="cloudStatus" class="backup-status" role="status" aria-live="polite"></p>
-<div class="backup-section"><div class="entry-heading">Automatische lokale Sicherung</div></div>
+</details></section>
+<section class="card backup-card"><details class="fold" id="automaticFold"><summary>Automatische lokale Sicherung</summary>
 <p class="entry-note">Trainingsdaten werden bei Änderungen sofort gespeichert. Super Paul hält bei App-Nutzung bis zu 30 Kalendertage lokaler Tagesbackups vor.</p>
 <dl class="backup-metadata"><dt>Letzte Speicherung</dt><dd id="backupLastSaved">–</dd><dt>Letztes Tagesbackup</dt><dd id="backupLastAutomatic">–</dd><dt>Speicherschutz</dt><dd id="backupPersistence">–</dd><dt>Externe Sicherung bestätigt</dt><dd id="backupLastExternal">–</dd></dl>
 <p id="backupAutomaticError" class="backup-status error" role="alert" hidden></p>
 <button type="button" class="secondary-button wide" id="requestPersistentStorageBtn">Dauerhaften Speicher anfragen</button>
-<div class="backup-section"><div class="entry-heading">Lokale Sicherungskopien</div>
+</details></section>
+<section class="card backup-card"><details class="fold" id="localBackupsFold"><summary>Lokale Sicherungskopien</summary>
 <p class="entry-note">Tagesbackups enthalten den jeweils letzten gespeicherten Stand des Tages. Vor einer Wiederherstellung wird eine zusätzliche Kopie erstellt.</p>
-<details><summary>Verfügbare Sicherungen anzeigen</summary><div id="localBackupList" class="local-backup-list" aria-live="polite"></div><button type="button" class="secondary-button wide" id="refreshLocalBackupsBtn">Liste aktualisieren</button></details></div>
-<div class="backup-section"><div class="entry-heading">Externe Sicherung · iCloud Drive</div>
+<div id="localBackupList" class="local-backup-list" aria-live="polite"></div><button type="button" class="secondary-button wide" id="refreshLocalBackupsBtn">Liste aktualisieren</button>
+</details></section>
+<section class="card backup-card"><details class="fold" id="externalFold"><summary>Externe Sicherung · iCloud Drive</summary>
 <p class="entry-note">Du kannst deine Trainingsdaten jederzeit als Datei sichern. Das lokale Zielbild bleibt auf diesem Gerät. Wähle beim Export „In Dateien sichern“ und anschließend iCloud Drive, sofern verfügbar. Erst nach dem Speichern bestätigst du die Sicherung.</p>
 <div class="backup-actions">
 <button id="exportBackupBtn" type="button" class="primary">Backup exportieren / teilen</button>
@@ -324,8 +342,9 @@
 </div>
 <button id="confirmExternalBackupBtn" type="button" class="secondary-button wide" disabled>Externe Sicherung bestätigen</button>
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
-<div aria-live="polite" class="backup-status" id="backupStatus"></div></div>
-</section><footer>
+</details></section>
+<div aria-live="polite" class="backup-status" id="backupStatus"></div>
+<footer>
       Daten werden lokal auf diesem Gerät gespeichert.
     </footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
@@ -390,11 +409,11 @@
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=78"></script><script src="season.js?v=78"></script><script src="app.js?v=78"></script>
-<script src="coach.js?v=78"></script>
-<script src="cloud.js?v=78"></script>
-<script src="coach-report.js?v=78"></script>
-<script src="photos.js?v=78"></script><script src="interface.js?v=78"></script>
+<script src="personal.js?v=79"></script><script src="season.js?v=79"></script><script src="app.js?v=79"></script>
+<script src="coach.js?v=79"></script>
+<script src="cloud.js?v=79"></script>
+<script src="coach-report.js?v=79"></script>
+<script src="photos.js?v=79"></script><script src="interface.js?v=79"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
