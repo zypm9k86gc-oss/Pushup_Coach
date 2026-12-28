@@ -11,15 +11,15 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=75" rel="manifest"/>
-<link href="favicon-32.png?v=75" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=75" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=75" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=75" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=76" rel="manifest"/>
+<link href="favicon-32.png?v=76" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=76" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=76" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=76" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=75"></script>
+<script src="push-config.js?v=76"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=75"/>
+<link rel="stylesheet" href="system.css?v=76"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -289,6 +289,8 @@
 </div>
 <p class="push-device-help">Nach einer Neuinstallation oder einem Gerätewechsel muss diese ID zum privaten GitHub-Secret <code>ONESIGNAL_SUBSCRIPTION_ID</code> passen.</p>
 </div>
+<button type="button" class="secondary-button wide" id="localPushTest">Mitteilung auf diesem Gerät testen</button>
+<div class="backup-status" id="pushSchedule"></div>
 <div aria-live="polite" class="backup-status" id="pushStatus"></div>
 </section><h2>Datensicherheit</h2><section class="card backup-card" id="dataSecurityCard">
 <div class="entry-heading">Cloud-Sicherung · Supabase</div>
@@ -382,11 +384,11 @@
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=75"></script><script src="season.js?v=75"></script><script src="app.js?v=75"></script>
-<script src="coach.js?v=75"></script>
-<script src="cloud.js?v=75"></script>
-<script src="coach-report.js?v=75"></script>
-<script src="photos.js?v=75"></script><script src="interface.js?v=75"></script>
+<script src="personal.js?v=76"></script><script src="season.js?v=76"></script><script src="app.js?v=76"></script>
+<script src="coach.js?v=76"></script>
+<script src="cloud.js?v=76"></script>
+<script src="coach-report.js?v=76"></script>
+<script src="photos.js?v=76"></script><script src="interface.js?v=76"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

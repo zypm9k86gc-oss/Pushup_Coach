@@ -1854,7 +1854,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=75", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=76", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2682,6 +2682,14 @@ async function loadRemoteReminderPrefs(OneSignal){
     const tags=OneSignal.User.getTags?.() || {};
     const prefs=loadReminderPrefs();
     applyRemotePlanControlTags(tags);
+    const [day,suffix,times]=(tags.coach_schedule||"").split("|");
+    const id=OneSignal.User.PushSubscription.id;
+    const label=document.querySelector("#pushSchedule");
+    if(label && id && suffix){
+      label.textContent=id.endsWith(suffix)
+        ? "Vom Versanddienst eingeplant · "+day.split("-").reverse().join(".")+" · "+times+" Uhr"
+        : "Der Versand ist für ein anderes Abo geplant. Push-ID prüfen.";
+    }
     if(localStorage.getItem("superPaul.reminderPending")==="1")return;
     if(validReminderTime(tags.coach_reminder_1_time))prefs.reminder1Time=tags.coach_reminder_1_time;
     if(tags.coach_reminder_1_enabled==="0" || tags.coach_reminder_1_enabled==="1")prefs.reminder1Enabled=tags.coach_reminder_1_enabled==="1";
@@ -2792,7 +2800,8 @@ async function initTrainingPush(){
       await refreshPushUi(OneSignal);
 
       if(OneSignal.User.PushSubscription.optedIn){
-        await syncReminderPrefsToOneSignal(OneSignal,loadReminderPrefs());
+        if(localStorage.getItem("superPaul.reminderPending")==="1")await syncReminderPrefsToOneSignal(OneSignal,loadReminderPrefs());
+        else updateReminderCalendar();
       }
 
       if(OneSignal.User.PushSubscription.optedIn && !OneSignal.User.PushSubscription.id){
@@ -2807,6 +2816,17 @@ async function initTrainingPush(){
   });
 }
 
+document.querySelector("#localPushTest")?.addEventListener("click",async()=>{
+  try{
+    if(window.Notification?.permission!=="granted" || !navigator.serviceWorker?.controller)throw Error();
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(!reg?.active)throw Error();
+    await reg.showNotification("SuperPaul",{body:"Lokaler Test der Trainingsmitteilungen",tag:"superpaul-local-test"});
+    setPushStatus("Lokaler Test ausgelöst. Falls keine Mitteilung erscheint, Fokus und Mitteilungseinstellungen prüfen. Der Serverversand wird separat geprüft.");
+  }catch{
+    setPushStatus("Lokaler Test nicht möglich. App vom Home-Bildschirm öffnen und Mitteilungen erlauben.",true);
+  }
+});
 document.querySelector("#saveReminderTimesBtn")?.addEventListener("click",async()=>{
   const prefs=readReminderForm();
   if(!validReminderTime(prefs.reminder1Time)||!validReminderTime(prefs.reminder2Time)){
@@ -2825,7 +2845,10 @@ document.querySelector("#saveReminderTimesBtn")?.addEventListener("click",async(
 });
 
 ["#reminder1Enabled","#reminder2Enabled","#reminder1Time","#reminder2Time"].forEach(sel=>{
-  document.querySelector(sel)?.addEventListener("change",()=>updateReminderSummary());
+  document.querySelector(sel)?.addEventListener("change",()=>{
+    updateReminderSummary();
+    setPushStatus("Änderung noch offen. Bitte Erinnerungszeiten speichern.");
+  });
 });
 
 document.querySelector("#enablePushBtn")?.addEventListener("click",()=>{

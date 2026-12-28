@@ -39,3 +39,13 @@ Die Passwörter werden nicht gespeichert. Die lokalen Sitzungsschlüssel ermögl
 ```
 
 Die beiden Startaufträge und die Schlüsselbundeinträge werden entfernt. App, lokale Zuordnung, Cloud-Aufträge und bestehende Garmin-Termine bleiben erhalten. Die alte bridge.py wird von Version 74 nicht mehr benötigt.
+
+## Bestehende Automatik aktualisieren
+
+```bash
+mkdir -p ~/SuperPaul && cd ~/SuperPaul &&
+curl -fL https://raw.githubusercontent.com/zypm9k86gc-oss/Pushup_Coach/main/garmin/sync.py -o sync.py &&
+uv run sync.py --update
+```
+
+Die Kopplung und Zeitpläne bleiben erhalten. Öffne SuperPaul Sync im persönlichen Programme-Ordner. Nach dem Abgleich öffnet sich die Übersicht als lokale Seite im Standardbrowser. Sie zeigt Termine, Laufnamen, Kilometer, Anzahl der Abschnitte und den letzten bekannten Übertragungsstatus je Lauf. Bei fehlender Verbindung bleibt der bisherige Stand sichtbar, sofern der Schlüsselbund zugänglich ist. Der automatische Abgleich öffnet kein Fenster. Eine bereits geöffnete Seite aktualisiert sich erst beim erneuten Start der App. Die Übersicht enthält keine Zugangsdaten. Sie ist lokal unter ~/Library/Application Support/SuperPaul/SuperPaul.html gespeichert. Die Bestätigung gilt für Garmin Connect. Die Übernahme auf der Venu 3 erfolgt separat.
