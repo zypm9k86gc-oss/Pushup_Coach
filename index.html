@@ -11,15 +11,15 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=83" rel="manifest"/>
-<link href="favicon-32.png?v=83" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=83" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=83" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=83" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=84" rel="manifest"/>
+<link href="favicon-32.png?v=84" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=84" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=84" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=84" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=83"></script>
+<script src="push-config.js?v=84"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=83"/>
+<link rel="stylesheet" href="system.css?v=84"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -58,7 +58,7 @@
 <details id="calendarChanges" hidden><summary>Absagen in diesem Monat</summary><div id="calendarChangesList"></div></details>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v83 · <time datetime="2026-12-28">28.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v84 · <time datetime="2026-12-28">28.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo" id="photoPage"><summary>Ziel &amp; Trainingsbereiche</summary>
@@ -193,7 +193,7 @@
 <section class="card running-stats-card"><div id="runningStats" class="running-stats"></div></section>
 </details><div class="section-title"><h2>Offenes Training</h2><button class="text-button" id="allRuns" type="button">Übungen</button></div><section class="card run-session-card"><div id="runningTodayCard"></div></section>
 <h2>Daten erfassen</h2>
-<section class="card season-form mac-sync"><details class="fold" id="toGarmin"><summary>An Garmin senden<span id="syncBadge" role="status" aria-live="polite" aria-label="Status wird geprüft">⏳</span></summary>
+<section class="card season-form mac-sync"><details class="fold" id="toGarmin"><summary>An Garmin senden<span class="send-state">Status<span id="syncBadge" role="status" aria-live="polite" aria-label="Status wird geprüft">⏳</span></span></summary>
 <div class="entry-heading">Garmin Connect · Venu 3</div>
 <div role="status" aria-live="polite">
 <strong id="sendStatus">Abgleich prüfen</strong>
@@ -356,7 +356,7 @@
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
 </details></section>
 <div aria-live="polite" class="backup-status" id="backupStatus"></div>
-<footer class="release">SuperPaul v83 · <time datetime="2026-12-28">28.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
+<footer class="release">SuperPaul v84 · <time datetime="2026-12-28">28.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
 <div class="edit-dialog-head">
 <div>
@@ -420,11 +420,11 @@
 
 <dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><header><h2 id="exerciseTitle"></h2><button type="button" aria-label="Übung schließen" id="exerciseClose">×</button></header><div id="exerciseBody"></div></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=83"></script><script src="season.js?v=83"></script><script src="app.js?v=83"></script>
-<script src="coach.js?v=83"></script>
-<script src="cloud.js?v=83"></script>
-<script src="coach-report.js?v=83"></script>
-<script src="photos.js?v=83"></script><script src="interface.js?v=83"></script>
+<script src="personal.js?v=84"></script><script src="season.js?v=84"></script><script src="app.js?v=84"></script>
+<script src="coach.js?v=84"></script>
+<script src="cloud.js?v=84"></script>
+<script src="coach-report.js?v=84"></script>
+<script src="photos.js?v=84"></script><script src="interface.js?v=84"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
@@ -466,6 +466,6 @@
   window.activateSuperPaulPage=activateSuperPaulPage;
 })();
 </script>
-<script src="navigation.js?v=83"></script>
+<script src="navigation.js?v=84"></script>
 </body>
 </html>

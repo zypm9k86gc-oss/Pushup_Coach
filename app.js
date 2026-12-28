@@ -1872,7 +1872,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=83", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=84", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {

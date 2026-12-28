@@ -200,7 +200,9 @@ body:has(#guide[open],#exerciseDialog[open]){overflow:hidden}
 #syncBadge[data-phase=ready],#syncBadge[data-phase=error]{color:white;font-weight:800;font-size:14px}
 #syncBadge[data-phase=ready]{background:#148043}
 #syncBadge[data-phase=error]{background:#d32f28}
-.app .mac-sync #toGarmin{border:none;margin:0;padding-top:0}
+.app .mac-sync #toGarmin{border:none;margin:0}
+.app .mac-sync #toGarmin:not(.sp-screen){padding-top:0}
+.app .mac-sync #toGarmin.sp-screen{padding-top:24px}
 .app #sendStatus[data-phase=error]{background:rgba(255,60,48,.15)}
 .app #recentAnalysis{margin:8px 0 0}
 .app #recentAnalysis p:last-child{margin-bottom:0}
@@ -284,7 +286,9 @@ body:has(#guide[open]) #exerciseDialog::backdrop{background:rgba(0,0,0,.24);back
 dialog#exerciseDialog{width:min(424px,calc(100% - 48px));max-height:76dvh;box-shadow:0 12px 48px #0004}
 #exerciseDialog h2{overflow-wrap:anywhere;line-height:1.15}
 #exerciseDialog #exerciseClose{min-width:40px;min-height:40px}
-.app #toGarmin>summary #syncBadge{flex:none;margin-left:-4px}
+#toGarmin>summary .send-state{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto;color:var(--muted);font-size:13px;font-weight:400;letter-spacing:0}
+#toGarmin>summary.sp-link:after{margin-left:0}
+@media(max-width:365px){#toGarmin>summary.sp-link{gap:6px}#toGarmin>summary .send-state{font-size:12px;gap:4px}}
 .app .milestone{grid-template-columns:1fr;grid-template-rows:auto auto 6px minmax(1.45em,auto);gap:5px;line-height:1.35}
 .app .milestone strong{font-size:22px}
 .app button.personal-record{min-height:144px;line-height:1.3;align-content:center;grid-template-rows:auto auto auto auto}
