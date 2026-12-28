@@ -440,6 +440,35 @@ function garminCard(a){
  article.append(coachPanel(a,linked));
  return article;
 }
+// Include only full, measured kilometre splits from currently loaded FIT files.
+const bestSplits=new WeakMap();
+window.loadedRunBest=function(){
+ let best=null;
+ for(const a of recentGarminRuns()){
+   const detail=cachedDetail(a.id);
+   if(!detail)continue;
+   if(!bestSplits.has(detail)){
+     let fastest=null;
+     try{
+       const series=detail.series;
+       const km=Math.min(100,Math.floor((series[series.length-1]?.[1]||0)/1000));
+       let start=SuperPaulCoach.timeAtDistance(series,0);
+       for(let i=1;i<=km;i++){
+         const end=SuperPaulCoach.timeAtDistance(series,i*1000);
+         const split=SuperPaulCoach.windowStats(series,start,end);
+         if(split?.coverage>=.99&&split.distance>=999&&split.distance<=1001&&split.duration>=100&&(!fastest||split.duration<fastest.seconds)){
+           fastest={seconds:split.duration,km:i,date:a.date};
+         }
+         start=end;
+       }
+     }catch{continue;}
+     bestSplits.set(detail,fastest);
+   }
+   const candidate=bestSplits.get(detail);
+   if(candidate&&(!best||candidate.seconds<best.seconds))best=candidate;
+ }
+ return best;
+};
 function renderGarmin(){
  const list=recentGarminRuns();
  renderRecentAnalysis();

@@ -257,7 +257,7 @@ function calendarEvents(){
   activePlanEntries().forEach(function(item){
     const action=getSessionAction("strength",item.date);
     if(action&&action.status==="cancelled"){
-      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Kraft & Stabilität ersetzt":"Kraft & Stabilität abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:item.date,undoKey:session.id,status:action.replacedBy?"replaced":"cancelled"});
+      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Kraft & Stabilität ersetzt":"Kraft & Stabilität abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:item.date,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:item.date;
@@ -270,7 +270,7 @@ function calendarEvents(){
   RUN_SESSIONS.forEach(function(session){
     const action=getSessionAction("run",session.id);
     if(action&&action.status==="cancelled"){
-      events.push({date:action.replacedDate||session.date,category:"run",title:session.title+(action.replacedBy?" · ersetzt":" · abgesagt"),detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
+      events.push({date:action.replacedDate||session.date,category:"run",title:session.title+(action.replacedBy?" · ersetzt":" · abgesagt"),detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:session.id,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:session.date;
@@ -295,7 +295,7 @@ function calendarRenderDayDetails(events){
   else html+='<div class="calendar-event-list">'+selected.map(function(e){
     const page=e.category==="run"||e.category==="stretch"?"running":"strength";
     const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race&&!e.runDone?sessionActionButtons(e.category,e.sessionKey):e.undoKey?'<button data-session-action="undo" data-session-type="'+e.category+'" data-session-key="'+e.undoKey+'">Rückgängig</button>':"";
-    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+(e.category==="strength"&&e.sessionKey&&e.status!=="done"&&e.date<=todayKey()?' data-calendar-strength="'+e.sessionKey+'"':"")+(e.category==="run"&&e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&(e.date<=todayKey()||e.runDone)?' data-calendar-run="'+e.sessionKey+'"':"")+'>Training öffnen</button>'+actions+'</article>';
+    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+(e.undoKey?"":'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+(e.category==="strength"&&e.sessionKey&&e.status!=="done"&&e.date<=todayKey()?' data-calendar-strength="'+e.sessionKey+'"':"")+(e.category==="run"&&e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&(e.date<=todayKey()||e.runDone)?' data-calendar-run="'+e.sessionKey+'"':"")+'>Training öffnen</button>')+actions+'</article>';
   }).join("")+'</div>';
   box.innerHTML=html;
 }
@@ -312,14 +312,15 @@ function renderCalendar(){
     const d=new Date(start);d.setDate(start.getDate()+i);
     const key=dateKeyFromDate(d),events=byDate[key]||[],outside=key.slice(0,7)!==calendarMonthKey,selected=key===calendarSelectedDate,today=key===todayKey();
     const dots=events.slice(0,3).map(function(e){return '<i class="calendar-dot '+(e.benchmark?'calendar-dot-benchmark':'calendar-dot-'+e.category+' calendar-dot-'+e.status)+'" aria-hidden="true"></i>';}).join("");
-    html+='<button type="button" class="calendar-day'+(outside?" calendar-day-outside":"")+(selected?" calendar-day-selected":"")+(today?" calendar-day-today":"")+(events.length?" calendar-day-has-events":"")+'" data-calendar-date="'+key+'" aria-label="'+fmtDateDE(key)+(events.length?", "+events.length+" Einheiten":"")+'" aria-pressed="'+(selected?"true":"false")+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-markers">'+dots+'</span>'+(events.length?'<small>'+events.length+'</small>':"")+'</button>';
+    html+='<button type="button" class="calendar-day'+(outside?" calendar-day-outside":"")+(selected?" calendar-day-selected":"")+(today?" calendar-day-today":"")+(events.length?" calendar-day-has-events":"")+'" data-calendar-date="'+key+'" aria-label="'+fmtDateDE(key)+(events.length?", "+events.length+(events.length===1?" Einheit":" Einheiten"):"")+'" aria-pressed="'+(selected?"true":"false")+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-markers">'+dots+'</span>'+(events.length?'<small>'+events.length+'</small>':"")+'</button>';
   }
-  grid.innerHTML=html;calendarRenderDayDetails(all);
+  grid.innerHTML=html;
   const nextBox=document.querySelector("#calendarNextSessions");
   if(nextBox){
     const upcoming=all.filter(function(e){return e.date>=todayKey()&&(e.status==="planned"||e.status==="paused");}).sort(function(a,b){return a.date.localeCompare(b.date);}).slice(0,7);
     nextBox.innerHTML=upcoming.length?upcoming.map(function(e){return '<div class="calendar-next-row"><span class="calendar-next-date">'+formatRunShortDate(e.date)+'</span><span class="calendar-next-category">'+calendarCategoryText(e.category)+'</span><strong>'+e.title+'</strong></div>';}).join(""):'<p class="calendar-empty-note">Keine weiteren geplanten Einheiten vorhanden.</p>';
   }
+  calendarRenderDayDetails(all);
 }
 document.addEventListener("click",function(event){
   const shift=event.target.closest("[data-calendar-shift]");
@@ -921,10 +922,11 @@ function openWorkout(){
   return {...selected,progressPush:p.push,progressPlank:p.plank};
 }
 
+const longCalendarDate=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
 function fmtDateDE(key){
   if(!key) return "";
   const [y,m,d]=key.split("-").map(Number);
-  return new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(y,m-1,d));
+  return longCalendarDate.format(new Date(y,m-1,d));
 }
 
 
@@ -1834,7 +1836,7 @@ function setActivePage(page, {scroll=true}={}){
     btn.classList.toggle("active",active);
     btn.setAttribute("aria-selected",active?"true":"false");
   });
-  localStorage.setItem("356Coach.activePage",next);
+  try{localStorage.setItem("356Coach.activePage",next);}catch{}
   if(next==="overview") renderCalendar();
   if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();setHistoryTab(historyActiveTab);}
   if(next==="running") renderRunning();
@@ -1850,7 +1852,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=71", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=72", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -1897,17 +1899,12 @@ function backupDateLabel(value){
   const d=new Date(value);
   return Number.isNaN(d.getTime())?"–":d.toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
 }
-function externalBackupDue(meta,now=Date.now()){
-  const last=Date.parse(meta.lastExternalConfirmedAt||"");
-  return !Number.isFinite(last)||now-last>=7*86400000;
-}
 function renderBackupSummary(){
   const m=getBackupMeta();
   const values={backupLastSaved:backupDateLabel(m.lastSavedAt),backupLastAutomatic:backupDateLabel(m.lastAutomaticAt),backupLastExternal:backupDateLabel(m.lastExternalConfirmedAt),backupPersistence:backupStorageStatus};
   Object.keys(values).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=values[id];});
-  const banner=document.getElementById("backupReminderBanner");
-  if(banner)banner.hidden=!externalBackupDue(m)&&!primarySaveError;
-  const notice=document.getElementById("backupReminderText");if(notice)notice.textContent=primarySaveError||"Externe Sicherung in iCloud Drive empfohlen.";
+
+
   const warning=document.getElementById("backupAutomaticError");
   if(warning){warning.textContent=primarySaveError||backupError;warning.hidden=!(primarySaveError||backupError);}
   const confirmButton=document.getElementById("confirmExternalBackupBtn");
@@ -2002,7 +1999,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:71,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:72,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
@@ -2037,7 +2034,6 @@ document.querySelector("#confirmExternalBackupBtn")?.addEventListener("click",()
 });
 document.querySelector("#requestPersistentStorageBtn")?.addEventListener("click",()=>checkBackupPersistence(true));
 document.querySelector("#refreshLocalBackupsBtn")?.addEventListener("click",refreshBackupPanel);
-document.querySelector("#backupReminderOpen")?.addEventListener("click",()=>{setActivePage("settings");document.getElementById("dataSecurityCard")?.scrollIntoView({block:"start"});});
 async function restoreTrainingBackup(data,label){
   if(!validTrainingState(data)){setBackupStatus("Ungültiges Backup.",true);return false;}
   if(!confirm("Backup "+label+" wiederherstellen? Der aktuelle Trainingsstand wird ersetzt. Vorher wird eine lokale Sicherheitskopie erstellt."))return false;
@@ -2877,6 +2873,7 @@ document.querySelector("#copySubscriptionId")?.addEventListener("click",async()=
 function bootstrapCoachApp(){
   try{
     load();
+    renderCalendar();
     render();
   }catch(err){
     console.error("Super Paul: Hauptansicht konnte nicht initialisiert werden:",err);

@@ -57,9 +57,8 @@ const seasonEl=id=>document.getElementById(id);
 function renderSeasonStrength(open){
   const modern=(open?.sourceDate||todayKey())>="2027";
   seasonEl("page-strength").classList.toggle("modern",modern);
-  seasonEl("strengthGoal").innerHTML=modern?
-    "<small>Tagesziel · 2027</small><strong>100 Liegestütze</strong>5 × 20 oder 10 × 10 · dynamischer Rumpf":
-    "<small>Ziel · 31. Dezember 2026</small><strong>356 Liegestütze</strong>3:00 min Plank · ab Januar täglich 100 Liegestütze und dynamischer Rumpf";
+  showStrengthGoal(todayKey());
+  showRecords("strengthRecord",strengthBests(state));
   const count=Number(totals().pushups)+Number(state.todayPushups||0);
   milestone("pushMilestone","Liegestütze insgesamt",count,1000,n=>n.toLocaleString("de-DE"),"Liegestütze");
   if(modern&&!open){
@@ -90,7 +89,7 @@ function renderSeasonRunning({open,due,selected,next}){
     if(best)select.value=best;
     if(manual){
       select.add(new Option("Freier Lauf · heute","free"));
-      if(!best||(!selected&&list.at(-1)?.scheduledDate!==todayKey()))select.value="free";
+      if(!best||(!selected&&list[list.length-1]?.scheduledDate!==todayKey()))select.value="free";
     }
   }
   updateSteps();
@@ -116,6 +115,7 @@ function renderRecentAnalysis(){
   const seconds=runs.reduce((total,r)=>total+(Number.isFinite(r.time)&&r.time>0?Math.round(r.time):0),0);
   milestone("timeMilestone","Gesamte erfasste Laufzeit",seconds,36000,durationLabel,"");
   const data=runs.filter(a=>a.km>0&&a.time>0).sort((a,b)=>b.date.localeCompare(a.date));
+  showRecords("runningRecord",runningBests(runs,window.loadedRunBest?.()));
   box.replaceChildren();
   if(!data.length){box.textContent="Für den Vergleich einen Lauf mit Distanz und Timerzeit erfassen.";return;}
   const plan=a=>RUN_SESSIONS.find(s=>s.id===a.id);
