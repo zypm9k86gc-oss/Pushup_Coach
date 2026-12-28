@@ -105,9 +105,4 @@
    const note=$(selector);if(!note)continue;
    const row=tag("div",txt);row.className="info-row";note.before(row);explain(row,[note],txt);
  }
- for(const fold of document.querySelectorAll(".fold")){
-   const key="sp.fold."+fold.id;
-   try{if(!fold.open)fold.open=localStorage.getItem(key)==="1";}catch{}
-   fold.addEventListener("toggle",()=>{try{localStorage.setItem(key,fold.open?"1":"0");}catch{}});
- }
 })();

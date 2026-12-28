@@ -170,7 +170,7 @@ function submitRun(e){
     state.runDone[id]={...state.runDone[id],done:true,completedDate:state.runDone[id]?.completedDate||todayKey(),recorded:Date.now(),km,durationSeconds};
     state.activeRunSessionId=id;
   }
-  e.target.reset();save();render();seasonEl("manualFold").open=false;seasonEl("recentAnalysis").scrollIntoView({block:"center"});
+  e.target.reset();save();render();if(window.spPages)window.spPages.finish("recentAnalysis");else seasonEl("recentAnalysis").scrollIntoView({block:"center"});
 }
 
 // FIT protocol, little endian. Fields are [number, width, base type].

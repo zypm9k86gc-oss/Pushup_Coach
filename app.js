@@ -355,7 +355,7 @@ function renderRunPlanOverview(){
       else if(action&&action.status==="moved")status+=(status?"":" · ")+" · verschoben auf "+formatRunShortDate(action.newDate);
       return '<div class="run-plan-line"><span>'+formatRunShortDate(s.date)+' · '+s.title+'</span><strong>'+formatRunKm(s.km)+'</strong><small>'+status.replace(/^ · /,"")+'</small></div>';
     }).join("");
-    weeks.push('<details class="run-week-detail"><summary>Woche '+String(w).padStart(2,"0")+' · '+formatRunShortDate(entries[0].date)+' bis '+formatRunShortDate(entries[2].date)+'</summary>'+lines+'</details>');
+    weeks.push('<details class="run-week-detail" data-route="week-'+w+'"><summary>Woche '+String(w).padStart(2,"0")+' · '+formatRunShortDate(entries[0].date)+' bis '+formatRunShortDate(entries[2].date)+'</summary>'+lines+'</details>');
   }
   box.innerHTML=weeks.join("");
 }
@@ -413,7 +413,7 @@ function renderRunStretchHistory(){
   }).filter(Boolean).sort(function(a,b){return (b.date||b.scheduled).localeCompare(a.date||a.scheduled);});
   box.innerHTML=records.length?records.map(function(item){
     const p=item.progress;
-    return '<details class="run-stretch-history-detail"><summary class="run-stretch-history-row"><div><strong>'+(item.date?fmtDateDE(item.date):"Datum nicht erfasst")+'</strong><small>Zu Lauf vom '+fmtDateDE(item.scheduled)+'</small></div><span class="'+(p.complete?"run-stretch-history-done":"run-stretch-history-partial")+'">'+(p.complete?"✓ ":"")+p.count+'/'+p.total+' Dehnübungen</span></summary><ul class="stretch-history-list">'+p.checked.map(function(x){return '<li>'+x.name+'</li>';}).join("")+'</ul></details>';
+    return '<details class="run-stretch-history-detail" data-route="stretch-'+item.session.id+'"><summary class="run-stretch-history-row"><div><strong>'+(item.date?fmtDateDE(item.date):"Datum nicht erfasst")+'</strong><small>Zu Lauf vom '+fmtDateDE(item.scheduled)+'</small></div><span class="'+(p.complete?"run-stretch-history-done":"run-stretch-history-partial")+'">'+(p.complete?"✓ ":"")+p.count+'/'+p.total+' Dehnübungen</span></summary><ul class="stretch-history-list">'+p.checked.map(function(x){return '<li>'+x.name+'</li>';}).join("")+'</ul></details>';
   }).join(""):'<p class="entry-note">Noch keine Dehnübungen gespeichert. Jede abgehakte Übung erscheint automatisch hier.</p>';
 }
 function renderRunBenchmarkHistory(){
@@ -499,7 +499,7 @@ function renderRunning(){
     const next=selection.open.filter(s=>s.scheduledDate>=today&&(!selected||s.id!==selected.id)).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate)).slice(0,4);
     let html=next.length?next.map(function(s){
       const action=getSessionAction("run",s.id);
-      return '<details class="run-upcoming-detail">'+
+      return '<details class="run-upcoming-detail" data-route="upcoming-'+s.id+'">'+
         '<summary class="run-upcoming-summary">'+
           '<span class="run-upcoming-date">'+formatRunShortDate(s.scheduledDate)+'</span>'+
           '<span class="run-upcoming-summary-main"><strong>'+s.title+'</strong><small>'+formatRunKm(s.km)+(s.optional?' · optional':"")+'</small></span>'+
@@ -722,6 +722,11 @@ document.addEventListener("change",function(event){
     save();renderRunning();renderRunStretchHistory();renderCalendar();renderOverdueHistory();
   }
 });
+function showBenchmarkEntry(){
+  if(window.spPages)return window.spPages.open("runBenchmarkFormDetails");
+  document.querySelector("#benchmarkFold").open=true;
+  document.querySelector("#runBenchmarkFormDetails").open=true;
+}
 function resetRunBenchmarkForm(preferredDate){
   const form=document.querySelector("#runBenchmarkForm");if(!form)return;
   form.reset();document.querySelector("#runBenchmarkId").value="";
@@ -761,7 +766,7 @@ document.querySelector("#runBenchmarkForm")?.addEventListener("submit",function(
 document.querySelector("#runBenchmarkCancel")?.addEventListener("click",function(){resetRunBenchmarkForm();});
 document.addEventListener("click",function(event){
   const open=event.target.closest("[data-open-run-benchmark]");
-  if(open){setActivePage("history");resetRunBenchmarkForm(open.dataset.openRunBenchmark);document.querySelector("#benchmarkFold").open=true;document.querySelector("#runBenchmarkFormDetails").open=true;document.querySelector("#runBenchmarkForm")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("#runBenchmarkTime")?.focus({preventScroll:true});return;}
+  if(open){setActivePage("history");resetRunBenchmarkForm(open.dataset.openRunBenchmark);showBenchmarkEntry();document.querySelector("#runBenchmarkForm")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("#runBenchmarkTime")?.focus({preventScroll:true});return;}
   const edit=event.target.closest("[data-run-benchmark-edit]");
   if(edit){
     const item=(state.runBenchmarks||[]).find(function(x){return x.id===edit.dataset.runBenchmarkEdit;});if(!item)return;
@@ -774,7 +779,7 @@ document.addEventListener("click",function(event){
     document.querySelector("#runBenchmarkSaveButton").textContent="Änderungen speichern";
     document.querySelector("#runBenchmarkCancel").hidden=false;
     document.querySelector("#runBenchmarkFormMessage").textContent="Eintrag wird bearbeitet.";
-    document.querySelector("#benchmarkFold").open=true;document.querySelector("#runBenchmarkFormDetails").open=true;
+    showBenchmarkEntry();
     document.querySelector("#runBenchmarkForm")?.scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   const remove=event.target.closest("[data-run-benchmark-delete]");
@@ -1840,6 +1845,7 @@ function setActivePage(page, {scroll=true}={}){
   const requested=page==="training"?"strength":page;
   const valid=["overview","strength","running","history","settings"];
   const next=valid.includes(requested)?requested:"overview";
+  window.spPages?.root(next);
   document.querySelectorAll(".page-view").forEach(view=>{
     view.hidden=view.dataset.page!==next;view.setAttribute("aria-hidden",String(view.hidden));
   });
@@ -1847,6 +1853,8 @@ function setActivePage(page, {scroll=true}={}){
     const active=btn.dataset.pageTarget===next;
     btn.classList.toggle("active",active);
     btn.setAttribute("aria-selected",active?"true":"false");
+    btn.setAttribute("aria-current",active?"page":"false");
+    btn.setAttribute("aria-pressed",String(active));
   });
   try{localStorage.setItem("356Coach.activePage",next);}catch{}
   if(next==="overview") renderCalendar();
@@ -1864,7 +1872,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=79", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=80", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {

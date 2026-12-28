@@ -11,15 +11,15 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=79" rel="manifest"/>
-<link href="favicon-32.png?v=79" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=79" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=79" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=79" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=80" rel="manifest"/>
+<link href="favicon-32.png?v=80" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=80" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=80" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=80" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=79"></script>
+<script src="push-config.js?v=80"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=79"/>
+<link rel="stylesheet" href="system.css?v=80"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -27,6 +27,10 @@
 <svg viewBox="0 0 42 42" class="app-brand-logo" aria-hidden="true" fill="none" stroke-width="5.6" stroke-linecap="round"><g transform="rotate(-90 21 21)"><circle cx="21" cy="21" r="17" stroke="#ff375f" stroke-dasharray="94 108"/><circle cx="21" cy="21" r="10.6" stroke="#34c759" stroke-dasharray="49 67"/><circle cx="21" cy="21" r="4.3" stroke="#32ade6" stroke-dasharray="16 28"/></g></svg><span>Super Paul</span></div>
 <button aria-label="Darstellung wechseln" class="iconbtn" id="themeBtn">◐</button>
 </header>
+<header id="subBar" hidden>
+<button type="button" id="subBack"><svg aria-hidden="true" width="15" height="23" viewBox="0 0 15 23" fill="none"><path d="M12 2 3 11.5 12 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button>
+<span id="subParent"></span></header>
+<h1 id="subTitle" tabindex="-1" hidden></h1>
 <nav class="page-switcher" aria-label="Hauptnavigation">
   <button class="page-switcher-btn active" type="button" data-page-target="overview" aria-controls="page-overview" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span>Übersicht</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft &amp; Stabilität</span></button>
@@ -57,7 +61,7 @@
 <section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
-<details class="local-photo"><summary>Mein Zielbild für 2027</summary>
+<details class="local-photo" id="photoPage"><summary>Mein Zielbild für 2027</summary>
 <p>Wähle das Bild auf diesem Gerät aus. Es bleibt in dieser App auf diesem Gerät und ist in keiner Trainingssicherung enthalten.</p>
 <label class="photo-pick">Bild auswählen<input type="file" id="localGoalFile" accept="image/*"></label>
 <img id="localGoalPreview" alt="Vorschau des Zielbilds" hidden>
@@ -164,7 +168,7 @@
 <button class="primary wide" id="finishWorkout">Einheit speichern</button>
 <button class="danger wide" id="resetToday">Heutige Eingaben löschen</button>
 </div></section><section class="page-view" data-page="running" hidden="" id="page-running">
-<div class="page-heading"><h1>Laufen</h1></div><div class="season-goal"><small>Halbmarathon · Schliersee</small><strong>1:40:00 h</strong>8. Mai 2027 · 14 Uhr<br>21,1 km · 4:44 min/km</div><section class="milestone" id="timeMilestone"></section><button type="button" class="personal-record" id="runningRecord" hidden></button><details class="run-extra-details"><summary>Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 08.05.2027 · Ø 4:44 min/km</div></div>
+<div class="page-heading"><h1>Laufen</h1></div><div class="season-goal"><small>Halbmarathon · Schliersee</small><strong>1:40:00 h</strong>8. Mai 2027 · 14 Uhr<br>21,1 km · 4:44 min/km</div><section class="milestone" id="timeMilestone"></section><button type="button" class="personal-record" id="runningRecord" hidden></button><details class="run-extra-details" id="runGoalPage"><summary>Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 08.05.2027 · Ø 4:44 min/km</div></div>
 <p class="run-goal-note">Ausgangslage: 10 km bei ca. 6:00 min/km in Zone 2. Lockere Läufe werden über deine persönliche Pulszone 2 gesteuert. Donnerstags gibt es konkrete Pace-Vorgaben für Schwellen- und Intervalltraining; bis zu den wiederholten 5-km-Tests sind diese Bereiche vorläufig. Die Entwicklung der Testzeiten und der folgenden Laufeinheiten hilft bei der Bewertung des Stretch-Ziels 1:40 h und der Zielpace 4:44 min/km.</p></section>
 <section class="card run-structure-card"><div class="entry-heading">Wochenrhythmus</div><div class="run-week-rhythm"><span><strong>Di</strong> optional locker</span><span><strong>Do</strong> Qualität</span><span><strong>So</strong> Longrun / Test</span></div>
 <p>Donnerstag und Sonntag laufen, Dienstag optional. Alle zwei Wochen 5 km testen. In der Wettkampfwoche am Samstag starten.</p><p class="entry-note">Lockere Läufe und alle Trabpausen: ausschließlich nach deiner persönlichen Herzfrequenzzone 2 bzw. Zone 1–2 steuern. Dein aktueller Richtwert von 6:00 min/km ist ein Pace-Referenzwert, kein Tempolimit. Schnelle Abschnitte erhalten konkrete Pace-Bereiche; diese Bereiche sind vorläufig und werden anhand der wiederholten 5-km-Tests neu bewertet.</p>
@@ -190,7 +194,7 @@
 <button type="button" class="primary wide" id="queueWindow">8 Wochen vormerken</button>
 <button type="button" class="text-button wide" id="refreshMac">Status aktualisieren</button>
 <p class="entry-note">Automatisch um 18 Uhr und 5 Minuten nach der Mac-Anmeldung. Für sofortigen Abgleich „SuperPaul Sync“ am Mac öffnen. <a href="https://github.com/zypm9k86gc-oss/Pushup_Coach/tree/main/garmin" target="_blank" rel="noopener">Mac einrichten ↗</a></p>
-<details><summary>Einzellauf &amp; FIT-Datei</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p>
+<details id="singleExport"><summary>Einzellauf &amp; FIT-Datei</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p>
 <button type="button" class="primary wide" id="sendGarmin">Einzellauf vormerken</button>
 <button class="secondary-button wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></details></section>
 <section class="card garmin-card"><details class="fold" id="fold-garmin-card"><summary>Aus Garmin importieren</summary><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></details></section>
@@ -409,11 +413,11 @@
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=79"></script><script src="season.js?v=79"></script><script src="app.js?v=79"></script>
-<script src="coach.js?v=79"></script>
-<script src="cloud.js?v=79"></script>
-<script src="coach-report.js?v=79"></script>
-<script src="photos.js?v=79"></script><script src="interface.js?v=79"></script>
+<script src="personal.js?v=80"></script><script src="season.js?v=80"></script><script src="app.js?v=80"></script>
+<script src="coach.js?v=80"></script>
+<script src="cloud.js?v=80"></script>
+<script src="coach-report.js?v=80"></script>
+<script src="photos.js?v=80"></script><script src="interface.js?v=80"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
@@ -455,5 +459,6 @@
   window.activateSuperPaulPage=activateSuperPaulPage;
 })();
 </script>
+<script src="navigation.js?v=80"></script>
 </body>
 </html>

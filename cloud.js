@@ -28,7 +28,7 @@ function ui(){
  el("cloudNewPassword").disabled=!signed;
  el("cloudNewPasswordConfirm").disabled=!signed;
  el("cloudUpdatePassword").disabled=!signed;
- if(signed&&!wrong&&decision&&el("cloudDecision").hidden)el("cloudFold").open=true;
+ el("cloudFold").classList.toggle("needs-attention",!!(signed&&!wrong&&decision));
  el("cloudDecision").hidden=!(signed&&!wrong&&decision);
  el("cloudUseLocal").hidden=!decision;
  el("cloudUseRemote").hidden=!decision||!decision.remote;
@@ -81,7 +81,7 @@ async function getClient(){
      if(event==="PASSWORD_RECOVERY")setRecovery(true);
      const changed=session?.user.id!==next?.user.id;
      session=next;if(changed)decision=null;ui();
-     if(recovering){setTimeout(()=>{setActivePage("settings");el("cloudFold").open=true;el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");},0);}
+     if(recovering){setTimeout(()=>{setActivePage("settings");if(window.spPages)window.spPages.open("cloudFold");else el("cloudFold").open=true;el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");},0);}
      else if(next)setTimeout(()=>schedule(0),0);
    });
    const result=await client.auth.getSession();if(result.error)throw result.error;session=result.data.session;ui();
@@ -611,7 +611,7 @@ window.loadedRunBest=function(){
 function renderGarmin(){
  const list=recentGarminRuns();
  renderRecentAnalysis();
- ["garminRecentRuns","garminHistory"].forEach((id,index)=>{const box=el(id);const openIds=new Set([...box.querySelectorAll("article")].filter(x=>x.querySelector("details[open]")).map(x=>x.dataset.activityId));box.replaceChildren();if(!list.length){box.textContent="Noch keine Garmin-Läufe importiert.";return;}list.slice(0,index===0?5:100).forEach(a=>{const card=garminCard(a);card.dataset.activityId=a.id;card.querySelector("details").open=openIds.has(a.id);box.append(card);});});
+ ["garminRecentRuns","garminHistory"].forEach((id,index)=>{const box=el(id);const openIds=new Set([...box.querySelectorAll("article")].filter(x=>x.querySelector("details[open]")).map(x=>x.dataset.activityId));box.replaceChildren();if(!list.length){box.textContent="Noch keine Garmin-Läufe importiert.";return;}list.slice(0,index===0?5:100).forEach(a=>{const card=garminCard(a);card.dataset.activityId=a.id;card.querySelectorAll("details").forEach(d=>{d.dataset.route=id+"-"+a.id+"-"+d.querySelector("summary").textContent;});card.querySelector("details").open=openIds.has(a.id);box.append(card);});});
  el("garminAuto").checked=garminAuto();
  el("garminSync").disabled=garminBusy;
  renderGarminLastSuccess();
@@ -671,5 +671,5 @@ window.addEventListener("online",refreshGarmin);
 
 ui();
 try{renderGarmin();}catch(e){garminStatus("Laufdaten konnten nicht angezeigt werden.");}
-getClient().then(()=>{if(recovering){setActivePage("settings");el("cloudFold").open=true;el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");}else if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
+getClient().then(()=>{if(recovering){setActivePage("settings");if(window.spPages)window.spPages.open("cloudFold");else el("cloudFold").open=true;el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");}else if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
 })();
