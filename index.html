@@ -11,15 +11,15 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=76" rel="manifest"/>
-<link href="favicon-32.png?v=76" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=76" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=76" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=76" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=77" rel="manifest"/>
+<link href="favicon-32.png?v=77" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=77" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=77" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=77" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=76"></script>
+<script src="push-config.js?v=77"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=76"/>
+<link rel="stylesheet" href="system.css?v=77"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -51,9 +51,10 @@
   <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
   <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen &amp; Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
   <div id="calendarGrid" class="calendar-grid" aria-label="Trainingskalender"></div><div id="calendarDayDetails" class="calendar-day-details"></div>
+<details id="calendarChanges" hidden><summary>Absagen in diesem Monat</summary><div id="calendarChangesList"></div></details>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>100 Liegestütze und dynamischer Rumpf täglich. Beine am Dienstag und Freitag. Laufen am Dienstag, Donnerstag und Sonntag. Wettkampf am Samstag, 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist Ruhetag. Ausnahme ist der Wettkampf am 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo"><summary>Mein Zielbild für 2027</summary>
@@ -278,7 +279,7 @@
 </div>
 <button class="primary wide" id="saveReminderTimesBtn" type="button">Erinnerungszeiten speichern</button>
 <div class="reminder-saved-summary" id="reminderSavedSummary">Zeitplan: 18:00 &amp; 18:55 Uhr</div>
-<p class="push-device-help">Die Planung läuft täglich ab 00:17 Uhr (Berlin). Bereits geplante Mitteilungen können noch zur bisherigen Uhrzeit eintreffen.</p>
+<p class="push-device-help">Jede geplante Kraft- und Laufeinheit erhält eigene Erinnerungen, auch optionale Läufe. Der Versanddienst prüft Änderungen mehrmals am Tag. Kurzfristige Änderungen können sich mit dem Versand überschneiden.</p>
 <button id="enablePushBtn" type="button">Erinnerungen aktivieren</button>
 <button class="secondary-button" hidden="" id="disablePushBtn" type="button">Erinnerungen deaktivieren</button>
 <div class="push-device-panel" hidden="" id="pushDevicePanel">
@@ -384,11 +385,11 @@
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=76"></script><script src="season.js?v=76"></script><script src="app.js?v=76"></script>
-<script src="coach.js?v=76"></script>
-<script src="cloud.js?v=76"></script>
-<script src="coach-report.js?v=76"></script>
-<script src="photos.js?v=76"></script><script src="interface.js?v=76"></script>
+<script src="personal.js?v=77"></script><script src="season.js?v=77"></script><script src="app.js?v=77"></script>
+<script src="coach.js?v=77"></script>
+<script src="cloud.js?v=77"></script>
+<script src="coach-report.js?v=77"></script>
+<script src="photos.js?v=77"></script><script src="interface.js?v=77"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

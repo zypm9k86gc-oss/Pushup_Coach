@@ -252,12 +252,12 @@ function calendarMonthLabel(key){
   const p=key.split("-").map(Number);
   return new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(new Date(p[0],p[1]-1,1,12));
 }
-function calendarEvents(){
+function calendarEvents(includeChanges=false){
   const events=[],today=todayKey();
   activePlanEntries().forEach(function(item){
     const action=getSessionAction("strength",item.date);
     if(action&&action.status==="cancelled"){
-      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Kraft & Stabilität ersetzt":"Kraft & Stabilität abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:item.date,status:action.replacedBy?"replaced":"cancelled"});
+      if(includeChanges)events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Kraft & Stabilität ersetzt":"Kraft & Stabilität abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:item.date,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:item.date;
@@ -270,7 +270,7 @@ function calendarEvents(){
   RUN_SESSIONS.forEach(function(session){
     const action=getSessionAction("run",session.id);
     if(action&&action.status==="cancelled"){
-      events.push({date:action.replacedDate||session.date,category:"run",title:session.title+(action.replacedBy?" · ersetzt":" · abgesagt"),detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:session.id,status:action.replacedBy?"replaced":"cancelled"});
+      if(includeChanges)events.push({date:action.replacedDate||session.date,category:"run",title:session.title+(action.replacedBy?" · ersetzt":" · abgesagt"),detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:session.id,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:session.date;
@@ -303,7 +303,16 @@ function renderCalendar(){
   const grid=document.querySelector("#calendarGrid"),title=document.querySelector("#calendarMonthTitle");
   if(!grid||!title)return;
   title.textContent=calendarMonthLabel(calendarMonthKey);
-  const all=calendarEvents(),byDate={};
+  const entries=calendarEvents(true),byDate={};
+  const all=entries.filter(e=>!e.undoKey);
+  const changes=entries.filter(e=>e.status==="cancelled"&&e.date.startsWith(calendarMonthKey));
+  const history=document.querySelector("#calendarChanges");
+  if(history){
+    history.hidden=!changes.length;
+    document.querySelector("#calendarChangesList").innerHTML=changes.map(e=>
+      '<div class="calendar-next-row"><span>'+formatRunShortDate(e.date)+'</span><strong>'+e.title+'</strong><button class="text-button" type="button" data-session-action="undo" data-session-type="'+e.category+'" data-session-key="'+e.undoKey+'">Rückgängig</button></div>'
+    ).join("");
+  }
   all.forEach(function(e){(byDate[e.date]=byDate[e.date]||[]).push(e);});
   const p=calendarMonthKey.split("-").map(Number),first=new Date(p[0],p[1]-1,1,12),offset=(first.getDay()+6)%7,start=new Date(first);
   start.setDate(1-offset);
@@ -553,7 +562,7 @@ function sessionMoveProblem(type,key,date){
   const maxDate=type==="run"?RUN_PLAN_GOAL_DATE:(key>="2027"?"2027-12-31":PLAN_GOAL_DATE);
   if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<todayKey()||date>maxDate)return "Bitte einen Termin ab heute innerhalb des Trainingsplans auswählen.";
   const day=new Date(date+"T12:00:00").getDay();
-  if(!Number.isFinite(day)||(day===6&&(type==="run"||key<"2027")))return "Samstag bleibt trainingsfrei.";
+  if(!Number.isFinite(day)||(day===6))return "Samstag bleibt trainingsfrei.";
   const source=sessionMoveEntries(type).find(function(item){return sessionMoveKey(type,item)===key;});
   if(type==="strength"&&key>="2027"&&date<"2027")return "Bitte einen Tag in 2027 wählen.";
   const prior=getSessionAction(type,key);
@@ -652,6 +661,10 @@ function confirmSessionAction(){
     const conflictKey=type+":"+conflict.key;
     state.sessionActions[conflictKey]={status:"cancelled",reason:"Durch Verschiebung ersetzt",replacedBy:key,replacedDate:conflict.date,previousAction:state.sessionActions[conflictKey]||null,updatedAt:new Date().toISOString()};
   });
+  if(mode==="cancel"&&oldAction?.status==="moved"){
+    update.replacedDate=oldAction.newDate;
+    update.previousAction=oldAction;
+  }
   state.sessionActions[type+":"+key]=update;
   if(type==="run"&&mode==="cancel"&&state.activeRunSessionId===key)state.activeRunSessionId=null;
   save();updateReminderCalendar();closeSessionAction();render();renderKnee();renderRunning();
@@ -668,7 +681,13 @@ function handleSessionActions(event){
         while(record&&record.replacedBy&&!seen.has(root)){
           seen.add(root);root=record.replacedBy;record=getSessionAction(type,root);
         }
-        delete state.sessionActions[type+":"+root];
+        const previous=record?.previousAction;
+        const dest=previous?.newDate||sessionMoveEntries(type).find(x=>sessionMoveKey(type,x)===root)?.date;
+        if(!dest||sessionMoveConflicts(type,root,dest).length){
+          alert("Der ursprüngliche Termin ist inzwischen belegt.");return;
+        }
+        if(previous)state.sessionActions[type+":"+root]=previous;
+        else delete state.sessionActions[type+":"+root];
         restoreReplacedSessions(type,root);
       }
       save();updateReminderCalendar();render();renderKnee();renderRunning();return;
@@ -1750,7 +1769,7 @@ function renderPlanControl(){
 
   if(todayKey()>="2027"){
     status.textContent=pc.paused?"Pausiert":"Aktiv";
-    detail.textContent="100 Liegestütze täglich · Schliersee am 08.05.2027";
+    detail.textContent="Mo, Mi, Fr · je 100 Liegestütze · Samstag Ruhetag";
     pauseBtn.hidden=pc.paused;resumeBtn.hidden=!pc.paused;return;
   }
   if(pc.paused){
@@ -1854,7 +1873,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=76", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=77", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2221,7 +2240,7 @@ function kneeRotationIndex(k){
 }
 
 function kneePlanFor(k){
-  if(k>="2027-01-01"&&k<="2027-12-31")return circuit(k);
+  if(k>="2027-01-01"&&k<="2027-12-31")return strengthDay(k)?circuit(k):{day:null,exercises:[],notes:[]};
   if(k<KNEE_ROTATION_START)return legacyKneePlanFor(k);
   const day=kneeDay(k);
   if(!day || k>KNEE_END)return {day:null,exercises:[],notes:[]};
@@ -2619,7 +2638,7 @@ function updateReminderSummary(prefs=readReminderForm()){
 function reminderCalendar(){
   const start=todayKey(),strength=new Set(effectiveStrengthEntries().map(x=>x.date));
   const runs=new Set(effectiveRunEntries().map(x=>x.scheduledDate));
-  return start+":"+Array.from({length:28},(_,i)=>{
+  return "v2/"+start+":"+Array.from({length:120},(_,i)=>{
     const day=addDateKey(start,i);
     return Number(strength.has(day))+2*Number(runs.has(day));
   }).join("");
@@ -2687,7 +2706,7 @@ async function loadRemoteReminderPrefs(OneSignal){
     const label=document.querySelector("#pushSchedule");
     if(label && id && suffix){
       label.textContent=id.endsWith(suffix)
-        ? "Vom Versanddienst eingeplant · "+day.split("-").reverse().join(".")+" · "+times+" Uhr"
+        ? (times==="–"?"Keine Erinnerungen geplant · ":"Vom Versanddienst eingeplant · ")+day.split("-").reverse().join(".")+(times==="–"?"":" · "+times+" Uhr")
         : "Der Versand ist für ein anderes Abo geplant. Push-ID prüfen.";
     }
     if(localStorage.getItem("superPaul.reminderPending")==="1")return;

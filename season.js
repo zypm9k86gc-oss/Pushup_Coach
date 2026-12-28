@@ -27,8 +27,11 @@ function seasonRuns(weeks){
   weeks.push({easyKm:5,qualityKm:5,qualityTitle:"Locker vor dem letzten Test",qualitySteps:[relaxed(5)],qualityDetail:"5 km in Zone 2.",...test});
   weeks.push({easyKm:4,qualityKm:3,qualityTitle:"Beine lockern",qualitySteps:[relaxed(3)],qualityDetail:"Sehr locker, keine Intervalle.",longKm:21.0975,longTitle:"Schliersee-Halbmarathon",longDetail:"8. Mai · 14 Uhr · Ziel 1:40 h. Kontrolliert starten, auf flachen Abschnitten etwa 4:44 min/km."});
 }
+function strengthDay(k){
+  return [1,3,5].includes(new Date(k+"T12:00:00").getDay());
+}
 function strengthYear(){
-  return Array.from({length:365},(_,i)=>({date:new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10),pushups:100,plank:0,sets:"5 × 20 oder 10 × 10 über den Tag"}));
+  return Array.from({length:365},(_,i)=>({date:new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10),pushups:100,plank:0,sets:"5 × 20 oder 10 × 10 über den Tag"})).filter(x=>strengthDay(x.date));
 }
 function circuit(k){
   const day=new Date(k+"T12:00:00").getDay();
@@ -49,6 +52,9 @@ function circuit(k){
     [exercise("step","Step-down","10 je Bein","Auf niedriger Stufe stehen und freie Ferse langsam zum Boden senken. Standknie über dem Fuß führen."),exercise("bridge","Hüftbrücke mit Band","15 Wiederholungen","Band oberhalb der Knie. Hüfte anheben und absenken, Knie leicht nach außen drücken.")],
     [exercise("biceps","Bizepscurls mit Band","12 je Arm","Auf das Band stellen, Ellenbogen am Körper lassen und Hände zur Schulter ziehen.")]
   ];
+  // Move Tuesday leg work to Monday and rotate Saturday band work into Wednesday.
+  if(day===1)extras[1].push(...extras[2]);
+  if(day===3)extras[3].push(...extras[6]);
   const exercises=[core[Math.floor(Date.parse(k)/86400000)%3],...(k>="2027-05-04"&&k<="2027-05-10"?[]:extras[day])];
   return {day,exercises,notes:[light?"Entlastung · leichtes Band wählen.":"Erst bei sauberen Wiederholungen den Bandwiderstand erhöhen.","Liegestütze mit Reserve ausführen, bei Bedarf erhöht. Bei Schmerzen pausieren."]};
 }
@@ -62,7 +68,7 @@ function renderSeasonStrength(open){
   const count=Number(totals().pushups)+Number(state.todayPushups||0);
   milestone("pushMilestone","Liegestütze insgesamt",count,1000,n=>n.toLocaleString("de-DE"),"Liegestütze");
   if(modern&&!open){
-    seasonEl("todayProgram").textContent=isPlanPaused()?"Plan pausiert":"Heute ist keine Einheit mehr offen. Ältere Einheiten findest du in der Historie.";
+    seasonEl("todayProgram").textContent=isPlanPaused()?"Plan pausiert":"Heute ist kein Krafttraining mehr offen. Frühere Einheiten findest du in der Historie.";
     seasonEl("restPanel").hidden=true;
     document.querySelector("#page-strength .actions").hidden=true;
   }

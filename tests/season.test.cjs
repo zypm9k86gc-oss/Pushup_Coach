@@ -10,7 +10,10 @@ assert.equal(RUN_SESSIONS.filter(x=>x.race).length,1);
 assert.equal(RUN_SESSIONS.at(-1).date,"2027-05-08");
 assert.deepEqual(RUN_SESSIONS.filter(x=>x.benchmark).map(x=>x.date),RUN_BENCHMARK_DATES);
 const year=strengthYear();
-assert.equal(year.length,365);
+assert.equal(year.length,157);
+assert.ok(year.every(x=>[1,3,5].includes(new Date(x.date).getUTCDay())));
+assert.ok(!RUN_SESSIONS.some(r=>year.some(x=>x.date===r.date)));
+assert.deepEqual(RUN_SESSIONS.filter(r=>new Date(r.date).getUTCDay()===6).map(r=>r.date),["2027-05-08"]);
 for(const day of year){
   assert.equal(day.pushups,100);
   assert.equal(day.plank,0);
