@@ -1,17 +1,19 @@
 const assert=require("node:assert/strict"),fs=require("fs"),vm=require("vm"),{webcrypto:crypto}=require("node:crypto");
 const cloud=fs.readFileSync("cloud.js","utf8");
-const doc={sendGarmin:{},sendStatus:{dataset:{}},exportRun:{value:"run-w06-easy"},queueWindow:{},refreshMac:{},macReason:{},macStats:{}};
+const doc={syncBadge:{dataset:{},setAttribute(){}},sendGarmin:{},sendStatus:{dataset:{}},exportRun:{value:"run-w06-easy"},queueWindow:{},refreshMac:{},macReason:{},macStats:{}};
 const run={id:doc.exportRun.value,title:"Zone 2",scheduledDate:"2026-12-30"};
 let rows=[],saved={},owner="abc";
 const table={async select(){return {data:rows}},async upsert(items){rows=items;return {}}};
-const ctx=vm.createContext({el:id=>doc[id],document:{addEventListener(){}},session:{user:{id:owner}},
+const ctx=vm.createContext({el:id=>doc[id],garminMeta:()=>({}),garminBusy:false,document:{addEventListener(){}},session:{user:{id:owner}},
  window:{addEventListener(){}},localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},crypto,
  state:{runDone:{}},navigator:{onLine:false},todayKey:()=>"2026-12-28",isPlanPaused:()=>false,formatRunShortDate:x=>x,addDateKey:()=>"2027-02-21",
  effectiveRunEntries:()=>[run],client:{from:()=>table},fmtDateDE:v=>v,confirm:()=>true,meta:()=>({owner,revision:1,hash:"test"}),
  recovering:false,decision:null,digest:async()=>"test",backupLoadOK:true,assertAccount(){},schedule(){}});
 vm.runInContext(cloud.slice(cloud.indexOf("const macReasons"),cloud.indexOf("let garminBusy")),ctx);
 (async()=>{
+ ctx.exportSelection();assert.equal(doc.syncBadge.dataset.phase,"error");
  ctx.queueMac("window");ctx.queueMac("window");
+ assert.equal(doc.syncBadge.dataset.phase,"pending");
  assert.match(doc.sendStatus.textContent,/Ausstehend seit/);
  assert.match(doc.macReason.textContent,/offline/);
  ctx.navigator.onLine=true;
@@ -22,7 +24,13 @@ vm.runInContext(cloud.slice(cloud.indexOf("const macReasons"),cloud.indexOf("let
  assert.match(doc.macReason.textContent,/möglicherweise offline/);
  rows=[report];await ctx.refreshMac(true);
  assert.equal(doc.sendStatus.textContent,"Synchronisiert");
+ assert.equal(doc.syncBadge.dataset.phase,"ready");
+ ctx.garminBusy=true;ctx.renderConnection();assert.equal(doc.syncBadge.dataset.phase,"pending");
+ ctx.garminBusy=false;ctx.garminMeta=()=>({failed:true});ctx.renderConnection();assert.equal(doc.syncBadge.dataset.phase,"error");
+ ctx.garminMeta=()=>({failed:false});ctx.renderConnection();assert.equal(doc.syncBadge.dataset.phase,"ready");
  run.scheduledDate="2027-01-03";ctx.exportSelection();assert.match(doc.sendStatus.textContent,/Ausstehend/);
+ assert.equal(doc.syncBadge.dataset.phase,"pending");
  report.payload.reason="login";await ctx.refreshMac(true);assert.match(doc.macReason.textContent,/Anmeldung/);
+ assert.equal(doc.syncBadge.dataset.phase,"error");
  console.log("Mac queue, offline, refresh, automatic changes and errors passed");
 })().catch(err=>{console.error(err);process.exitCode=1});

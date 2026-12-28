@@ -115,14 +115,16 @@ function durationLabel(sec){
   return [h?h+" h":"",m?m+" min":"",s||!sec?s+" s":""].filter(Boolean).join(" ");
 }
 function renderRecentAnalysis(){
-  const box=seasonEl("recentAnalysis");
+  const box=seasonEl("recentAnalysis"),history=seasonEl("runHistoryMetrics");
+  history.replaceChildren();
   const done=Object.entries(state.runDone||{});
-  const runs=Object.values(state.garminRuns||{}).map(a=>({date:a.date,km:a.distanceKm,time:a.durationSeconds,hr:a.avgHr,id:done.find(([,d])=>d.garminId===a.id)?.[0],source:"Garmin"}));
-  for(const d of state.freeRuns||[])runs.push({date:d.completedDate,km:d.km,time:d.durationSeconds,source:"Manuell"});
-  for(const [id,d] of done)if(!d.garminId&&d.durationSeconds)runs.push({id,date:d.completedDate,km:d.km,time:d.durationSeconds,source:"Manuell"});
+  const runs=Object.values(state.garminRuns||{}).map(a=>({activity:a,date:a.date,km:a.distanceKm,time:a.durationSeconds,hr:a.avgHr,id:done.find(([,d])=>d.garminId===a.id)?.[0],source:"Garmin"}));
+  for(const d of state.freeRuns||[])runs.push({recorded:d.recorded,date:d.completedDate,km:d.km,time:d.durationSeconds,source:"Manuell"});
+  for(const [id,d] of done)if(!d.garminId&&d.durationSeconds)runs.push({id,recorded:d.recorded,date:d.completedDate,km:d.km,time:d.durationSeconds,source:"Manuell"});
   const seconds=runs.reduce((total,r)=>total+(Number.isFinite(r.time)&&r.time>0?Math.round(r.time):0),0);
   milestone("timeMilestone","Gesamte erfasste Laufzeit",seconds,36000,durationLabel,"");
-  const data=runs.filter(a=>a.km>0&&a.time>0).sort((a,b)=>b.date.localeCompare(a.date));
+  const data=runs.filter(a=>a.date&&a.km>0&&a.time>0).reverse().sort((a,b)=>b.date.localeCompare(a.date)||
+    (b.recorded||0)-(a.recorded||0)||String(b.activity?.id||"").localeCompare(String(a.activity?.id||""),"en",{numeric:true}));
   showRecords("runningRecord",runningBests(runs,window.loadedRunBest?.()));
   box.replaceChildren();
   if(!data.length){box.textContent="Für den Vergleich einen Lauf mit Distanz und Timerzeit erfassen.";return;}
@@ -143,14 +145,17 @@ function renderRecentAnalysis(){
       line("p","Gegenüber "+fmtDateDE(prev.date)+" (ähnliche Distanz): "+(diff?Math.abs(diff)+" s/km "+(diff<0?"schneller":"langsamer"):"gleiche Pace")+(a.hr&&prev.hr?" · Puls Δ "+Math.round(a.hr-prev.hr)+" bpm":""));
     }
   }
-  const history=document.createElement("details");
-  history.innerHTML="<summary>Letzte Läufe · Distanz und Pace</summary>";
+  if(a.activity&&window.latestGarminFeedback){
+    const advice=window.latestGarminFeedback(a.activity,a.id);
+    if(advice)line("p",advice);
+  }
+  history.innerHTML="<strong>Distanz und Pace</strong>";
   for(const b of data.slice(0,8)){
     const row=document.createElement("p");
     row.textContent=fmtDateDE(b.date)+" · "+formatRunKm(b.km)+" · "+clockText(b.time/b.km)+" min/km · "+b.source;
     history.append(row);
   }
-  box.append(history);
+
 }
 function submitRun(e){
   e.preventDefault();
@@ -160,12 +165,12 @@ function submitRun(e){
   const target=effectiveRunEntries().find(s=>s.id===id&&s.scheduledDate<=todayKey());
   if((!target&&id!=="free")||state.runDone[id]?.garminId||state.runDone[id]?.durationSeconds||!durationSeconds||!(km>0))return alert("Bitte Lauf und Werte prüfen.");
   if(id==="free"){
-    (state.freeRuns??=[]).push({completedDate:todayKey(),km,durationSeconds});
+    (state.freeRuns??=[]).push({completedDate:todayKey(),recorded:Date.now(),km,durationSeconds});
   }else{
-    state.runDone[id]={...state.runDone[id],done:true,completedDate:state.runDone[id]?.completedDate||todayKey(),km,durationSeconds};
+    state.runDone[id]={...state.runDone[id],done:true,completedDate:state.runDone[id]?.completedDate||todayKey(),recorded:Date.now(),km,durationSeconds};
     state.activeRunSessionId=id;
   }
-  e.target.reset();save();render();seasonEl("analysisFold").open=true;seasonEl("recentAnalysis").scrollIntoView({block:"center"});
+  e.target.reset();save();render();seasonEl("manualFold").open=false;seasonEl("recentAnalysis").scrollIntoView({block:"center"});
 }
 
 // FIT protocol, little endian. Fields are [number, width, base type].

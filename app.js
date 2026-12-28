@@ -562,7 +562,8 @@ function sessionMoveProblem(type,key,date){
   const maxDate=type==="run"?RUN_PLAN_GOAL_DATE:(key>="2027"?"2027-12-31":PLAN_GOAL_DATE);
   if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<todayKey()||date>maxDate)return "Bitte einen Termin ab heute innerhalb des Trainingsplans auswählen.";
   const day=new Date(date+"T12:00:00").getDay();
-  if(!Number.isFinite(day)||(day===6))return "Samstag bleibt trainingsfrei.";
+  if(!Number.isFinite(day))return "Bitte einen gültigen Termin wählen.";
+  if(date===RUN_PLAN_GOAL_DATE)return "Der Wettkampftag bleibt geschützt.";
   const source=sessionMoveEntries(type).find(function(item){return sessionMoveKey(type,item)===key;});
   if(type==="strength"&&key>="2027"&&date<"2027")return "Bitte einen Tag in 2027 wählen.";
   const prior=getSessionAction(type,key);
@@ -1769,7 +1770,7 @@ function renderPlanControl(){
 
   if(todayKey()>="2027"){
     status.textContent=pc.paused?"Pausiert":"Aktiv";
-    detail.textContent="Mo, Mi, Fr · je 100 Liegestütze · Samstag Ruhetag";
+    detail.textContent="Mo, Mi, Fr · je 100 Liegestütze · Samstag regulär frei";
     pauseBtn.hidden=pc.paused;resumeBtn.hidden=!pc.paused;return;
   }
   if(pc.paused){
@@ -1873,7 +1874,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=77", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=78", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {

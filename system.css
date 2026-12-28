@@ -195,3 +195,15 @@ body:has(#guide[open]){overflow:hidden}
 .app .run-upcoming-summary-main strong{font-size:14px}
 .app .run-upcoming-detail-text{color:var(--muted)}
 .app .battery-grid .battery-column{background:none}
+.app .connection-title{display:flex;align-items:center;gap:8px}
+#syncBadge{display:inline-grid;place-items:center;min-width:21px;height:21px;line-height:1;font-size:16px;letter-spacing:0;border-radius:50%}
+#syncBadge[data-phase=ready],#syncBadge[data-phase=error]{color:white;font-weight:800;font-size:14px}
+#syncBadge[data-phase=ready]{background:#148043}
+#syncBadge[data-phase=error]{background:#d32f28}
+.app .mac-sync #toGarmin{border:none;margin:0;padding-top:0}
+.app #sendStatus[data-phase=error]{background:rgba(255,60,48,.15)}
+.app #recentAnalysis{margin:8px 0 0}
+.app #recentAnalysis p:last-child{margin-bottom:0}
+.app #runHistoryMetrics p{font-size:14px;color:var(--muted);line-height:1.55}
+.app #fold-run-upcoming-card h3{font-size:15px;margin:14px 0 6px;color:var(--muted)}
+.app #runningPlanOverview summary{font-size:14px}

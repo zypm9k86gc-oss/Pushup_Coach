@@ -267,9 +267,29 @@ function macView(rows,local,problem){
  if(!reason&&info?.reason==="working")reason=Date.now()-Date.parse(info.checked)<600000?"Der Mac überträgt die Läufe.":"Keine Abschlussmeldung vom Mac. Bitte SuperPaul Sync öffnen.";
  if(!reason&&info?.reason)reason=macReasons[info.reason]||"Bitte den Abgleich am Mac prüfen.";
  if(!reason&&(jobs.length||changed)&&!!info)reason="Der Mac hat den Abgleich noch nicht bestätigt. Er ist möglicherweise offline, im Ruhezustand oder wartet auf den nächsten Start.";
+ if(!reason&&info&&!info.last)reason="Der Mac hat noch keinen vollständigen Abgleich bestätigt.";
  if(!reason&&!info)reason="Noch keine Rückmeldung vom Mac. Er ist möglicherweise offline oder SuperPaul Sync ist noch nicht eingerichtet.";
  const title=reason?(queued||info?label:"Noch nicht verbunden"):"Synchronisiert";
- return {title,reason,stats,ready:!reason};
+ const pending=!!(queued||jobs.length||changed&&info||info?.reason==="working"||info&&!info.last);
+ const failed=!!(info?.reason&&info.reason!=="working");
+ return {title,reason,stats,ready:!reason,pending,failed};
+}
+function syncState(view,importMeta,loading,checking){
+ if(view.failed||(!loading&&importMeta.failed))return "error";
+ if(loading||checking||view.pending)return "pending";
+ return view.ready?"ready":"error";
+}
+function renderConnection(){
+ const badge=el("syncBadge");
+ if(!badge)return;
+ const send=el("sendStatus").dataset;
+ const m=garminMeta();
+ const phase=syncState({failed:send.phase==="error",pending:send.phase==="pending",ready:send.phase==="ready"},m,garminBusy,send.phase==="checking");
+ const [symbol,label]={ready:["✓","Synchronisiert"],pending:["⏳","Synchronisation ausstehend"],error:["✕","Nicht synchronisiert"]}[phase];
+ badge.dataset.phase=phase;
+ badge.textContent=symbol;
+ badge.title=label;
+ badge.setAttribute("aria-label",label);
 }
 function exportSelection(){
  const owner=session?.user.id||meta().owner;
@@ -285,8 +305,12 @@ function exportSelection(){
  decision||meta().owner!==owner?"Bitte den Cloud-Konflikt in den Einstellungen klären.":
  macError||(Object.keys(local).length?"Lokal vorgemerkt. Wartet auf die Cloud-Sicherung.":!macRead?"Cloud-Status wird geprüft …":"");
  const view=macView(macRows,local,problem);
- el("sendStatus").textContent=view.title;
+ el("sendStatus").textContent=view.failed?"Nicht synchronisiert · "+view.title:view.title;
  el("sendStatus").dataset.ready=String(view.ready);
+ const checking=!!(session&&navigator.onLine&&!decision&&!recovering&&!macRead&&!macError&&owner===meta().owner);
+ const blocked=!!(macError||decision||recovering||(!session&&navigator.onLine));
+ el("sendStatus").dataset.phase=view.failed||blocked?"error":view.ready?"ready":view.pending?"pending":checking?"checking":"error";
+ renderConnection();
  el("macReason").textContent=view.reason;
  el("macStats").textContent=view.stats;
 }
@@ -491,7 +515,7 @@ function coachPanel(a,linked){
  if(target?.historical)body.append(node("small","Historische Einheit: ursprüngliche Zeitvorgaben; die neuen Streckenintervalle werden nicht rückwirkend angewendet."));
  const rpe=node("select");rpe.setAttribute("aria-label","Subjektive Belastung");rpe.append(new Option("Belastung (RPE) auswählen",""));for(let i=1;i<=10;i++)rpe.append(new Option(i+"/10",String(i)));rpe.value=String(feedback.rpe??"");
  const pain=node("select");pain.setAttribute("aria-label","Beschwerden");[["","Beschwerden auswählen"],["none","Keine Beschwerden"],["light","Leichte Beschwerden"],["strong","Deutliche Beschwerden"]].forEach(([v,l])=>pain.append(new Option(l,v)));pain.value=feedback.pain||"";
- function store(){if(!backupLoadOK)return;state.runCoachFeedback=state.runCoachFeedback||{};state.runCoachFeedback[a.id]={rpe:rpe.value?Number(rpe.value):null,pain:pain.value};save();body.querySelector(".coach-feedback").textContent=SuperPaulCoach.analyze(a,target,detail,state.runCoachFeedback[a.id]).message;}
+ function store(){if(!backupLoadOK)return;state.runCoachFeedback=state.runCoachFeedback||{};state.runCoachFeedback[a.id]={rpe:rpe.value?Number(rpe.value):null,pain:pain.value};save();body.querySelector(".coach-feedback").textContent=SuperPaulCoach.analyze(a,target,detail,state.runCoachFeedback[a.id]).message;renderRecentAnalysis();}
  rpe.addEventListener("change",store);pain.addEventListener("change",store);body.append(node("strong","Dein Gefühl nach dem Lauf"),rpe,pain);
  if(detail){
    
@@ -502,9 +526,15 @@ function coachPanel(a,linked){
 }
 
 function garminAuto(){try{return localStorage.getItem(GARMIN_PREF)==="1";}catch(e){return false;}}
+window.latestGarminFeedback=(a,id)=>{
+ const plan=id&&RUN_SESSIONS.find(s=>s.id===id);
+ const target=plan?SuperPaulCoach.targetFor(a,plan,state.runDone[id].plannedTarget):null;
+ return SuperPaulCoach.analyze(a,target,cachedDetail(a.id),state.runCoachFeedback?.[a.id]||{}).message;
+};
 function garminStatus(message){el("garminStatus").textContent=message;}
 function renderGarminLastSuccess(){
  const m=garminMeta();
+ if(!garminBusy&&m.message)garminStatus(m.message);
  el("garminLastSuccess").textContent=m.lastSuccess?"Letzter erfolgreicher Garmin-Abruf: "+backupDateLabel(m.lastSuccess):"Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst";
 }
 function garminDuration(seconds){
@@ -584,6 +614,7 @@ function renderGarmin(){
  el("garminAuto").checked=garminAuto();
  el("garminSync").disabled=garminBusy;
  renderGarminLastSuccess();
+ renderConnection();
 }
 function validGarminActivity(a){return a&&typeof a.id==="string"&&/^\d+$/.test(a.id)&&/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&typeof a.name==="string"&&typeof a.type==="string"&&a.type.includes("running");}
 async function fetchGarmin(automatic=false){
@@ -612,11 +643,11 @@ async function fetchGarmin(automatic=false){
    });
    if(changed)save();
    const message="Garmin verbunden · "+activities.length+" Läufe abgerufen · "+changed+" neu oder aktualisiert.";
-   setGarminMeta(owner,{lastSuccess:new Date().toISOString(),message});garminStatus(message);success=true;
+   setGarminMeta(owner,{lastSuccess:new Date().toISOString(),message,failed:false});garminStatus(message);success=true;
  }catch(e){
    if(session?.user.id===owner){
      const message="Garmin: "+(e.message||"Abruf fehlgeschlagen")+". Bisherige Daten bleiben erhalten.";
-     setGarminMeta(owner,{message});garminStatus(message);
+     setGarminMeta(owner,{message,failed:true});garminStatus(message);
    }
  }
  finally{garminBusy=false;renderGarmin();}
