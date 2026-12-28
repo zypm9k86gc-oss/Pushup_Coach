@@ -119,7 +119,8 @@ function showRecords(id,items){
   const day=todayKey();
   const first=items.findIndex(x=>x.fresh);
   const current=previous?.day===day?items.findIndex(x=>x.label===previous.label):-1;
-  let index=current>=0?current:first>=0?first:Math.floor(Date.parse(day)/86400000)%Math.max(items.length,1);
+  const updated=items.findIndex(x=>x.fresh&&previous?.values?.get(x.label)!==x.value);
+  let index=updated>=0?updated:current>=0?current:first>=0?first:Math.floor(Date.parse(day)/86400000)%Math.max(items.length,1);
   box.hidden=false;
   box.disabled=items.length<2;
   if(!items.length){
@@ -127,7 +128,7 @@ function showRecords(id,items){
     box.onclick=null;return;
   }
   function draw(){
-    const x=items[index];recordViews.set(id,{label:x.label,day});
+    const x=items[index];recordViews.set(id,{label:x.label,day,values:new Map(items.map(item=>[item.label,item.value]))});
     box.innerHTML='<span>'+(x.fresh?"Neuer Bestwert":"Persönlicher Bestwert")+'</span><strong>'+x.value+'</strong><b>'+x.label+'</b><small>'+formatRunShortDate(x.day)+' '+x.day.slice(0,4)+(x.note?" · "+x.note:"")+'</small>'+(items.length>1?'<em>Weiter · '+(index+1)+'/'+items.length+' ›</em>':"");
   }
   box.onclick=()=>{index=(index+1)%items.length;draw();};
