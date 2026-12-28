@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=72" rel="manifest"/>
-<link href="favicon-32.png?v=72" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=72" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=72" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=72" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=73" rel="manifest"/>
+<link href="favicon-32.png?v=73" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=73" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=73" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=73" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=72"></script>
+<script src="push-config.js?v=73"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -189,7 +189,10 @@
 <p class="entry-note" id="runningPaceGuidance"><strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Einlaufen und Trabpausen in HF-Zone 1–2.</p></section>
 <section class="card running-stats-card"><div id="runningStats" class="running-stats"></div></section>
 </details><h2>Offenes Training</h2><section class="card run-session-card"><div id="runningTodayCard"></div></section>
-<section class="card season-form"><details><summary>An Venu 3 übertragen</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p><button class="primary wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></section>
+<section class="card season-form"><details><summary>An Venu 3 übertragen</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p><button type="button" class="primary wide" id="sendGarmin">An Garmin senden</button>
+<p id="sendStatus" role="status" aria-live="polite">Starte zuerst die Garmin-Brücke am Rechner.</p>
+<p class="entry-note"><a style="color:inherit" href="https://github.com/zypm9k86gc-oss/Pushup_Coach/tree/main/garmin" target="_blank" rel="noopener">Garmin-Brücke einrichten ↗</a> · Inoffizielle Verbindung. Die Brücke muss innerhalb von 90 Sekunden reagieren. Spätere Änderungen und Absagen bitte auch in Garmin Connect übernehmen.</p>
+<button class="secondary-button wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></section>
 <h2>Daten erfassen</h2><section class="card season-form"><details><summary>Manueller Eintrag</summary><form id="manualRun"><select id="runChoice" aria-label="Offener Lauf"></select><label>Distanz in km<input id="runKm" required type="number" step="0.001" min="0.001" max="500"></label><label>Timerzeit<input id="runTime" required placeholder="mm:ss oder h:mm:ss"></label><button class="primary wide">Lauf speichern</button></form></details></section>
 <section class="card garmin-card"><div class="entry-heading">Garmin Venu 3 · Laufdaten</div><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></section><h2>Laufanalyse</h2><section class="card"><div id="recentAnalysis"></div><div id="garminRecentRuns"></div></section>
 <section class="card run-stretch-card"><div class="entry-heading">Dehnen: Beine, Hüfte & Oberkörper</div><p class="entry-note">Nach jedem Lauf, ohne in den Schmerz hineinzudehnen. Ruhig atmen und beide Seiten gleichmäßig bearbeiten.</p><div id="runningStretchRoutine"></div></section>
@@ -379,10 +382,10 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="personal.js?v=72"></script><script src="season.js?v=72"></script><script src="app.js?v=72"></script>
-<script src="coach.js?v=72"></script>
-<script src="cloud.js?v=72"></script>
-<script src="coach-report.js?v=72"></script>
+<script src="personal.js?v=73"></script><script src="season.js?v=73"></script><script src="app.js?v=73"></script>
+<script src="coach.js?v=73"></script>
+<script src="cloud.js?v=73"></script>
+<script src="coach-report.js?v=73"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

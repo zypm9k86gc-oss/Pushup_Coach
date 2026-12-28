@@ -19,6 +19,7 @@ function meta(){try{return JSON.parse(localStorage.getItem(META)||"{}")||{};}cat
 function setMeta(m){localStorage.setItem(META,JSON.stringify(m));}
 function status(s){el("cloudStatus").textContent=s;}
 function ui(){
+ if(el("sendGarmin")&&typeof exportKey!=="undefined")exportSelection();
  const signed=!!session,owner=meta().owner,wrong=signed&&owner&&owner!==session.user.id;
  el("cloudAccount").textContent=signed?(session.user.email||"Angemeldet"):"Nicht angemeldet";
  el("cloudAuthForm").hidden=signed||recovering;
@@ -228,6 +229,63 @@ el("cloudSignOut").addEventListener("click",async()=>{
 window.addEventListener("online",()=>{getClient().then(()=>schedule(0)).catch(()=>status("Cloud nicht erreichbar."));});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(session)schedule(0);else getClient().catch(()=>{});}});
 setInterval(()=>{if(document.visibilityState==="visible"&&session&&!decision)schedule(0);},60000);
+
+// The local bridge only receives a plan key and the confirmed calendar day.
+let exportBusy=false,exportPoll,exportKey="";
+const exportNote=msg=>{el("sendStatus").textContent=msg;};
+const currentExport=()=>effectiveRunEntries().find(r=>r.id===el("exportRun").value);
+function canSend(run){
+ return run&&run.scheduledDate>=todayKey()&&!state.runDone[run.id]?.done;
+}
+function exportSelection(){
+ const run=currentExport(),key=[session?.user.id,run?.id,run?.scheduledDate].join("/");
+ if(key!==exportKey){
+   exportKey=key;clearTimeout(exportPoll);
+   exportNote(canSend(run)?"Starte zuerst die Garmin-Brücke am Rechner.":"Wähle einen offenen Lauf ab heute.");
+ }
+ el("sendGarmin").disabled=exportBusy||!canSend(run);
+}
+async function sendGarmin(submit=true){
+ if(exportBusy)return;
+ exportSelection();
+ const run=currentExport(),key=exportKey;
+ if(!canSend(run))return;
+ clearTimeout(exportPoll);
+ if(!garminAllowed())return exportNote("Bitte zuerst in der Cloud anmelden und den Abgleich abschließen.");
+ if(!navigator.onLine)return exportNote("Für den Versand brauchst du eine Internetverbindung.");
+ exportBusy=true;exportSelection();
+ const table=()=>client.from("garmin_exports");
+ const stillCurrent=()=>key===exportKey&&session?.user.id===owner;
+ const owner=session.user.id;
+ try{
+   exportNote("Versandstatus wird geprüft …");
+   const result=await table().select("*").eq("run_id",run.id).maybeSingle();
+   if(result.error)throw result.error;
+   if(!stillCurrent())return;
+   const job=result.data,age=job?Date.now()-Date.parse(job.created_at):0;
+   if(job?.state==="sent")return exportNote("In Garmin Connect für "+fmtDateDE(job.day)+" eingeplant. "+(job.day===run.scheduledDate?"Jetzt die Venu 3 synchronisieren.":"Das Datum hat sich geändert. Bitte in Garmin Connect anpassen."));
+   if(job&&(job.state==="waiting"&&age<90000||job.state==="working"&&age<600000)){
+     exportNote((job.state==="waiting"?"Warte auf die Garmin-Brücke":"Übertragung läuft")+" · "+fmtDateDE(job.day)+" …");
+     exportPoll=setTimeout(()=>sendGarmin(false),3500);return;
+   }
+   if(!submit)return exportNote(job?.state==="waiting"?"Brücke nicht erreichbar. Starte sie und sende erneut.":job?"Status unklar. Prüfe vor dem erneuten Senden den Garmin-Kalender.":"Kein Auftrag vorhanden.");
+   if(!confirm((job&&job.state!=="waiting"?"Nur fortfahren, wenn der Termin in Garmin Connect fehlt.\n":"")+run.title+" am "+fmtDateDE(run.scheduledDate)+" in Garmin Connect einplanen?"))return exportNote("Kein neuer Auftrag.");
+   if(job){
+     const del=await table().delete().eq("request_id",job.request_id).eq("state",job.state).select();
+     if(del.error||!del.data.length)throw Error();
+   }
+   if(!stillCurrent()||!canSend(currentExport())||currentExport().scheduledDate!==run.scheduledDate)return;
+   const sent=await table().insert({run_id:run.id,day:run.scheduledDate});
+   if(sent.error&&sent.error.code!=="23505")throw sent.error;
+   if(stillCurrent()){
+     exportNote("Warte auf die Garmin-Brücke …");
+     exportPoll=setTimeout(()=>sendGarmin(false),2500);
+   }
+ }catch(e){if(stillCurrent())exportNote("Status nicht abrufbar. Verbindung prüfen und erneut auf „An Garmin senden“ tippen.");}
+ finally{exportBusy=false;exportSelection();}
+}
+el("sendGarmin").onclick=()=>sendGarmin();
+document.addEventListener("superpaul-export",exportSelection);
 
 let garminBusy=false;
 const GARMIN_PREF="superPaul.garminAuto.v1",GARMIN_SYNC_META="superPaul.garminSync.v2",GARMIN_INTERVAL=15*60000;

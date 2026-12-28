@@ -76,6 +76,7 @@ function describeStep(s){
   return (label[s.kind]||"Laufen")+" · "+formatRunKm(s.km)+(s.paceMin?" · "+clockText(s.paceMin)+"–"+clockText(s.paceMax)+" min/km":s.hrMin?" · "+s.hrMin+"–"+s.hrMax+" bpm":"");
 }
 function updateSteps(){
+  if(typeof CustomEvent==="function"&&document.dispatchEvent)document.dispatchEvent(new CustomEvent("superpaul-export"));
   const target=effectiveRunEntries().find(s=>s.id===seasonEl("exportRun").value);
   seasonEl("stepsPreview").textContent=target?.steps.map(describeStep).join("\n")||"Kein Lauf verfügbar";
 }
@@ -85,7 +86,8 @@ function renderSeasonRunning({open,due,selected,next}){
     const manual=id==="runChoice";
     const list=effectiveRunEntries().filter(s=>!manual||(s.scheduledDate<=todayKey()&&!state.runDone[s.id]?.garminId&&!state.runDone[s.id]?.durationSeconds));
     select.replaceChildren(...list.map(s=>new Option(formatRunShortDate(s.scheduledDate)+" · "+s.title+" · "+formatRunKm(s.km),s.id)));
-    const best=[selected?.id,prior,next?.id,...list.slice(-1).map(s=>s.id)].find(v=>list.some(s=>s.id===v));
+    const best=manual?[selected?.id,prior,next?.id,list.at(-1)?.id].find(v=>list.some(s=>s.id===v)):
+      (list.find(s=>s.id===prior)||list.find(s=>s.scheduledDate>=todayKey()&&!state.runDone[s.id]?.done)||list.at(-1))?.id;
     if(best)select.value=best;
     if(manual){
       select.add(new Option("Freier Lauf · heute","free"));
