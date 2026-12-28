@@ -145,22 +145,22 @@ html[data-theme] .app .card:has(>.fold):not(.mac-sync),html[data-theme] .app .ca
 .app button.info{display:inline-grid;place-items:center;vertical-align:middle;background:none;color:var(--accent);border:0;padding:0;width:40px;height:40px;min-height:40px;margin:-7px -6px -7px 0;cursor:pointer;border-radius:50%;flex:none}
 .app button.info:before{content:"i";display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.6px solid currentColor;font:600 13px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:0}
 .app .info-row{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px;margin:12px 0}
-dialog#guide{position:fixed;inset:0;margin:auto;max-height:84dvh;width:min(460px,calc(100% - 28px));max-width:100%;padding:0;overflow:hidden;border:0;background:var(--card);color:var(--text);border-radius:26px;box-shadow:0 20px 100px #0004}
-dialog#guide[open]{display:flex;flex-direction:column}
-#guide::backdrop{background:#0005;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-#guide header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px;gap:8px}
-#guide h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.03em}
-#guide #guideClose{width:38px;min-height:38px;flex:none;padding:0;color:var(--muted);background:var(--wash);border-radius:50%;font-size:24px;font-weight:400}
-#guideBody{overflow:auto;overscroll-behavior:contain;padding:0 20px 20px}
-#guide p{color:var(--text);font-size:16px;line-height:1.5;margin:6px 0 15px}
-#guide a{color:var(--accent)}
-#guide figure{margin:4px 0 16px}
-#guide figure a{display:block;font-size:12px;text-decoration:none;padding-top:7px;overflow-wrap:anywhere}
-#guide img{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain;background:var(--wash);border-radius:15px}
-#guideBody button{width:100%}
+dialog:is(#guide,#exerciseDialog){position:fixed;inset:0;margin:auto;max-height:84dvh;width:min(460px,calc(100% - 28px));max-width:100%;padding:0;overflow:hidden;border:0;background:var(--card);color:var(--text);border-radius:26px;box-shadow:0 20px 100px #0004}
+dialog:is(#guide,#exerciseDialog)[open]{display:flex;flex-direction:column}
+:is(#guide,#exerciseDialog)::backdrop{background:#0005;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+:is(#guide,#exerciseDialog) header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px;gap:8px}
+:is(#guide,#exerciseDialog) h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.03em}
+:is(#guide,#exerciseDialog) :is(#guideClose,#exerciseClose){width:38px;min-height:38px;flex:none;padding:0;color:var(--muted);background:var(--wash);border-radius:50%;font-size:24px;font-weight:400}
+:is(#guideBody,#exerciseBody){overflow:auto;overscroll-behavior:contain;padding:0 20px 20px}
+:is(#guide,#exerciseDialog) p{color:var(--text);font-size:16px;line-height:1.5;margin:6px 0 15px}
+:is(#guide,#exerciseDialog) a{color:var(--accent)}
+:is(#guide,#exerciseDialog) figure{margin:4px 0 16px}
+:is(#guide,#exerciseDialog) figure a{display:block;font-size:12px;text-decoration:none;padding-top:7px;overflow-wrap:anywhere}
+:is(#guide,#exerciseDialog) img{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain;background:var(--wash);border-radius:15px}
+:is(#guideBody,#exerciseBody) button{width:100%}
 #guide .move-list button{display:flex;align-items:center;justify-content:space-between;min-height:49px;gap:8px;background:none;color:var(--text);text-align:left;border-bottom:1px solid var(--border);border-radius:0;padding:9px 0}
 #guide .move-list button:after{content:"›";font-size:22px;color:var(--muted)}
-body:has(#guide[open]){overflow:hidden}
+body:has(#guide[open],#exerciseDialog[open]){overflow:hidden}
 .app .app-brand-logo{filter:none;flex-basis:32px}
 .app .battery-column .battery-title{text-transform:none;letter-spacing:-.02em;font-size:clamp(14px,3.8vw,16px);font-weight:620;min-height:32px}
 .app .battery-column .battery-title button.info{width:34px}
@@ -278,4 +278,28 @@ html body .app .goalThumb{position:absolute;bottom:15px;right:15px;width:27%;pad
 #guide .run-library button{text-align:left;white-space:normal}
 #guide .run-library button span{display:grid;gap:4px;padding-block:6px}
 #guide .run-library small{font-weight:450;color:var(--muted)}
-#guide .run-steps{padding-left:22px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+#exerciseDialog .run-steps{padding-left:22px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+
+body:has(#guide[open]) #exerciseDialog::backdrop{background:rgba(0,0,0,.24);backdrop-filter:none;-webkit-backdrop-filter:none}
+dialog#exerciseDialog{width:min(424px,calc(100% - 48px));max-height:76dvh;box-shadow:0 12px 48px #0004}
+#exerciseDialog h2{overflow-wrap:anywhere;line-height:1.15}
+#exerciseDialog #exerciseClose{min-width:40px;min-height:40px}
+.app #toGarmin>summary #syncBadge{flex:none;margin-left:-4px}
+.app .milestone{grid-template-columns:1fr;grid-template-rows:auto auto 6px minmax(1.45em,auto);gap:5px;line-height:1.35}
+.app .milestone strong{font-size:22px}
+.app button.personal-record{min-height:144px;line-height:1.3;align-content:center;grid-template-rows:auto auto auto auto}
+.app .personal-record :is(small,b){font-size:14px}
+.app #totalsFold .stat{display:grid;grid-template-rows:1fr auto;align-items:end;gap:6px;margin:0;padding:12px 5px;background:var(--wash);border-radius:14px}
+.app #totalsFold .label{font-weight:500;color:var(--muted);font-size:13px}
+.app #totalsFold .stat-number{font-size:clamp(21px,6.1vw,28px);line-height:1.15}
+.app #totalsFold .stats+.card{text-align:center;margin:10px 0 0;background:var(--wash);border-radius:14px}
+.app #localBackupList{display:grid;grid-template-columns:minmax(0,1fr);margin:8px 0 14px}
+.app .local-backup-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:13px 0;gap:10px;border-top:1px solid var(--border)}
+.app .local-backup-row strong,.app .local-backup-row small{display:block;font-variant-numeric:tabular-nums}
+.app .local-backup-row strong{font-size:14px;line-height:1.45}
+.app .local-backup-row small{color:var(--muted);font-size:12px;margin-top:3px}
+.app #localBackupList button{width:auto;margin:0;font-size:13px;min-height:44px;padding:8px 12px}
+@media(max-width:390px){
+ .app .local-backup-row{grid-template-columns:minmax(0,1fr)}
+ .app #localBackupList button{width:100%}
+}

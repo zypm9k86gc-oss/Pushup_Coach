@@ -15,6 +15,7 @@
  const find=(page,k)=>Array.from(page.querySelectorAll("details")).find(d=>key(d)===k);
  const label=d=>{
    const s=menu(d);
+   if(d.id==="toGarmin")return "An Garmin senden";
    if(d.matches(".run-upcoming-detail"))return s.querySelector("strong").textContent+" · "+s.querySelector(".run-upcoming-date").textContent;
    if(d.matches(".run-stretch-history-detail"))return "Dehnen · "+s.querySelector("strong").textContent;
    return s.textContent.trim();
@@ -85,7 +86,7 @@
  window.spPages={root,open,finish};
  main.addEventListener("click",event=>{
    const summary=event.target.closest(".page-view details > summary");
-   if(!summary||summary.parentElement.hasAttribute("data-inline")||event.target.closest("button,a,input,select"))return;
+   if(!summary||event.target.closest("button,a,input,select"))return;
    event.preventDefault();
    open(summary.parentElement);
  },true);

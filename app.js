@@ -1872,7 +1872,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=82", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=83", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2001,8 +2001,13 @@ async function refreshBackupPanel(){
     if(!records.length){list.textContent="Noch keine lokalen Sicherungen vorhanden.";return;}
     records.forEach(record=>{
       const row=document.createElement("div");row.className="local-backup-row";
-      const label=document.createElement("span");label.textContent=(record.kind==="restore"?"Vor Wiederherstellung · ":"Tagesbackup · ")+backupDateLabel(record.createdAt);
+      row.setAttribute("role","listitem");
+      const label=document.createElement("div"),date=document.createElement("strong"),kind=document.createElement("small");
+      date.textContent=backupDateLabel(record.createdAt);
+      kind.textContent=record.kind==="restore"?"Vor Wiederherstellung":"Tagesbackup";
+      label.append(date,kind);
       const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent="Wiederherstellen";
+      button.setAttribute("aria-label",kind.textContent+" vom "+date.textContent+" wiederherstellen");
       button.addEventListener("click",()=>restoreTrainingBackup(record.data,backupDateLabel(record.createdAt)));
       row.append(label,button);list.append(row);
     });

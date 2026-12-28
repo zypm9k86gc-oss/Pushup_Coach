@@ -17,19 +17,23 @@
    $('meta[name="theme-color"]').content=dark?"#000000":"#f2f2f7";
  }
  theme();$("#themeBtn").addEventListener("click",theme);
- const dialog=$("#guide"),body=$("#guideBody");
- function present(title,...content){
-   $("#guideTitle").textContent=title;
-   body.replaceChildren(...content);body.scrollTop=0;
-   if(!dialog.open)dialog.showModal();
-   $("#guideClose").focus({preventScroll:true});
+ function popup(id,titleId,contentId,closeId){
+   const dialog=$(id),body=$(contentId),close=$(closeId);
+   close.onclick=()=>dialog.close();
+   dialog.addEventListener("close",()=>{if(!dialog.open)body.replaceChildren();});
+   dialog.addEventListener("click",e=>{
+     const r=dialog.getBoundingClientRect();
+     if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
+   });
+   return (title,...content)=>{
+     $(titleId).textContent=title;
+     body.replaceChildren(...content);
+     if(!dialog.open)dialog.showModal();
+     body.scrollTop=0;close.focus({preventScroll:true});
+   };
  }
- $("#guideClose").onclick=()=>dialog.close();
- dialog.addEventListener("close",()=>body.replaceChildren());
- dialog.addEventListener("click",e=>{
-   const b=dialog.getBoundingClientRect();
-   if(e.target===dialog&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))dialog.close();
- });
+ const present=popup("#guide","#guideTitle","#guideBody","#guideClose");
+ const exercise=popup("#exerciseDialog","#exerciseTitle","#exerciseBody","#exerciseClose");
  function tag(name,txt){
    const el=document.createElement(name);el.textContent=txt;return el;
  }
@@ -56,8 +60,7 @@
      }
      load(0);content.unshift(fig);
    }
-   const back=tag("button","Alle Übungen");back.type="button";back.onclick=library;content.push(back);
-   present(name,...content);
+   exercise(name,...content);
  }
  function library(){
    const list=tag("div","");list.className="move-list";
@@ -70,7 +73,7 @@
    present("Übungen",tag("p","Kraft & Stabilität · 2026 und 2027. Fotos werden beim Öffnen von externen Seiten geladen."),list);
  }
  $("#allMoves").onclick=library;
- function runningLibrary(restore=0){
+ function runningLibrary(){
    const list=tag("div","");list.className="move-list run-library";
    const types=["Lockere Dauerläufe","Tempo & Intervalle","Lange Läufe","Ausdauer-Tests","Wettkampf"];
    const groups=types.map(()=>new Map());
@@ -90,18 +93,14 @@
        label.append(tag("strong",run.title),tag("small",formatRunKm(run.km)+(run.optional?" · optional":"")+" · "+(weeks.length>1?weeks.length+" Termine":dates)));
        btn.append(label);
        btn.onclick=()=>{
-         const y=body.scrollTop;
          const steps=tag("ol","");steps.className="run-steps";
          for(const step of run.steps)steps.append(tag("li",describeStep(step)));
-         const back=tag("button","Alle Laufübungen");back.type="button";
-         back.onclick=()=>runningLibrary(y);
-         present(run.title,tag("strong",formatRunKm(run.km)+" · "+dates),tag("p",run.detail),steps,back);
+         exercise(run.title,tag("strong",formatRunKm(run.km)+" · "+dates),tag("p",run.detail),steps);
        };
        list.append(btn);
      }
    });
    present("Übungen",tag("p","Lauftrainings aus allen 24 Wochen. Gleiche Einheiten sind zusammengefasst."),list);
-   body.scrollTop=restore;
  }
  $("#allRuns").onclick=()=>runningLibrary();
  document.addEventListener("click",e=>{const btn=e.target.closest("[data-move]");if(btn)showMove(btn.dataset.move,btn);});
@@ -137,6 +136,8 @@
    ["#exportFit + p","#exportFit","FIT-Datei"]
  ]){
    const note=$(selector);if(!note)continue;
-   const row=tag("div",txt);row.className="info-row";note.before(row);explain(row,[note],txt);
+   const row=tag("div",txt);row.className="info-row";note.before(row);
+   const notes=heading==="#reminderFold"?[note,...document.querySelectorAll("#reminderFold .reminder-setting-help,#reminderFold .push-device-help")]:[note];
+   explain(row,notes,txt);
  }
 })();
