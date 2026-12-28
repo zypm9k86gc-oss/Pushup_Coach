@@ -149,13 +149,24 @@ function renderRecentAnalysis(){
     const advice=window.latestGarminFeedback(a.activity,a.id);
     if(advice)line("p",advice);
   }
-  history.innerHTML="<strong>Distanz und Pace</strong>";
+  const table=document.createElement("table");
+  table.className="pace-table";
+  table.innerHTML='<caption>Distanz und Pace</caption><thead><tr><th scope="col">Lauftag</th><th scope="col">Distanz</th><th scope="col">Pace</th></tr></thead>';
+  const rows=table.createTBody();
   for(const b of data.slice(0,8)){
-    const row=document.createElement("p");
-    row.textContent=fmtDateDE(b.date)+" · "+formatRunKm(b.km)+" · "+clockText(b.time/b.km)+" min/km · "+b.source;
-    history.append(row);
+    const row=rows.insertRow();
+    const day=new Date(b.date+"T12:00:00");
+    const values=[
+      [day.toLocaleDateString("de-DE",{weekday:"long"}), day.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})],
+      [Number(b.km).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" km",b.source],
+      [clockText(b.time/b.km),"min/km"]
+    ];
+    for(const [main,note] of values){
+      const cell=row.insertCell(),small=document.createElement("small");
+      cell.textContent=main;small.textContent=note;cell.append(small);
+    }
   }
-
+  history.append(table);
 }
 function submitRun(e){
   e.preventDefault();

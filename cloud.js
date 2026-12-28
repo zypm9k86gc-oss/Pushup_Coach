@@ -276,21 +276,28 @@ function macView(rows,local,problem){
  return {title,reason,stats,ready:!reason,pending,failed};
 }
 function syncState(view,importMeta,loading,checking){
- if(view.failed||(!loading&&importMeta.failed))return "error";
- if(loading||checking||view.pending)return "pending";
- return view.ready?"ready":"error";
+ if(loading||checking)return "pending";
+ if(view.failed)return "error";
+ if(view.pending)return "pending";
+ // Imports and scheduled exports are independent. An import warning stays
+ // on its own row even when the eight-week plan is fully confirmed.
+ if(view.ready)return "ready";
+ if(view.unpaired&&importMeta.lastSuccess&&!importMeta.failed)return "ready";
+ return "error";
 }
 function renderConnection(){
  const badge=el("syncBadge");
  if(!badge)return;
  const send=el("sendStatus").dataset;
  const m=garminMeta();
- const phase=syncState({failed:send.phase==="error",pending:send.phase==="pending",ready:send.phase==="ready"},m,garminBusy,send.phase==="checking");
- const [symbol,label]={ready:["✓","Synchronisiert"],pending:["⏳","Synchronisation ausstehend"],error:["✕","Nicht synchronisiert"]}[phase];
+ const phase=syncState({failed:send.phase==="error",pending:send.phase==="pending",ready:send.phase==="ready",unpaired:send.phase==="unpaired"},m,garminBusy,send.phase==="checking");
+ const [symbol,label]={ready:["✓",send.phase==="unpaired"?"Import synchronisiert":"Trainingsplan synchronisiert"],pending:["⏳","Synchronisation ausstehend"],error:["✕","Nicht synchronisiert"]}[phase];
  badge.dataset.phase=phase;
  badge.textContent=symbol;
  badge.title=label;
  badge.setAttribute("aria-label",label);
+ const warning=el("importWarning");
+ if(warning)warning.hidden=garminBusy||!m.failed||Number(m.lastAttempt)<=Date.parse(m.lastSuccess);
 }
 function exportSelection(){
  const owner=session?.user.id||meta().owner;
@@ -310,7 +317,7 @@ function exportSelection(){
  el("sendStatus").dataset.ready=String(view.ready);
  const checking=!!(session&&navigator.onLine&&!decision&&!recovering&&!macRead&&!macError&&owner===meta().owner);
  const blocked=!!(macError||decision||recovering||(!session&&navigator.onLine));
- el("sendStatus").dataset.phase=view.failed||blocked?"error":view.ready?"ready":view.pending?"pending":checking?"checking":"error";
+ el("sendStatus").dataset.phase=view.failed||blocked?"error":view.ready?"ready":view.pending?"pending":checking?"checking":macRead&&navigator.onLine&&session&&!macRows.length?"unpaired":"error";
  renderConnection();
  el("macReason").textContent=view.reason;
  el("macStats").textContent=view.stats;
@@ -666,8 +673,8 @@ function refreshGarmin(){
 el("garminSync").addEventListener("click",()=>fetchGarmin());
 el("garminAuto").addEventListener("change",()=>{localStorage.setItem(GARMIN_PREF,el("garminAuto").checked?"1":"0");if(garminAuto())fetchGarmin();});
 setInterval(()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();}},60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();}});
-window.addEventListener("online",refreshGarmin);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();refreshMac();}});
+window.addEventListener("online",()=>{refreshGarmin();refreshMac(true);});
 
 ui();
 try{renderGarmin();}catch(e){garminStatus("Laufdaten konnten nicht angezeigt werden.");}

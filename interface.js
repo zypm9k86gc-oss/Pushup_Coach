@@ -1,11 +1,11 @@
 (()=>{
  const $=s=>document.querySelector(s);
  const shapes={
- overview:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18m-13 5h.3m3.7 0h.3m3.7 0h.3"/>',
- strength:'<path d="M3 9v6m18-6v6M1 12h2m18 0h2M8 12h8"/><rect x="4" y="6" width="4" height="12" rx="1.6"/><rect x="16" y="6" width="4" height="12" rx="1.6"/>',
- running:'<circle cx="15.5" cy="4" r="1.6" fill="currentColor"/><path d="m5 10 3-3 5 .6 3.2 4H21M13 8l-3 6 5 2.5.8 5m-6-8-3.1 4.7H2"/>',
- history:'<path d="M4 20v-6m5 6V9m6 11V4m5 16V8" stroke-width="3.1"/>',
- settings:'<circle cx="12" cy="12" r="3.5"/><path d="m9.7 4 .5-2h3.6l.5 2 2.1.9 1.8-1 2.3 2.5-1 1.8.8 2 1.8.4v3l-1.9.5-.8 2 1 1.8-2.4 2.4-1.8-1-2 .8-.5 2H10l-.5-2-2-.8-1.8 1-2.4-2.5 1-1.8-.8-2-1.6-.4v-3.3l1.8-.4.8-2-1-1.8L6 3.8l1.7 1Z"/>',
+ overview:'<rect x="2.5" y="4.3" width="19" height="17.2" rx="3.6"/><path d="M7.5 2.5V6m9-3.5V6M3 9h18"/><path stroke-width="2.4" d="M7.5 13h.05m4.45 0h.05m4.45 0h.05m-9.05 4h.05m4.45 0h.05"/>',
+ strength:'<g fill="currentColor" stroke="none"><rect x=".6" y="10.6" width="22.8" height="2.8" rx="1.4"/><rect x="2.4" y="7" width="2.7" height="10" rx="1.35"/><rect x="18.9" y="7" width="2.7" height="10" rx="1.35"/></g><rect x="6.4" y="5" width="2.4" height="14" rx="1.2"/><rect x="15.2" y="5" width="2.4" height="14" rx="1.2"/>',
+ running:'<circle cx="15.5" cy="3.2" r="2.1" fill="currentColor" stroke="none"/><path stroke-width="2.3" d="M5 10.5 8 7l4.8.2 3.4 4.2 4.2-.4M10 13.3l4.9 2.5 1.1 5.5m-6-8-3.4 4.6L2 17.6"/><path d="m12.9 7.6-3 5.5" stroke-width="3.6"/>',
+ history:'<path d="M4.5 19v-6m5 6V7m5 12V3.5m5 15.5v-9" stroke-width="3.4"/>',
+ settings:'<circle cx="12" cy="12" r="8.1"/><circle cx="12" cy="12" r="3.3"/><g stroke-width="2.8">'+Array.from({length:10},(_,i)=>'<path transform="rotate('+i*36+' 12 12)" d="M12 2v1.7"/>').join("")+'</g>',
  moon:'<path d="M20 15.3A9 9 0 0 1 8.7 4a8.6 8.6 0 1 0 11.3 11.3Z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
  };

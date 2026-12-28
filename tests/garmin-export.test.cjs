@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("fs"),vm=require("vm"),{webcrypto:crypto}=require("node:crypto");
 const cloud=fs.readFileSync("cloud.js","utf8");
-const doc={syncBadge:{dataset:{},setAttribute(){}},sendGarmin:{},sendStatus:{dataset:{}},exportRun:{value:"run-w06-easy"},queueWindow:{},refreshMac:{},macReason:{},macStats:{}};
+const doc={importWarning:{},syncBadge:{dataset:{},setAttribute(){}},sendGarmin:{},sendStatus:{dataset:{}},exportRun:{value:"run-w06-easy"},queueWindow:{},refreshMac:{},macReason:{},macStats:{}};
 const run={id:doc.exportRun.value,title:"Zone 2",scheduledDate:"2026-12-30"};
 let rows=[],saved={},owner="abc";
 const table={async select(){return {data:rows}},async upsert(items){rows=items;return {}}};
@@ -26,7 +26,10 @@ vm.runInContext(cloud.slice(cloud.indexOf("const macReasons"),cloud.indexOf("let
  assert.equal(doc.sendStatus.textContent,"Synchronisiert");
  assert.equal(doc.syncBadge.dataset.phase,"ready");
  ctx.garminBusy=true;ctx.renderConnection();assert.equal(doc.syncBadge.dataset.phase,"pending");
- ctx.garminBusy=false;ctx.garminMeta=()=>({failed:true});ctx.renderConnection();assert.equal(doc.syncBadge.dataset.phase,"error");
+ ctx.garminBusy=false;ctx.garminMeta=()=>({failed:true,lastAttempt:1});ctx.renderConnection();
+ assert.equal(doc.syncBadge.dataset.phase,"ready");assert.equal(doc.importWarning.hidden,false);
+ assert.equal(ctx.syncState({unpaired:true},{lastSuccess:"2026-12-28"},false,false),"ready");
+ assert.equal(ctx.syncState({failed:true},{lastSuccess:"2026-12-28"},false,false),"error");
  ctx.garminMeta=()=>({failed:false});ctx.renderConnection();assert.equal(doc.syncBadge.dataset.phase,"ready");
  run.scheduledDate="2027-01-03";ctx.exportSelection();assert.match(doc.sendStatus.textContent,/Ausstehend/);
  assert.equal(doc.syncBadge.dataset.phase,"pending");

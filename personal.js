@@ -1,5 +1,7 @@
-// Device-only presentation. The image is never part of the synced training state.
+// The activation code is used in memory only. Only the authenticated image is
+// persisted, in device storage separate from training state and backups.
 let localPhotoURL="";
+const goalCaption="Der Ranzen muss weg und der Bizeps muss brennen Junge!";
 function showStrengthGoal(day){
   const goal=document.getElementById("strengthGoal");
   goal.classList.toggle("stronger",day>="2027-01-01");
@@ -11,56 +13,63 @@ function showStrengthGoal(day){
   if(localPhotoURL){
     const img=document.createElement("img");
     img.alt="Persönliches Zielbild";img.src=localPhotoURL;
-    goal.prepend(img);
+    const caption=document.createElement("p");
+    caption.className="goalCaption";caption.textContent=goalCaption;
+    goal.append(img,caption);
   }
 }
-function goalStorage(action,value){
+function goalStorage(value){
   return new Promise((resolve,reject)=>{
-    const opening=indexedDB.open("superPaul.deviceOnly",1);
-    opening.onupgradeneeded=()=>opening.result.createObjectStore("images");
-    opening.onerror=()=>reject(opening.error);
-    opening.onblocked=()=>reject(new Error("blocked"));
-    opening.onsuccess=()=>{
-      const db=opening.result;
+    const req=indexedDB.open("superPaul.deviceOnly",1);
+    req.onupgradeneeded=()=>req.result.createObjectStore("images");
+    req.onerror=req.onblocked=()=>reject(new Error("storage"));
+    req.onsuccess=()=>{
+      const db=req.result;
       try{
-        const tx=db.transaction("images",action==="get"?"readonly":"readwrite");
+        const tx=db.transaction("images",value?"readwrite":"readonly");
         const images=tx.objectStore("images");
-        const req=action==="put"?images.put(value,"strength"):images[action]("strength");
-        tx.oncomplete=()=>{db.close();resolve(req.result);};
+        const operation=value?images.put(value,"goal81"):images.get("goal81");
+        tx.oncomplete=()=>{db.close();resolve(operation.result);};
         tx.onabort=()=>{db.close();reject(tx.error);};
       }catch(error){db.close();reject(error);}
     };
   });
 }
 async function configurePhoto(){
-  const file=document.getElementById("localGoalFile"),preview=document.getElementById("localGoalPreview");
-  const remove=document.getElementById("removeLocalGoal"),status=document.getElementById("localGoalStatus");
+  const form=document.getElementById("goalActivation"),input=document.getElementById("goalCode");
+  const status=document.getElementById("goalStatus"),preview=document.getElementById("goalPreview");
   function display(blob){
-    if(localPhotoURL)URL.revokeObjectURL(localPhotoURL);
-    localPhotoURL=blob?URL.createObjectURL(blob):"";
-    if(blob)preview.src=localPhotoURL;else preview.removeAttribute("src");
-    preview.hidden=remove.hidden=!blob;
+    localPhotoURL=URL.createObjectURL(blob);
+    preview.querySelector("img").src=localPhotoURL;
+    preview.querySelector("figcaption").textContent=goalCaption;
+    preview.hidden=false;form.hidden=true;
     showStrengthGoal(todayKey());
   }
-  file.disabled=true;
-  try{display(await goalStorage("get"));}catch{status.textContent="Lokaler Bildspeicher nicht verfügbar.";}
-  file.disabled=false;
-  file.onchange=async()=>{
-    const source=file.files[0];file.value="";
-    if(!source)return;
-    const blob=source.slice(0,source.size,source.type);
-    const url=URL.createObjectURL(blob);
-    remove.disabled=file.disabled=true;
+  try{
+    const blob=await goalStorage();
+    if(blob){display(blob);return;}
+  }catch{status.textContent="Lokaler Speicher ist nicht verfügbar.";}
+  form.hidden=false;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const hex=input.value.replace(/[-\s]/g,"");
+    input.value="";
+    if(!/^[a-f0-9]{32}$/i.test(hex)){status.textContent="Bitte den vollständigen Freischaltcode eingeben.";return;}
+    const button=form.querySelector("button");
+    button.disabled=true;
+    status.textContent="Zielbild wird geladen …";
     try{
-      const probe=new Image();probe.src=url;await probe.decode();
-      await goalStorage("put",blob);display(blob);
-      status.textContent=todayKey()<"2027"?"Lokal gespeichert. Ab 1. Januar 2027 im Ziel sichtbar.":"Zielbild lokal gespeichert.";
-    }catch{status.textContent="Bild konnte nicht gespeichert werden. Bitte JPEG oder PNG auswählen und freien Speicher prüfen.";}
-    finally{URL.revokeObjectURL(url);remove.disabled=file.disabled=false;}
-  };
-  remove.onclick=async()=>{
-    try{await goalStorage("delete");display(null);status.textContent="Lokales Zielbild entfernt.";}
-    catch{status.textContent="Bild konnte nicht entfernt werden.";}
+      const response=await fetch("./goal81.txt");
+      if(!response.ok)throw Error();
+      const bytes=Uint8Array.from(atob(await response.text()),s=>s.charCodeAt(0));
+      const key=await crypto.subtle.importKey("raw",Uint8Array.from(hex.match(/../g),v=>parseInt(v,16)),"AES-GCM",false,["decrypt"]);
+      const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.slice(0,12)},key,bytes.slice(12));
+      const blob=new Blob([plain],{type:"image/webp"});
+      display(blob);
+      try{await goalStorage(blob);status.textContent="Auf diesem Gerät freigeschaltet.";}
+      catch{status.textContent="Nur für diese Sitzung aktiv. Gerätespeicher prüfen.";}
+    }catch(error){status.textContent=error.name==="OperationError"?"Code stimmt nicht. Bitte erneut eingeben.":"Zielbild konnte nicht geladen werden. Verbindung prüfen.";}
+    finally{button.disabled=false;}
   };
 }
 document.addEventListener("DOMContentLoaded",configurePhoto);

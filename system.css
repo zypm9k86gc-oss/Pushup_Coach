@@ -216,11 +216,12 @@ html[data-theme] body .app .page-view details.sp-screen{
  display:block;background:var(--card);border:none;box-shadow:none;color:var(--text);border-radius:21px;padding:17px;margin:0 0 14px;min-width:0;width:100%
 }
 html[data-theme] .app .page-view .sp-screen.run-extra-details{background:none;padding:0}
-#subBar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:14px;background:var(--bg);padding:env(safe-area-inset-top) 16px 3px;margin:calc(-1 * env(safe-area-inset-top)) -16px 8px}
+html body .app.sp-deep{--safeTop:calc(env(safe-area-inset-top,0px) + 10px);padding-top:calc(var(--safeTop) + 62px)}
+#subBar{position:fixed;top:0;left:0;right:0;z-index:90;box-sizing:border-box;display:flex;align-items:center;gap:14px;background:var(--bg);padding:var(--safeTop) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));width:100%;max-width:740px;margin:0 auto;border-bottom:1px solid var(--border)}
 html body #subBack{display:flex;align-items:center;gap:4px;color:var(--accent);background:none;border:0;border-radius:0;padding:0 6px 0 0;min-height:44px;font-size:17px;font-weight:500;flex:none}
 #subParent{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:550;color:var(--muted)}
 #subTitle{margin:8px 1px 18px;font-size:clamp(25px,7.6vw,32px);font-weight:730;line-height:1.13;letter-spacing:-.04em;outline:none;overflow-wrap:anywhere}
-.app .sp-screen :is(input,textarea,select,form){scroll-margin-top:calc(65px + env(safe-area-inset-top))}
+.app .sp-screen :is(input,textarea,select,form){scroll-margin-top:calc(82px + env(safe-area-inset-top))}
 .app .needs-attention>summary{color:var(--danger)}
 .app .run-upcoming-chevron{transform:rotate(-90deg)}
 .app .sp-screen .run-upcoming-expanded{padding:0}
@@ -236,3 +237,27 @@ html .app details>summary.sp-link:after{margin-left:auto}
 @media(prefers-reduced-motion:no-preference){.app.sp-deep #subTitle{animation:sp-title-in .22s ease-out}}
 @keyframes sp-title-in{from{opacity:.35;transform:translateX(15px)}}
 html body main.app{overflow-x:clip}
+
+.app .release{font-size:12px;font-weight:400;text-align:center;margin:26px 0 0;color:var(--muted);letter-spacing:0}
+#goalPreview{margin:0}
+#goalPreview img,#strengthGoal img{width:100%;display:block;height:auto;object-fit:contain}
+#strengthGoal .goalCaption,#goalPreview .goalCaption{padding:14px 17px;margin:0;color:var(--text);font-size:16px;line-height:1.35;font-weight:650;text-align:center;text-wrap:balance}
+#goalActivation input{margin:10px 0 14px}
+#strengthGoal.stronger:after{display:none}
+#runHistoryMetrics{container-type:inline-size}
+.pace-table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;line-height:1.28;color:var(--text);font-size:clamp(12px,4.35cqw,16px)}
+.pace-table caption{text-align:left;font-size:17px;font-weight:650;margin-bottom:14px}
+.pace-table th,.pace-table td{padding:11px 0;text-align:right;white-space:nowrap;vertical-align:top}
+.pace-table th:first-child,.pace-table td:first-child{text-align:left}
+.pace-table th{color:var(--muted);font-size:12px;font-weight:550;padding:0 0 7px}
+.pace-table td{border-top:1px solid var(--border);font-weight:600}
+.pace-table small{display:block;color:var(--muted);font-size:.88em;font-weight:400;margin-top:3px}
+@container(max-width:270px){.pace-table td{font-size:12px}.pace-table td:first-child{letter-spacing:-.03em}}
+.sp-link>svg{width:31px;height:31px;padding:4px;border-radius:8px;box-shadow:inset 0 1px 1px #ffffff42,inset 0 -1px 1px #0001}
+@supports(corner-shape:squircle){.sp-link>svg{corner-shape:squircle;border-radius:36%}}
+#importWarning:not([hidden]){display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:50%;background:#ff9500;color:white;font-size:13px;font-weight:700}
+#importWarning:before{content:"!"}
+.app .page-switcher-btn.active .nav-icon svg{stroke-width:2.1}
+.app .page-switcher-btn.active:is([data-page-target="overview"],[data-page-target="strength"]) rect{fill:currentColor}
+.app .page-switcher-btn.active[data-page-target="overview"] path{stroke:var(--soft)}
+.app .page-switcher-btn.active[data-page-target="overview"] path:first-of-type{stroke:currentColor}

@@ -154,36 +154,43 @@
    const t=e.changedTouches[0],x=t.clientX-a.x;
    if(x>Math.min(96,innerWidth*.22)&&Math.abs(t.clientY-a.y)<x*.55)back();
  },{passive:true});
- // Coloured menu glyphs are decorative. Text remains the accessible name.
+ // Original 24-point symbols, with a continuous rounded tile and two-tone layers.
+ const fill=d=>'<path fill="white" fill-rule="evenodd" stroke="none" d="'+d+'"/>';
+ const line=(d,w=2)=>'<path d="'+d+'" stroke-width="'+w+'"/>';
+ const disk=(r=10)=>'<circle cx="12" cy="12" r="'+r+'" fill="white" stroke="none"/>';
+ const cut=(d,w=2)=>'<path d="'+d+'" stroke="currentColor" stroke-width="'+w+'"/>';
+ const calendar=fill("M5 4h14q3 0 3 3v12q0 3-3 3H5q-3 0-3-3V7q0-3 3-3Z")+cut("M3 9h18 M7 3v3 M17 3v3 M7 13h.1 M12 13h.1 M17 13h.1 M7 17h.1 M12 17h.1",1.9);
+ const pulse="M2.5 12h4.8l3.2-8 3.3 16 3.1-9 1.4 3H22";
+ const arrow=up=>disk(10.6)+cut(up?"M12 18V6 M7 11l5-5 5 5":"M12 6v12 M7 13l5 5 5-5",2.35);
  const icons={
-  reminderFold:["#ff3b4e","M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4"],
-  pushFold:["#007aff","M9 3h6v18H9z M5 7q-4 5 0 10 M19 7q4 5 0 10"],
-  cloudFold:["#1685ed","M7 18a5 5 0 0 1-1-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1 0 9Z"],
-  automaticFold:["#30af60","M4 10a8 8 0 1 1 1 7 M4 4v6h6 M12 7v5l3 2"],
-  localBackupsFold:["#7260da","M4 9h16v11H4z M6 5h12 M9 13h6"],
-  externalFold:["#009fcc","M4 12v8h16v-8 M12 15V3 M7 8l5-5 5 5"],
-  overdueFold:["#ef8519","M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2"],
-  strengthHistoryFold:["#ec3861","M2 12h20 M5 7v10 M8 5v14 M16 5v14 M19 7v10"],
-  benchmarkFold:["#ff8b14","M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M10 2h4 M12 2v4 M18 8l2-2 M12 14l3-4"],
-  garminHistoryFold:["#007aff","M3 13h4l3-9 4 16 3-10 2 3h2"],
-  stretchHistoryFold:["#24aa71","M14 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M3 7l9 4 9-4 M12 11v4l-6 6 M12 15l6 6"],
-  totalsFold:["#6255d9","M5 20V10h3v10z M11 20V4h3v16z M17 20v-7h3v7z"],
-  checkpointsFold:["#f58314","M5 21V4q4-2 7 0t7 0v10q-4 2-7 0t-7 0"],
-  weeklyFold:["#1286dd","M3 4v16h18 M6 15l5-6 4 3 6-7"],
-  toGarmin:["#007aff","M12 20V4 M5 11l7-7 7 7"],
-  "fold-garmin-card":["#23ad69","M12 4v16 M5 13l7 7 7-7"],
-  manualFold:["#ef8519","M4 16 16 4l4 4L8 20H4z M13 7l4 4"],
-  analysisFold:["#6255da","M3 13h4l3-9 4 16 3-10 2 3h2"],
-  "fold-coach-report-card":["#0f99b5","M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-7 8-7t8 7z"],
-  "fold-run-upcoming-card":["#007aff","M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M8 15h3"],
-  photoPage:["#df3d70","M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M16 8h1"],
-  runGoalPage:["#ec3861","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"]
+  reminderFold:["#ff6a63","#f21d45",fill("M12 1a1.6 1.6 0 0 1 1.6 1.6V3C21 5 17 13 22 17q.8 2-2 2H4q-2.8 0-2-2C7 13 3 5 10.4 3v-.4A1.6 1.6 0 0 1 12 1M9.3 20.3h5.4a2.8 2.8 0 0 1-5.4 0")],
+  pushFold:["#52bdff","#0068f3",line("M8 3h8q2 0 2 2v14q0 2-2 2H8q-2 0-2-2V5q0-2 2-2 M10.5 18.5h3",1.8)+'<circle cx="17.5" cy="6" r="5" stroke="currentColor" fill="#ff453a" stroke-width="1.5"/>'],
+  cloudFold:["#6ad5ff","#007aff",fill("M6 19a5.4 5.4 0 1 1-.2-10.8A6.8 6.8 0 0 1 19 9a5 5 0 1 1 0 10Z")],
+  automaticFold:["#5eeb8d","#13af54",line("M4 10a8.6 8.6 0 1 1 .8 6.8 M3 4v6h6 M12 7v5l3 2",2.2)],
+  localBackupsFold:["#aa89ff","#6340d8",fill("M4 8h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2v-9q0-2 2-2")+line("M5 5h14 M8 2h8",1.6)+cut("M9 12h6")],
+  externalFold:["#50d5ff","#0088ed",line("M5 10H4q-1 0-1 2v7q0 2 2 2h14q2 0 2-2v-7q0-2-1-2h-1 M12 15V2 M7.5 6.5 12 2l4.5 4.5",2.25)],
+  overdueFold:["#ffcd48","#ff8400",disk()+cut("M12 6v6l4 2.6",2.4)],
+  strengthHistoryFold:["#ff678c","#ef1457",line("M2 10v4m20-4v4M5 7v10M8 5v14M16 5v14M19 7v10M8 12h8",2.45)],
+  benchmarkFold:["#ffd33f","#ff7b05",line("M11 2h3 M12.5 2v3 M18.5 7l2-2",2.3)+fill("M21 13.5a9 9 0 1 1-18 0 9 9 0 1 1 18 0")+cut("M12 8v5.5l4-3",1.9)],
+  garminHistoryFold:["#47bfff","#0064e9",line(pulse,2.4)],
+  stretchHistoryFold:["#51e5b7","#00ac86",fill("M15 4a3 3 0 1 1-6 0 3 3 0 1 1 6 0")+line("M3 7l9 4 9-4 M12 10v5l-6 6 M12 15l6 6",2.9)],
+  totalsFold:["#aa83ff","#6552e1",line("M5 19v-6 M12 19V5 M19 19V9",4.4)],
+  checkpointsFold:["#ffb545","#ff6900",fill("M4 3Q8 1 13 3T21 3V15Q17 17 13 15T4 15Z")+line("M4 4v17",2.2)],
+  weeklyFold:["#51befd","#0067e7",line("M3 4v16h18 M6 15l5-6 4 3 6-7",2.3)],
+  toGarmin:["#52baff","#0065fa",arrow(true)],
+  "fold-garmin-card":["#64e78e","#0cb151",arrow(false)],
+  manualFold:["#ffcc42","#ff8500",fill("M3 21l1-5L16 4l4 4L8 20Z M17 3l1-1q1-1 2 0l2 2q1 1 0 2l-1 1Z")],
+  analysisFold:["#9785ff","#5642d7",line(pulse,2.5)],
+  "fold-coach-report-card":["#52dbea","#0397b5",fill("M16.6 6.5a4.6 4.6 0 1 1-9.2 0 4.6 4.6 0 1 1 9.2 0 M3 20q0-7 9-7t9 7q0 1.5-2 1.5H5Q3 21.5 3 20")],
+  "fold-run-upcoming-card":["#4cb5ff","#0071f3",calendar],
+  photoPage:["#ff719e","#df2467",line("M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Z M3 17l6-6 5 5 3-3 4 4 M16 8h.1")],
+  runGoalPage:["#ff6b85","#f4184c",disk(10.6)+cut("M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M12 12h.01",2.7)]
  };
- for(const [id,[color,shape]] of Object.entries(icons)){
+ for(const [id,[top,bottom,glyph]] of Object.entries(icons)){
    const host=byId(id);if(!host)continue;
    const row=menu(host);
    row.classList.add("sp-link");
-   row.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" style="background:'+color+'" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+shape+'"/></svg>');
+   row.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" style="color:'+bottom+';background:linear-gradient(165deg,'+top+','+bottom+' 88%)" viewBox="0 0 24 24" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round">'+glyph+'</svg>');
  }
  const prior=history.state?.superPaulPage;
  if(byId("cloudFold").open&&page.id==="page-settings"){byId("cloudFold").open=false;open("cloudFold");}

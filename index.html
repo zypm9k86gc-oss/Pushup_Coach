@@ -11,15 +11,15 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=80" rel="manifest"/>
-<link href="favicon-32.png?v=80" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=80" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=80" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=80" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=81" rel="manifest"/>
+<link href="favicon-32.png?v=81" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=81" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=81" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=81" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=80"></script>
+<script src="push-config.js?v=81"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=80"/>
+<link rel="stylesheet" href="system.css?v=81"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -58,15 +58,18 @@
 <details id="calendarChanges" hidden><summary>Absagen in diesem Monat</summary><div id="calendarChangesList"></div></details>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v81 · <time datetime="2026-12-28">28.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo" id="photoPage"><summary>Mein Zielbild für 2027</summary>
-<p>Wähle das Bild auf diesem Gerät aus. Es bleibt in dieser App auf diesem Gerät und ist in keiner Trainingssicherung enthalten.</p>
-<label class="photo-pick">Bild auswählen<input type="file" id="localGoalFile" accept="image/*"></label>
-<img id="localGoalPreview" alt="Vorschau des Zielbilds" hidden>
-<button type="button" class="secondary-button" id="removeLocalGoal" hidden>Bild entfernen</button>
-<p role="status" id="localGoalStatus"></p></details><div id="oldGoals"><section class="card">
+<form id="goalActivation" autocomplete="off" hidden>
+<label for="goalCode">Einmaliger Freischaltcode</label>
+<input id="goalCode" type="password" autocomplete="off" placeholder="Code aus dem Chat" required spellcheck="false">
+<button class="primary wide" type="submit">Zielbild freischalten</button>
+<p>Der Code bleibt auf diesem Gerät. Ab Januar 2027 erscheint das Bild direkt über dem Krafttraining.</p>
+</form>
+<figure id="goalPreview" hidden><img alt="Persönliches Zielbild"><figcaption class="goalCaption"></figcaption></figure>
+<p role="status" id="goalStatus"></p></details><div id="oldGoals"><section class="card">
 <div class="row">
 <div>
 <div class="label">Aufbau Liegestütze</div>
@@ -197,7 +200,7 @@
 <details id="singleExport"><summary>Einzellauf &amp; FIT-Datei</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p>
 <button type="button" class="primary wide" id="sendGarmin">Einzellauf vormerken</button>
 <button class="secondary-button wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></details></section>
-<section class="card garmin-card"><details class="fold" id="fold-garmin-card"><summary>Aus Garmin importieren</summary><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></details></section>
+<section class="card garmin-card"><details class="fold" id="fold-garmin-card"><summary>Aus Garmin importieren<span id="importWarning" hidden aria-label="Letzter Abruf fehlgeschlagen"></span></summary><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></details></section>
 <section class="card season-form"><details class="fold" id="manualFold"><summary>Manueller Eintrag</summary><form id="manualRun"><select id="runChoice" aria-label="Offener Lauf"></select><label>Distanz in km<input id="runKm" required type="number" step="0.001" min="0.001" max="500"></label><label>Timerzeit<input id="runTime" required placeholder="mm:ss oder h:mm:ss"></label><button class="primary wide">Lauf speichern</button></form></details></section>
 <h2>Analyse</h2>
 <section class="card latest-run"><div class="entry-heading">Letzter Lauf</div><div id="recentAnalysis"></div></section>
@@ -208,7 +211,7 @@
 <h3>Die nächsten Einheiten</h3><div id="runningUpcoming"></div>
 <h3>Trainingswochen</h3><div id="runningPlanOverview" class="running-plan-overview"></div></details></section>
 <section class="card run-stretch-card"><div class="entry-heading">Dehnen: Beine, Hüfte & Oberkörper</div><p class="entry-note">Nach jedem Lauf, ohne in den Schmerz hineinzudehnen. Ruhig atmen und beide Seiten gleichmäßig bearbeiten.</p><div id="runningStretchRoutine"></div></section>
-<footer>Schliersee · 08.05.2027</footer></section>
+</section>
 <section class="page-view" data-page="history" hidden="" id="page-history"><div class="page-heading">
 
 <h1>Historie</h1>
@@ -348,9 +351,7 @@
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
 </details></section>
 <div aria-live="polite" class="backup-status" id="backupStatus"></div>
-<footer>
-      Daten werden lokal auf diesem Gerät gespeichert.
-    </footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
+<footer class="release">SuperPaul v81 · <time datetime="2026-12-28">28.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
 <div class="edit-dialog-head">
 <div>
@@ -413,11 +414,11 @@
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=80"></script><script src="season.js?v=80"></script><script src="app.js?v=80"></script>
-<script src="coach.js?v=80"></script>
-<script src="cloud.js?v=80"></script>
-<script src="coach-report.js?v=80"></script>
-<script src="photos.js?v=80"></script><script src="interface.js?v=80"></script>
+<script src="personal.js?v=81"></script><script src="season.js?v=81"></script><script src="app.js?v=81"></script>
+<script src="coach.js?v=81"></script>
+<script src="cloud.js?v=81"></script>
+<script src="coach-report.js?v=81"></script>
+<script src="photos.js?v=81"></script><script src="interface.js?v=81"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
@@ -459,6 +460,6 @@
   window.activateSuperPaulPage=activateSuperPaulPage;
 })();
 </script>
-<script src="navigation.js?v=80"></script>
+<script src="navigation.js?v=81"></script>
 </body>
 </html>
