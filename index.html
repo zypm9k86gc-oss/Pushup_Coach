@@ -1,40 +1,30 @@
 <!DOCTYPE html>
 
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="light">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control"/>
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
-<meta content="#06152d" name="theme-color"/>
+<meta content="#f2f2f7" name="theme-color"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=74" rel="manifest"/>
-<link href="favicon-32.png?v=74" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=74" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=74" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=74" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=75" rel="manifest"/>
+<link href="favicon-32.png?v=75" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=75" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=75" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=75" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=74"></script>
+<script src="push-config.js?v=75"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
+<link rel="stylesheet" href="system.css?v=75"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
 <div class="app-brand">
-<svg class="app-brand-logo" viewBox="0 0 512 512" role="img" aria-label="Super Paul SP-Wappen">
-<defs>
- <linearGradient id="spGold" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff5a8"/><stop offset=".28" stop-color="#ffd52b"/><stop offset=".62" stop-color="#f5a900"/><stop offset="1" stop-color="#fff08a"/></linearGradient>
- <linearGradient id="spRed" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff4a38"/><stop offset=".48" stop-color="#d90016"/><stop offset="1" stop-color="#7c0012"/></linearGradient>
- <linearGradient id="spBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1676dc"/><stop offset=".52" stop-color="#063a8c"/><stop offset="1" stop-color="#001b50"/></linearGradient>
-</defs>
-<path d="M256 14 487 93 461 303 256 504 51 303 25 93Z" fill="url(#spGold)" stroke="#a85b00" stroke-width="7" stroke-linejoin="round"/>
-<path d="M256 35 461 105 439 291 256 467 73 291 51 105Z" fill="url(#spRed)" stroke="#fff0a1" stroke-width="5" stroke-linejoin="round"/>
-<path d="M256 83 411 135 395 281 256 419 117 281 101 135Z" fill="url(#spBlue)" stroke="url(#spGold)" stroke-width="13" stroke-linejoin="round"/>
-<text x="256" y="306" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="194" font-style="italic" font-weight="900" letter-spacing="-18" fill="url(#spGold)" stroke="#8d2600" stroke-width="10" paint-order="stroke fill">SP</text>
-<path d="M144 344 368 344 256 392Z" fill="url(#spGold)" stroke="#a85b00" stroke-width="5" stroke-linejoin="round"/>
-</svg><span>Super Paul</span></div>
+<svg viewBox="0 0 42 42" class="app-brand-logo" aria-hidden="true" fill="none" stroke-width="5.6" stroke-linecap="round"><g transform="rotate(-90 21 21)"><circle cx="21" cy="21" r="17" stroke="#ff375f" stroke-dasharray="94 108"/><circle cx="21" cy="21" r="10.6" stroke="#34c759" stroke-dasharray="49 67"/><circle cx="21" cy="21" r="4.3" stroke="#32ade6" stroke-dasharray="16 28"/></g></svg><span>Super Paul</span></div>
 <button aria-label="Darstellung wechseln" class="iconbtn" id="themeBtn">◐</button>
 </header>
 <nav class="page-switcher" aria-label="Hauptnavigation">
@@ -45,7 +35,7 @@
   <button class="page-switcher-btn" type="button" data-page-target="settings" aria-controls="page-settings" aria-pressed="false"><span class="nav-icon" aria-hidden="true">⚙︎</span><span>Einstellungen</span></button>
 </nav>
 <section class="page-view" data-page="overview" id="page-overview">
-<div class="page-heading"><h1>Übersicht</h1><p>Tag wählen, Training öffnen, verschieben oder absagen.</p></div><section class="card plan-control-card">
+<div class="page-heading"><h1>Übersicht</h1><p>Wähle einen Kalendertag, um eine Einheit zu öffnen, zu verschieben oder abzusagen.</p></div><section class="card plan-control-card">
 <div class="row plan-control-row">
 <div>
 <div class="label">Trainingsplan</div>
@@ -54,8 +44,8 @@
 </div>
 </div>
 <div class="plan-control-actions">
-<button class="secondary-button wide" id="pausePlanBtn" type="button">Trainingsplan pausieren</button>
-<button class="primary wide" hidden id="resumePlanBtn" type="button">Trainingsplan fortsetzen</button>
+<button class="secondary-button wide" id="pausePlanBtn" type="button">Pausieren</button>
+<button class="primary wide" hidden id="resumePlanBtn" type="button">Fortsetzen</button>
 </div>
 </section><section class="card calendar-card">
   <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
@@ -63,7 +53,7 @@
   <div id="calendarGrid" class="calendar-grid" aria-label="Trainingskalender"></div><div id="calendarDayDetails" class="calendar-day-details"></div>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card"><strong>Ab Januar 2027</strong><p>100 Liegestütze und dynamischer Rumpf täglich. Beine am Dienstag und Freitag. Laufen am Dienstag, Donnerstag und Sonntag. Wettkampf am Samstag, 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>100 Liegestütze und dynamischer Rumpf täglich. Beine am Dienstag und Freitag. Laufen am Dienstag, Donnerstag und Sonntag. Wettkampf am Samstag, 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo"><summary>Mein Zielbild für 2027</summary>
@@ -89,13 +79,13 @@
 <div class="percent" id="goalPlankPercent">23%</div>
 </div>
 <progress id="goalPlankProgress" max="180" value="70"></progress>
-</section></div><h2>Offenes Training</h2><section class="card due-card">
+</section></div><div class="section-title"><h2>Offenes Training</h2><button id="allMoves" type="button">Übungen</button></div><section class="card due-card">
 <div class="label">Gemeinsame Einheit · Kraft &amp; Stabilität</div>
 <div class="program" id="todayProgram"></div><div id="strengthSessionActions"></div>
 </section><h2>Daten erfassen</h2><section class="card training-battery-card" id="trainingPanel">
 <div class="battery-grid">
 <div class="battery-column pushup-battery-column">
-<div class="battery-title">Liegestütze</div>
+<div class="battery-title">Liegestütze<button type="button" class="info" data-move="pushups" aria-label="Liegestütze erklären"></button></div>
 <div class="battery-target"><span id="todayPushups">0</span> / <span id="todayPushTarget">80</span></div>
 <div aria-label="Liegestütz-Fortschritt" class="battery-shell">
 <div class="battery-cap"></div>
@@ -122,7 +112,7 @@
 </div>
 </div>
 <div class="battery-column plank-battery-column">
-<div class="battery-title">Plank</div>
+<div class="battery-title">Plank<button type="button" class="info" data-move="plank" aria-label="Plank erklären"></button></div>
 <div class="battery-target"><span id="todayPlank">0:00</span> / <span id="todayPlankTarget">1:10</span></div>
 <div aria-label="Plank-Fortschritt" class="battery-shell">
 <div class="battery-cap"></div>
@@ -170,10 +160,10 @@
 <div class="next-date" id="nextTrainingDate"></div>
 </div>
 </section><section class="card always-entry-card"><div class="entry-heading">Manuelle Eingabe</div><p class="entry-note">Jederzeit verfügbar – auch am Regenerationstag.</p><div class="always-entry-grid"><div class="entry-block"><label for="pushInputAlways">Liegestütze</label><div class="manual-row"><input id="pushInputAlways" inputmode="numeric" min="1" placeholder="z. B. 12" type="number"/><button id="addPushAlways">Eintragen</button></div></div><div class="entry-block"><label>Plank-Zeit</label><div class="time-inputs"><input id="plankMinAlways" inputmode="numeric" min="0" placeholder="Min" type="number"/><span>:</span><input id="plankSecAlways" inputmode="numeric" max="59" min="0" placeholder="Sek" type="number"/><button id="addPlankAlways">Eintragen</button></div></div></div></section><div class="actions">
-<button class="primary wide" id="finishWorkout">Gemeinsame Einheit abschließen / speichern</button>
+<button class="primary wide" id="finishWorkout">Einheit speichern</button>
 <button class="danger wide" id="resetToday">Heutige Eingaben löschen</button>
 </div></section><section class="page-view" data-page="running" hidden="" id="page-running">
-<div class="page-heading"><h1>Laufen</h1></div><div class="season-goal"><small>Schliersee · 8. Mai 2027 · 14 Uhr</small><strong>1:40:00 h</strong>Halbmarathon · 21,1 km · 4:44 min/km</div><section class="milestone" id="timeMilestone"></section><button type="button" class="personal-record" id="runningRecord" hidden></button><details class="run-extra-details"><summary>Halbmarathon-Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 08.05.2027 · Ø 4:44 min/km</div></div>
+<div class="page-heading"><h1>Laufen</h1></div><div class="season-goal"><small>Halbmarathon · Schliersee</small><strong>1:40:00 h</strong>8. Mai 2027 · 14 Uhr<br>21,1 km · 4:44 min/km</div><section class="milestone" id="timeMilestone"></section><button type="button" class="personal-record" id="runningRecord" hidden></button><details class="run-extra-details"><summary>Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 08.05.2027 · Ø 4:44 min/km</div></div>
 <p class="run-goal-note">Ausgangslage: 10 km bei ca. 6:00 min/km in Zone 2. Lockere Läufe werden über deine persönliche Pulszone 2 gesteuert. Donnerstags gibt es konkrete Pace-Vorgaben für Schwellen- und Intervalltraining; bis zu den wiederholten 5-km-Tests sind diese Bereiche vorläufig. Die Entwicklung der Testzeiten und der folgenden Laufeinheiten hilft bei der Bewertung des Stretch-Ziels 1:40 h und der Zielpace 4:44 min/km.</p></section>
 <section class="card run-structure-card"><div class="entry-heading">Wochenrhythmus</div><div class="run-week-rhythm"><span><strong>Di</strong> optional locker</span><span><strong>Do</strong> Qualität</span><span><strong>So</strong> Longrun / Test</span></div>
 <p>Donnerstag und Sonntag laufen, Dienstag optional. Alle zwei Wochen 5 km testen. In der Wettkampfwoche am Samstag starten.</p><p class="entry-note">Lockere Läufe und alle Trabpausen: ausschließlich nach deiner persönlichen Herzfrequenzzone 2 bzw. Zone 1–2 steuern. Dein aktueller Richtwert von 6:00 min/km ist ein Pace-Referenzwert, kein Tempolimit. Schnelle Abschnitte erhalten konkrete Pace-Bereiche; diese Bereiche sind vorläufig und werden anhand der wiederholten 5-km-Tests neu bewertet.</p>
@@ -189,32 +179,33 @@
 <p class="entry-note" id="runningPaceGuidance"><strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Einlaufen und Trabpausen in HF-Zone 1–2.</p></section>
 <section class="card running-stats-card"><div id="runningStats" class="running-stats"></div></section>
 </details><h2>Offenes Training</h2><section class="card run-session-card"><div id="runningTodayCard"></div></section>
-<section class="card season-form mac-sync">
-<div class="entry-heading">Garmin Connect · Venu 3</div>
+<h2>Datenverbindung</h2><section class="card season-form mac-sync"><div class="entry-heading">Garmin Connect · Venu 3</div>
 <div role="status" aria-live="polite">
 <strong id="sendStatus">Abgleich prüfen</strong>
 <p id="macReason"></p><p id="macStats" class="entry-note"></p>
 </div>
+<details class="fold" id="toGarmin"><summary>An Garmin senden</summary>
 <button type="button" class="primary wide" id="queueWindow">8 Wochen vormerken</button>
 <button type="button" class="text-button wide" id="refreshMac">Status aktualisieren</button>
 <p class="entry-note">Automatisch um 18 Uhr und 5 Minuten nach der Mac-Anmeldung. Für sofortigen Abgleich „SuperPaul Sync“ am Mac öffnen. <a href="https://github.com/zypm9k86gc-oss/Pushup_Coach/tree/main/garmin" target="_blank" rel="noopener">Mac einrichten ↗</a></p>
-<details><summary>An Venu 3 übertragen · Einzellauf</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p>
+<details><summary>Einzellauf &amp; FIT-Datei</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p>
 <button type="button" class="primary wide" id="sendGarmin">Einzellauf vormerken</button>
-<button class="secondary-button wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></section>
+<button class="secondary-button wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></details></section>
+<section class="card garmin-card"><details class="fold" id="fold-garmin-card"><summary>Aus Garmin importieren</summary><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></details></section>
 <h2>Daten erfassen</h2><section class="card season-form"><details><summary>Manueller Eintrag</summary><form id="manualRun"><select id="runChoice" aria-label="Offener Lauf"></select><label>Distanz in km<input id="runKm" required type="number" step="0.001" min="0.001" max="500"></label><label>Timerzeit<input id="runTime" required placeholder="mm:ss oder h:mm:ss"></label><button class="primary wide">Lauf speichern</button></form></details></section>
-<section class="card garmin-card"><div class="entry-heading">Garmin Venu 3 · Laufdaten</div><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></section><h2>Laufanalyse</h2><section class="card"><div id="recentAnalysis"></div><div id="garminRecentRuns"></div></section>
+<section class="card"><details class="fold" id="analysisFold"><summary>Laufanalyse</summary><div id="recentAnalysis"></div><div id="garminRecentRuns"></div></details></section>
 <section class="card run-stretch-card"><div class="entry-heading">Dehnen: Beine, Hüfte & Oberkörper</div><p class="entry-note">Nach jedem Lauf, ohne in den Schmerz hineinzudehnen. Ruhig atmen und beide Seiten gleichmäßig bearbeiten.</p><div id="runningStretchRoutine"></div></section>
-<section class="card run-upcoming-card"><div class="entry-heading">Weitere Laufeinheiten &amp; Dehnen · antippen für Details</div><div id="runningUpcoming"></div></section>
-<section class="card coach-report-card"><div class="entry-heading">Persönlicher Coach · ChatGPT</div><p class="entry-note">Erstelle einen kostenlosen Trainingsbericht für deine persönliche Analyse in ChatGPT. Kein KI-API-Schlüssel nötig. Du entscheidest selbst, ob du den Bericht teilst.</p><label for="coachReportDays">Berichtszeitraum</label><select id="coachReportDays"><option value="7">Letzte 7 Tage</option><option value="14" selected>Letzte 14 Tage</option><option value="28">Letzte 28 Tage</option></select><label class="coach-report-check"><input id="coachReportDetails" type="checkbox" checked> Bereits gespeicherte Garmin-Runden und Messreihen einbeziehen (Cloud-Abfrage)</label><button type="button" class="primary wide" id="coachReportGenerate">Trainingsbericht für ChatGPT erstellen</button><p class="entry-note" id="coachReportStatus" role="status" aria-live="polite">Noch kein Bericht erstellt.</p><textarea id="coachReportText" aria-label="Vorschau des Trainingsberichts" rows="12" readonly hidden></textarea><div class="backup-actions"><button type="button" class="secondary-button" id="coachReportCopy" disabled>Bericht kopieren</button><button type="button" class="secondary-button" id="coachReportDownload" disabled>Als Textdatei speichern</button></div><p class="entry-note">Der Bericht enthält persönliche Trainings- und gegebenenfalls Gesundheitsdaten, aber keine Kontodaten, API-Schlüssel oder GPS-Koordinaten. Prüfe den Inhalt vor dem Teilen.</p></section>
+<section class="card run-upcoming-card"><details class="fold" id="fold-run-upcoming-card"><summary>Weitere Laufeinheiten</summary><div id="runningUpcoming"></div></details></section>
+<section class="card coach-report-card"><details class="fold" id="fold-coach-report-card"><summary>Persönlicher Coach</summary><p class="entry-note">Erstelle einen kostenlosen Trainingsbericht für deine persönliche Analyse in ChatGPT. Kein KI-API-Schlüssel nötig. Du entscheidest selbst, ob du den Bericht teilst.</p><label for="coachReportDays">Berichtszeitraum</label><select id="coachReportDays"><option value="7">Letzte 7 Tage</option><option value="14" selected>Letzte 14 Tage</option><option value="28">Letzte 28 Tage</option></select><label class="coach-report-check"><input id="coachReportDetails" type="checkbox" checked> Bereits gespeicherte Garmin-Runden und Messreihen einbeziehen (Cloud-Abfrage)</label><button type="button" class="primary wide" id="coachReportGenerate">Trainingsbericht für ChatGPT erstellen</button><p class="entry-note" id="coachReportStatus" role="status" aria-live="polite">Noch kein Bericht erstellt.</p><textarea id="coachReportText" aria-label="Vorschau des Trainingsberichts" rows="12" readonly hidden></textarea><div class="backup-actions"><button type="button" class="secondary-button" id="coachReportCopy" disabled>Bericht kopieren</button><button type="button" class="secondary-button" id="coachReportDownload" disabled>Als Textdatei speichern</button></div><p class="entry-note">Der Bericht enthält persönliche Trainings- und gegebenenfalls Gesundheitsdaten, aber keine Kontodaten, API-Schlüssel oder GPS-Koordinaten. Prüfe den Inhalt vor dem Teilen.</p></details></section>
 <section class="card run-plan-overview-card"><details><summary class="entry-heading">24-Wochen-Laufplan anzeigen</summary><div id="runningPlanOverview" class="running-plan-overview"></div></details></section>
 <footer>Schliersee · 08.05.2027</footer></section>
 <section class="page-view" data-page="history" hidden="" id="page-history"><div class="page-heading">
-<div class="eyebrow">Dein Fortschritt</div>
+
 <h1>Historie</h1>
 <p>Gesamtleistung, Kontrollpunkte und Wochenentwicklung.</p>
 </div>
-<section class="card history-overdue-card"><div class="entry-heading">Offene Einheiten zum Nachholen</div><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></section>
-<div class="history-tabs" role="tablist" aria-label="Historie auswählen"><button type="button" class="history-tab-button" data-history-tab="training" role="tab" aria-selected="false">Kraft &amp; Beine</button><button type="button" class="history-tab-button active" data-history-tab="running" role="tab" aria-selected="true">Ausdauer-Tests</button><button type="button" class="history-tab-button" data-history-tab="stats" role="tab" aria-selected="false">Statistik</button></div><div class="history-tab-panel" data-history-panel="stats" hidden><h2>Gesamtübersicht</h2><section class="stats">
+<section class="card history-overdue-card"><details class="fold" id="overdueFold"><summary>Offene Einheiten zum Nachholen</summary><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></details></section>
+<div class="history-tabs" role="tablist" aria-label="Historie auswählen"><button type="button" class="history-tab-button" data-history-tab="training" role="tab" aria-selected="false">Kraft</button><button type="button" class="history-tab-button active" data-history-tab="running" role="tab" aria-selected="true">Ausdauer-Tests</button><button type="button" class="history-tab-button" data-history-tab="stats" role="tab" aria-selected="false">Statistik</button></div><div class="history-tab-panel" data-history-panel="stats" hidden><h2>Gesamtübersicht</h2><section class="stats">
 <div class="stat card">
 <div class="stat-number" id="totalPushups">0</div>
 <div class="label">Liegestütze</div>
@@ -260,11 +251,11 @@
 </form></details>
 <div class="run-benchmark-history-list" id="runBenchmarkHistoryList"></div>
 </section><section class="card garmin-card"><div class="entry-heading">Garmin-Laufhistorie</div><p class="entry-note">Die letzten 100 gespeicherten Garmin-Läufe.</p><div id="garminHistory"></div></section><section class="card run-stretch-history-card"><div class="entry-heading">Dehnroutinen</div><p class="history-help">Jede abgehakte Dehnübung wird lokal gespeichert. Hier findest du auch teilweise erledigte Routinen; antippen zeigt die einzelnen Übungen.</p><div id="runStretchHistory"></div></section></div></section><section class="page-view" data-page="settings" hidden="" id="page-settings"><div class="page-heading">
-<div class="eyebrow">Super Paul</div>
+
 <h1>Einstellungen</h1>
 <p>Erinnerungen, Push-Einstellungen und Datensicherung.</p>
 </div>
-<h2>Trainingserinnerungen</h2><section class="card reminder-card">
+<section class="card reminder-card">
 <div class="entry-heading">Trainingserinnerungen</div>
 <p class="entry-note">Lege deine beiden Push-Zeiten direkt hier fest. Die Zeiten werden über OneSignal mit deinem Push-Gerät synchronisiert.</p>
 <div class="reminder-settings">
@@ -381,7 +372,7 @@
   <input id="sessionActionType" type="hidden"/><input id="sessionActionKey" type="hidden"/><input id="sessionActionMode" type="hidden"/>
   <div class="session-dialog-body">
     <div id="sessionMoveFields" hidden><label class="edit-field" for="sessionNewDate"><span>Neuer Trainingstag</span><input id="sessionNewDate" type="date"/></label>
-      <p class="entry-note">Tippe auf das Datumsfeld. Kraft und Stabilität werden immer gemeinsam verschoben oder abgesagt. Laufeinheiten bleiben separat. Samstag bleibt für Laufverschiebungen frei. Eine geplante Einheit derselben Trainingsart am Zieltermin kann ersetzt werden. Absolvierte Einheiten und der Wettkampf bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
+      <p class="entry-note">Kraft und Stabilität werden immer gemeinsam verschoben oder abgesagt. Laufeinheiten bleiben separat. Samstag bleibt für Laufverschiebungen frei. Eine geplante Einheit derselben Trainingsart am Zieltermin kann ersetzt werden. Absolvierte Einheiten und der Wettkampf bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
     <div id="sessionReasonFields"><div class="label">Grund auswählen (Pflicht bei Absage)</div>
     <div class="session-reason-buttons"><button type="button" data-session-reason="Keine Zeit" aria-pressed="false">Keine Zeit</button>
       <button type="button" data-session-reason="Krank/schlapp" aria-pressed="false">Krank/schlapp</button>
@@ -390,10 +381,12 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="personal.js?v=74"></script><script src="season.js?v=74"></script><script src="app.js?v=74"></script>
-<script src="coach.js?v=74"></script>
-<script src="cloud.js?v=74"></script>
-<script src="coach-report.js?v=74"></script>
+<dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
+<script src="personal.js?v=75"></script><script src="season.js?v=75"></script><script src="app.js?v=75"></script>
+<script src="coach.js?v=75"></script>
+<script src="cloud.js?v=75"></script>
+<script src="coach-report.js?v=75"></script>
+<script src="photos.js?v=75"></script><script src="interface.js?v=75"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
@@ -416,6 +409,7 @@
     button.addEventListener("click",function(event){
       event.preventDefault();
       activateSuperPaulPage(button.dataset.pageTarget);
+      window.scrollTo({top:0,behavior:"instant"});
     });
   });
   let initial="overview";

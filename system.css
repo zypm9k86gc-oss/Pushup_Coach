@@ -1,0 +1,197 @@
+/* Super Paul · adaptive system interface */
+html[data-theme=light]{
+ color-scheme:light;--bg:#f2f2f7;--card:#fff;--text:#17171b;--muted:#64646d;--border:#dedee4;
+ --accent:#0067d9;--soft:#eaf3ff;--wash:#f5f5f8;--glass:rgba(255,255,255,.91);
+ --danger:#c43128;--green:#108344;--pink:#d72559;--violet:#8642ce;--strong:#0068de
+}
+html[data-theme=dark]{
+ color-scheme:dark;--bg:#000;--card:#1c1c1e;--text:#f6f6f8;--muted:#aeaeb5;--border:#39393d;
+ --accent:#62aeff;--soft:#183353;--wash:#2c2c2e;--glass:rgba(34,34,36,.9);
+ --danger:#ff6961;--green:#44dc7c;--pink:#ff648b;--violet:#c790ff;--strong:#096bdd
+}
+html[data-theme] body{--push:var(--pink);--plank:var(--accent);--knee:var(--green);background:var(--bg);color:var(--text);font:16px/1.38 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+html body .app{max-width:740px;max-inline-size:740px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));margin:auto}
+html .app .app-topbar{position:static;background:none;backdrop-filter:none;border:0;margin:0;padding:0 2px;min-height:44px}
+.app .app-brand{display:flex;align-items:center;color:var(--text);gap:8px;font-size:17px;font-weight:650;letter-spacing:-.03em}
+.app .app-brand-logo{width:32px;height:32px}
+html body #themeBtn{background:var(--card);border-radius:50%;border:0;color:var(--text);display:grid;place-items:center;min-height:40px;height:40px;width:40px;padding:0}
+#themeBtn svg{width:21px}
+.app .page-heading{margin:12px 1px 18px}
+.app .page-heading h1{font-size:clamp(28px,8.35vw,36px);line-height:1.13;font-weight:740;letter-spacing:-.045em;margin:0}
+.app .page-heading h1:has(.info){display:flex;align-items:center;justify-content:space-between}
+.app :is(h2,.entry-heading),#page-running h2,#page-strength h2{color:var(--text);letter-spacing:-.028em;font-weight:650}
+.app h2,#page-running h2,#page-strength h2{font-size:21px;margin:24px 3px 10px}
+.app .entry-heading{font-size:17px}
+html[data-theme] .app .card,.app .milestone,.app .personal-record,.app .local-photo,.app .run-extra-details{padding:17px;margin:0 0 12px;border:0;border-radius:21px;box-shadow:none;background:var(--card);color:var(--text)}
+.app p,.app .label,.app .entry-note,.app .value small,.app .history-note{color:var(--muted);font-size:14px;line-height:1.45}
+.app .card p:empty{margin:0}
+html body :is(button,input,textarea,select){font-family:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
+html body button,html body .secondary-button,.app .session-action-buttons button{border:0;background:var(--soft);color:var(--accent);border-radius:14px;box-shadow:none;font-weight:600;min-height:44px;font-size:15px;cursor:pointer;line-height:1.22}
+html body button:active{opacity:.68}
+html body button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+html body .app :is(button.primary,.battery-set-btn,.photo-pick){background:var(--strong);border:0;border-radius:14px;color:#fff;box-shadow:none;min-height:46px;font-weight:600}
+html body .app :is(button.danger,.session-action-buttons .danger){background:transparent;color:var(--danger);border:0}
+html .app .text-button,.app #allMoves{background:none;color:var(--accent);padding:4px 8px;min-height:42px}
+html body .app :is(select,input:not([type=checkbox],[type=radio],[type=file]),textarea),dialog input,dialog textarea{background:var(--wash);color:var(--text);border:1px solid var(--border);font-size:16px;border-radius:12px;min-width:0}
+input[type=checkbox]{accent-color:var(--accent)}
+html[data-theme] body .app .page-switcher{
+ position:fixed;inset:auto 0 max(10px,env(safe-area-inset-bottom));width:min(590px,calc(100% - 18px));margin:0 auto;
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;transform:none;padding:5px;border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:32px;
+ box-shadow:0 4px 24px #00000014,0 1px 4px #00000009;background:var(--glass);-webkit-backdrop-filter:saturate(170%) blur(22px);backdrop-filter:saturate(170%) blur(22px)
+}
+html[data-theme] body .app .page-switcher-btn{display:flex;flex-direction:column;justify-content:center;align-items:center;border:0;box-shadow:none;border-radius:26px;min-height:58px;gap:2px;padding:3px 0;background:none;color:var(--muted);font-size:clamp(9px,2.52vw,11px);font-weight:550;line-height:1.06}
+html[data-theme] body .app .page-switcher-btn.active{color:var(--accent);background:var(--soft)}
+.app .page-switcher-btn .nav-icon{height:23px;width:24px;flex:0 0 23px}
+.app .page-switcher-btn span:last-child{min-height:2.1em}
+.app .nav-icon svg{display:block;width:23px;height:23px}
+@media(min-width:700px){html[data-theme] body .app .page-switcher{width:610px;bottom:18px}.app .page-switcher-btn span:last-child{min-height:1.2em}}
+@media(max-width:355px){html[data-theme] body .app .page-switcher{width:calc(100% - 6px);padding:3px}html[data-theme] body .app .page-switcher-btn{font-size:8.6px}}
+@media(max-height:500px) and (orientation:landscape){html[data-theme] body .app .page-switcher{position:static;width:100%;margin-bottom:12px}}
+@media(max-width:760px){html[data-theme] body .app:has(input:not([type=checkbox],[type=radio],[type=button]):focus,textarea:focus) .page-switcher{display:none}}
+/* Calendar */
+html[data-theme] .app .plan-control-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
+.plan-control-card .plan-control-actions{margin:0;display:block;width:auto}
+.app .plan-control-row{margin:0;flex:1}
+.app .plan-control-row .label{font-size:14px;display:flex;align-items:center}
+.app .plan-control-status{display:flex;align-items:center;font-size:17px;color:var(--text);line-height:1.2;gap:7px;margin:0 0 4px}
+.app .plan-control-status:before{content:"";width:9px;height:9px;border-radius:50%;background:#34c759}
+.plan-control-card:has(#resumePlanBtn:not([hidden])) .plan-control-status:before{background:#ff9500}
+.app #pausePlanBtn,.app #resumePlanBtn{font-size:14px;border-radius:22px;padding:9px 15px;min-height:40px}
+html[data-theme] body .app .calendar-card{padding:14px}
+.app .calendar-monthbar{color:var(--text);font-size:19px;margin:0 0 6px}
+.app #calendarMonthTitle{font-size:19px;letter-spacing:-.025em}
+.app .calendar-month-button{border-radius:50%;background:none;color:var(--accent);font-size:30px;font-weight:400;padding:0}
+.app .calendar-grid{gap:2px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.app .calendar-weekday{color:var(--muted);font-weight:550;font-size:12px}
+.app .calendar-day,.app .calendar-day:has(.calendar-dot-benchmark){border:0;background:none;box-shadow:none;color:var(--text);gap:0;min-height:45px;padding:0;justify-content:center}
+.app .calendar-day>small{display:none}
+.app .calendar-day-number{font-variant-numeric:tabular-nums;font-weight:500;font-size:16px;display:grid;place-items:center;height:32px;width:32px;border-radius:50%}
+.app .calendar-day-today .calendar-day-number{color:var(--accent);background:var(--soft);font-weight:700}
+.app .calendar-day-selected .calendar-day-number{background:var(--strong);color:#fff;font-weight:650}
+.app .calendar-day-markers{height:9px}
+.app .calendar-dot{width:6px;height:6px;box-shadow:none}
+.app .calendar-dot-strength{background:#ff375f}.app .calendar-dot-run,.app .calendar-dot-stretch{background:#0a84ff}.app .calendar-dot-benchmark{background:#af52de}.app .calendar-dot-done{background:#34c759}
+.app .calendar-legend{gap:5px 12px;margin:4px 0 9px;justify-content:center}
+.app .calendar-legend span{font-size:11px;color:var(--muted)}
+.app .calendar-day-details,.app .calendar-selected-heading,.app .calendar-event-card,.app .calendar-next-row{color:var(--text);border-color:var(--border)}
+.app .calendar-event-card{border:0;background:var(--wash);border-radius:15px;padding:14px}
+.app .calendar-event-card p,.app .calendar-next-date,.app .calendar-empty-note{color:var(--muted)}
+.app .calendar-category,.app .calendar-status,.app .calendar-next-category,.app .calendar-test-badge{background:none;color:var(--accent);font-weight:600}
+.app .calendar-event-strength .calendar-category{color:var(--pink)}
+.app .calendar-selected-heading h3{font-size:18px}
+.app .calendar-selected-heading .label{display:none}
+.app .calendar-event-card h4,.app .calendar-next-row strong{font-size:15px;color:var(--text)}
+/* Training */
+.app .season-goal{position:relative;overflow:hidden;border:0;border-radius:22px;background:var(--card);color:var(--muted);margin:0 0 12px;padding:21px;letter-spacing:-.01em;box-shadow:none}
+.app .season-goal strong,.app .stronger strong{color:var(--text);font-size:clamp(25px,6.6vw,32px);line-height:1.12;letter-spacing:-.04em;margin:7px 0}
+.app .season-goal small{font-weight:650;letter-spacing:.025em;font-size:13px;text-transform:none;color:var(--accent)}
+.app #strengthGoal small{color:var(--pink)}
+.app .season-goal.stronger{padding:0}
+.app .season-goal:after{content:"";position:absolute;right:-34px;bottom:-52px;width:124px;height:124px;border-radius:50%;border:16px solid #0a84ff;box-shadow:0 0 0 5px var(--card),0 0 0 20px #5ac8fa,0 0 0 25px var(--card),0 0 0 40px #30d158;transform:rotate(-25deg) scaleX(.78);opacity:.9}
+.app #strengthGoal:after{border-color:#ff375f;box-shadow:0 0 0 5px var(--card),0 0 0 20px #ff9f0a,0 0 0 25px var(--card),0 0 0 40px #ffcc00}
+.app #strengthGoal:has(img):after{display:none}
+@media(max-width:480px){.app .season-goal:after{right:-70px;bottom:-61px;transform:rotate(-23deg) scaleX(.67)}}
+@media(max-width:365px){.app .season-goal:after{right:-96px}}
+.app .milestone{margin-bottom:1px;border-radius:20px 20px 0 0}
+.app .milestone strong{color:var(--accent)}
+#pushMilestone strong{color:var(--pink)}
+.app .milestone progress{height:6px;border:0;border-radius:6px;overflow:hidden;appearance:none;background:var(--border)}
+.app progress::-webkit-progress-bar{background:var(--border)}
+.app progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+.app #pushMilestone progress::-webkit-progress-value{background:var(--pink)}
+.app button.personal-record{margin-top:0;border-radius:0 0 20px 20px}
+.app .personal-record span{color:var(--violet);font-size:12px;text-transform:none;letter-spacing:0}
+.app .personal-record :is(small,em){color:var(--muted)}
+.app .personal-record strong{font-size:23px}
+.app .local-photo,.app .run-extra-details{padding:4px 17px}
+.app details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;min-height:46px;cursor:pointer;font-size:16px;font-weight:580;line-height:1.3;color:var(--text)}
+.app details>summary::-webkit-details-marker{display:none}
+.app details>summary:after{content:"";border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);width:8px;height:8px;flex:none;color:var(--muted);margin-right:4px}
+.app details[open]>summary:after{transform:rotate(45deg)}
+.app .run-upcoming-summary:after{display:none}
+html[data-theme] .app .card:has(>.fold):not(.mac-sync),html[data-theme] .app .card.run-plan-overview-card,html[data-theme] .app .card.season-form:has(>#manualRun),html[data-theme] .app .season-form:has(>details:first-child){padding:6px 17px}
+.app .fold[open]{padding-bottom:10px}
+.app .mac-sync .fold{padding:4px 0 0}
+.app .fold>summary{font-size:17px}
+.app .mac-sync #sendStatus{color:var(--text);margin-top:6px}
+.app .section-title{display:flex;align-items:center;justify-content:space-between;margin:13px 0 6px}
+#page-strength .section-title h2{margin:0}
+.app .program strong,.app .run-distance,.app .run-status{color:var(--accent)}
+.app .run-feature-card,.app .run-benchmark-feature,.app .run-stretch-card>.entry-heading,.app .run-recovery,.app .rest-icon,.app .run-upcoming-detail,.app .run-test-steps{background:none;border:none;color:var(--text);padding:0;margin:0}
+.app .rest-icon{color:var(--green)}
+.app .run-stretch-card>.entry-heading{margin-bottom:12px}
+.app :is(.run-test-step,.run-upcoming-row,.stretch-item,.exercise-battery-card,.run-week-detail,.backup-section,.coach-line){border-color:var(--border)}
+.app :is(.run-feature-meta,.run-test-total,.stretch-item small,.run-test-step small,.run-upcoming-detail p,.exercise-battery-meta,.exercise-battery-sub,.next-date,.battery-target){color:var(--muted)}
+.app :is(.run-test-step strong,.run-test-total strong,.stretch-item strong,.run-upcoming-summary,.exercise-battery-title,.battery-title,.timer-label,.plan-control-detail){color:var(--text)}
+.app :is(.run-benchmark-form-details,.run-benchmark-next,.run-benchmark-chart-card,.run-benchmark-metrics span,.battery-column,.exercise-battery-card,.backup-metadata,.reminder-saved-summary,.run-test-icon,.run-upcoming-chevron){background:var(--wash);color:var(--text);border-color:var(--border);box-shadow:none}
+.app :is(.run-benchmark-chart-legend span,.run-benchmark-chart-empty,.run-benchmark-field,.run-benchmark-next span,.run-benchmark-metrics span,.run-benchmark-entry,.run-benchmark-entry strong){color:var(--muted)}
+.app .history-tabs{background:var(--border);border:0;border-radius:13px}
+.app .history-tab-button{background:none;color:var(--text);font-size:12px;min-height:36px;border-radius:10px}
+.app .history-tab-button.active{background:var(--card);color:var(--text);box-shadow:0 1px 4px #0001}
+.app .battery-center strong,.app .battery-center span{color:var(--text);text-shadow:none}
+.app .battery-inner,.app .battery-shell.horizontal{background:var(--card);border-color:var(--border)}
+.app .battery-fill,.app .battery-level{background:color-mix(in srgb,var(--accent) 25%,var(--card))}
+.app .push-fill{background:color-mix(in srgb,var(--pink) 28%,var(--card))}
+.app .battery-cap,.app .battery-cap.horizontal{background:var(--border)}
+.app .battery-shell{border-color:var(--border);box-shadow:none}
+.app .battery-label{color:var(--text);text-shadow:none}
+.app .battery-title,.app .exercise-battery-title{font-size:16px;line-height:1.2}
+.app .battery-title{display:flex;align-items:center;justify-content:center}
+.app .knee-card.combined-knee{background:none;padding:0;border:none}
+.app label{color:var(--muted)}
+.app footer{color:var(--muted)}
+/* Guides and accessible sheets */
+.app .info-hidden{display:none!important}
+.app button.info{display:inline-grid;place-items:center;vertical-align:middle;background:none;color:var(--accent);border:0;padding:0;width:40px;height:40px;min-height:40px;margin:-7px -6px -7px 0;cursor:pointer;border-radius:50%;flex:none}
+.app button.info:before{content:"i";display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.6px solid currentColor;font:600 13px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:0}
+.app .info-row{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px;margin:12px 0}
+dialog#guide{position:fixed;inset:0;margin:auto;max-height:84dvh;width:min(460px,calc(100% - 28px));max-width:100%;padding:0;overflow:hidden;border:0;background:var(--card);color:var(--text);border-radius:26px;box-shadow:0 20px 100px #0004}
+dialog#guide[open]{display:flex;flex-direction:column}
+#guide::backdrop{background:#0005;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#guide header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px;gap:8px}
+#guide h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.03em}
+#guide #guideClose{width:38px;min-height:38px;flex:none;padding:0;color:var(--muted);background:var(--wash);border-radius:50%;font-size:24px;font-weight:400}
+#guideBody{overflow:auto;overscroll-behavior:contain;padding:0 20px 20px}
+#guide p{color:var(--text);font-size:16px;line-height:1.5;margin:6px 0 15px}
+#guide a{color:var(--accent)}
+#guide figure{margin:4px 0 16px}
+#guide figure a{display:block;font-size:12px;text-decoration:none;padding-top:7px;overflow-wrap:anywhere}
+#guide img{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain;background:var(--wash);border-radius:15px}
+#guideBody button{width:100%}
+#guide .move-list button{display:flex;align-items:center;justify-content:space-between;min-height:49px;gap:8px;background:none;color:var(--text);text-align:left;border-bottom:1px solid var(--border);border-radius:0;padding:9px 0}
+#guide .move-list button:after{content:"›";font-size:22px;color:var(--muted)}
+body:has(#guide[open]){overflow:hidden}
+.app .app-brand-logo{filter:none;flex-basis:32px}
+.app .battery-column .battery-title{text-transform:none;letter-spacing:-.02em;font-size:clamp(14px,3.8vw,16px);font-weight:620;min-height:32px}
+.app .battery-column .battery-title button.info{width:34px}
+.app .battery-column .battery-target{font-size:clamp(16px,4.6vw,22px);margin:2px 0 12px}
+.app .battery-column{background:none;border-radius:0}
+.app .battery-column .battery-shell{width:min(120px,100%);height:auto;aspect-ratio:1;border-radius:50%;border:0;background:none;padding:0}
+.app .battery-column .battery-cap,.app .battery-shell.horizontal .battery-cap{display:none}
+.app .battery-column .battery-inner{border-radius:50%;background:var(--card);box-shadow:none}
+.app .battery-column .battery-fill{--meter:var(--accent);inset:0;height:100%!important;box-shadow:none;background:conic-gradient(var(--meter) var(--filled,0%),var(--border) 0);border-radius:50%;transition:none}
+.app .battery-column .push-fill{--meter:var(--pink)}
+.app .battery-center{inset:11%;border-radius:50%;background:var(--card)}
+.app .battery-center strong{font-size:23px}
+.app .battery-center span{font-size:11px;color:var(--muted)}
+.app .exercise-battery-card .battery-shell.horizontal{width:100%;height:8px;min-height:0;border:none;border-radius:8px;margin:6px 0 10px;padding:0;box-shadow:none;background:var(--border)}
+.app .battery-shell.horizontal .battery-level{border-radius:8px;background:var(--green)}
+.app .battery-shell.horizontal .battery-label{display:none}
+.app .exercise-battery-meta{margin-top:0}
+.app .exercise-battery-card.complete .battery-set-btn{background:var(--green);opacity:1}
+.app .section-title h2{flex:1}
+.app .yearNotes{font-size:15px}
+.app .season-goal:after{pointer-events:none}
+@media(min-width:366px) and (max-width:480px){.app .season-goal:after{right:-83px}}
+@media(max-width:365px){.app .season-goal:after{right:-106px}.app .season-goal{padding:16px}.app .season-goal strong{font-size:23px}}
+@media(min-width:700px){.app .calendar-day{min-height:53px}.app .calendar-day-number{font-size:18px;width:36px;height:36px}.app .calendar-weekday{font-size:14px}.app .calendar-legend span{font-size:13px}}
+.app details.fold[open] > summary{margin-bottom:10px}
+.app .coach-report-card details[open] > :is(button,select,label,textarea){display:block;margin:10px 0}
+.app .garmin-card .garmin-auto{margin:14px 0}
+.app .history-overdue-row button{font-size:14px}
+.app details.run-upcoming-detail>summary.run-upcoming-summary{display:grid;grid-template-columns:65px minmax(0,1fr) 22px;gap:8px}
+.app .run-upcoming-toggle{display:none}
+.app .run-upcoming-date{color:var(--accent);font-size:13px}
+.app .run-upcoming-summary-main strong{font-size:14px}
+.app .run-upcoming-detail-text{color:var(--muted)}
+.app .battery-grid .battery-column{background:none}

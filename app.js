@@ -1403,11 +1403,13 @@ function render(){
   document.querySelector("#todayPushTarget").textContent = t.pushups;
   document.querySelector("#todayPushPercent").textContent = todayPushPct+"%";
   document.querySelector("#pushBatteryFill").style.height = todayPushPct+"%";
+  document.querySelector("#pushBatteryFill").style.setProperty?.("--filled",todayPushPct+"%");
 
   document.querySelector("#todayPlank").textContent = fmtTime(displayPlank);
   document.querySelector("#todayPlankTarget").textContent = fmtTime(t.plank);
   document.querySelector("#todayPlankPercent").textContent = todayPlankPct+"%";
   document.querySelector("#plankBatteryFill").style.height = todayPlankPct+"%";
+  document.querySelector("#plankBatteryFill").style.setProperty?.("--filled",todayPlankPct+"%");
 
   const x = totals();
   document.querySelector("#totalPushups").textContent = x.pushups;
@@ -1545,7 +1547,7 @@ document.querySelector("#themeBtn").addEventListener("click", ()=>{
 });
 
 const savedTheme = localStorage.getItem("theme");
-if(savedTheme) document.documentElement.dataset.theme = savedTheme;
+document.documentElement.dataset.theme=savedTheme||(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches?"dark":"light");
 
 
 
@@ -1852,7 +1854,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=74", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=75", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2466,7 +2468,7 @@ function renderKneeBatteries(k, plan){
     return `
       <div class="exercise-battery-card ${complete?"complete":""}">
         <div class="exercise-battery-header">
-          <div class="exercise-battery-title">Übung ${idx+1}: ${ex.name}</div>
+          <div class="exercise-battery-title">${ex.name}<button type="button" class="info" data-move="${ex.id}" aria-label="${ex.name} erklären"></button></div>
           <div class="exercise-battery-meta">${done}/${ex.sets} Sätze${ex.optional ? ' · optional' : ''}</div>
         </div>
         <div class="battery-shell horizontal">
@@ -2475,7 +2477,7 @@ function renderKneeBatteries(k, plan){
           <div class="battery-label">${pct}%</div>
         </div>
         <div class="exercise-battery-sub">${ex.prescription}</div>
-        <details class="exercise-info"><summary>Kurze Erklärung</summary><div class="exercise-battery-desc">${ex.description||""}</div></details>
+        <template class="move-text">${ex.description||""}</template>
         <div class="exercise-battery-actions">
           <button
             type="button"
