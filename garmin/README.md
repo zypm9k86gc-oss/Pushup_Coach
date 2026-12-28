@@ -1,32 +1,41 @@
-# Lauftraining an die Venu 3 senden
+# SuperPaul Sync für macOS
 
-SuperPaul nutzt die inoffizielle Python-Bibliothek [garminconnect](https://github.com/cyberjunky/python-garminconnect). Du brauchst kein Claude-Plugin. Der Rechner muss beim Senden online und wach sein. Das iPhone kann in einem anderen Netz sein.
+Der Mac übernimmt offene Läufe für die nächsten 56 Kalendertage einschließlich heute. Er liest den gesicherten SuperPaul-Plan und gleicht Verschiebungen und Absagen bereits übertragener Läufe ab. Die inoffizielle [Garmin-Verbindung](https://github.com/cyberjunky/python-garminconnect) kann sich ändern. Im Zweifel zuerst den Kalender in Garmin Connect prüfen.
 
-## Am Rechner
+## Einmal am Mac einrichten
 
-1. [bridge.py herunterladen](https://github.com/zypm9k86gc-oss/Pushup_Coach/raw/refs/heads/main/garmin/bridge.py) und im Downloadordner speichern. Die Datei enthält den Laufplan bis zum Schliersee-Halbmarathon 2027.
-2. Installiere bei Bedarf [uv](https://docs.astral.sh/uv/getting-started/installation/). Öffne im Downloadordner ein Terminal oder PowerShell. Mit dem folgenden Befehl prüfst du den Plan lokal. uv richtet die Python-Umgebung beim ersten Aufruf ein.
+1. Die alte Brücke im Terminal mit **Ctrl+C** beenden. Am iPhone in SuperPaul prüfen, ob der richtige Trainingsplan in der Cloud gesichert ist.
+2. Falls noch nicht vorhanden, [uv installieren](https://docs.astral.sh/uv/getting-started/installation/). Diese Befehle im Terminal laden das Programm und prüfen lokal den Plan sowie die Zeitpläne.
 
-```sh
-uv run bridge.py --test
+```bash
+mkdir -p ~/SuperPaul && cd ~/SuperPaul &&
+curl -fL https://raw.githubusercontent.com/zypm9k86gc-oss/Pushup_Coach/main/garmin/sync.py -o sync.py &&
+uv run sync.py --test
 ```
 
-3. Starte die Brücke im selben Ordner.
+3. Anschließend die Einrichtung im gleichen Terminal starten.
 
-```sh
-uv run bridge.py
+```bash
+uv run sync.py --setup
 ```
 
-4. Melde dich zuerst mit dem SuperPaul-Cloudkonto vom iPhone an. Danach folgt dein Garmin-Konto und bei Bedarf ein Bestätigungscode. Bei der Passworteingabe bleiben die Felder unsichtbar. Warte auf „Bereit“ und lasse das Terminal geöffnet. Mit Strg+C beendest du die Verbindung.
+4. Das SuperPaul-Konto vom iPhone und das eigene Garmin-Konto anmelden. Passworteingaben bleiben unsichtbar. Bei Bedarf den Garmin-Code eingeben. Erst nach Bestätigung mit **ja** werden die Sitzungen im Mac-Schlüsselbund abgelegt, die Automatik eingerichtet und die ersten acht Wochen übertragen. macOS kann den Zugriff auf den Schlüsselbund abfragen. Die App liegt unter **~/Applications/SuperPaul Sync.app**. Danach kann das Terminal geschlossen werden.
 
-Die Anmeldedaten gehen über HTTPS an den jeweiligen Dienst. Die Brücke schreibt keine Passwörter oder Sitzungsschlüssel in Dateien. Gib keine Zugangsdaten in Chats oder GitHub ein. Bei jedem Neustart ist eine Anmeldung erforderlich.
+Die Passwörter werden nicht gespeichert. Die lokalen Sitzungsschlüssel ermöglichen Zugriff auf beide Konten. Nur auf einem eigenen, geschützten Mac installieren und nur einen Mac koppeln. Die Cloud speichert Aufträge, Plan-IDs, Termin- und Statusdaten im jeweiligen SuperPaul-Konto. Die Garmin-Sitzung für den Export bleibt auf dem Mac.
 
-## Am iPhone
+## Betrieb und Status
 
-1. In [SuperPaul](https://zypm9k86gc-oss.github.io/Pushup_Coach/) die Cloud-Anmeldung und den Abgleich abschließen.
-2. Unter **Laufen → An Venu 3 übertragen** einen offenen Lauf ab heute auswählen. Datum und Schritte prüfen, **An Garmin senden** antippen und bestätigen.
-3. Auf „In Garmin Connect … eingeplant“ warten. In Garmin Connect den Kalender prüfen und die Venu 3 synchronisieren. Bei weit entfernten Terminen kann die Übertragung auf die Uhr erst später erfolgen.
+- Die Automatik startet fünf Minuten nach Benutzeranmeldung und täglich um 18 Uhr Ortszeit. Bei Ruhezustand wird der Tagestermin beim Aufwachen nachgeholt. Bei ausgeschaltetem Mac greift der nächste Anmeldestart. Kein permanenter Python-Dienst. Der Abgleich verwendet für den Trainingstag die Zeitzone Europe/Berlin.
+- **Laufen → 8 Wochen vormerken** speichert einen Auftrag, der bis zur erfolgreichen Verarbeitung offen bleibt. **Einzellauf vormerken** schließt einen späteren Lauf zusätzlich ein. Änderungen im gesicherten Plan verarbeitet der Mac auch ohne Knopfdruck. Am iPhone offline vorgemerkte Aufträge werden beim nächsten erfolgreichen Cloud-Abgleich übertragen. Die App dafür mit Internet öffnen.
+- **Ausstehend** nennt den letzten bekannten Grund. Ohne Rückmeldung kann SuperPaul nicht erkennen, ob der Mac schläft, offline oder abgemeldet ist. Bei abgelaufener SuperPaul-Sitzung kann der Mac keinen Fehler in die Cloud schreiben. Für sofortigen Abgleich oder eine lokale Fehlermeldung im Finder **SuperPaul Sync** doppelklicken. Anschließend am iPhone **Status aktualisieren**.
+- **Synchronisiert** bezieht sich auf den Abgleich mit Garmin Connect. Die Venu 3 anschließend in Garmin Connect synchronisieren. Manuell in Garmin veränderte Termine werden nicht laufend kontrolliert. Beim Verschieben und Absagen wird die Terminzuordnung geprüft. Eine Absage entfernt nur den Termin, keine gespeicherte Vorlage und keine Aktivität.
+- Bei abgelaufener Sitzung die Einrichtung mit demselben Kontopaar wiederholen. Bei einem unklaren Kalendertermin prüfen, ob es mehrere Einträge mit gleichem SP-Namen gibt. Keinen weiteren Termin auf Verdacht anlegen.
+- Bei einer Planänderung im Programm die aktuelle Version erneut herunterladen und einrichten. Die Dateien in ~/Library/Application Support/SuperPaul enthalten die Laufzeitumgebung und die Zuordnung zu Garmin-Terminen. Diese Zuordnung für weitere Abgleiche behalten.
 
-Die Brücke fragt alle sechs Sekunden den Versandstatus ab. Die Cloud speichert pro Lauf die Plan-ID, den Termin und technische Auftragsdaten im eigenen Konto. Nach 90 Sekunden verfällt ein noch unbearbeiteter Auftrag. Zum erneuten Versuch die Brücke starten und erneut senden. Bei unklarem Status zuerst in Garmin Connect nachsehen. Ein unterbrochener Versand kann dort schon ein Training angelegt haben. Nach zehn Minuten kann ein hängen gebliebener Auftrag erneut bestätigt werden.
+## Automatik und lokale Sitzungen entfernen
 
-Spätere Verschiebungen und Absagen werden nicht automatisch an Garmin weitergegeben. Passe den Termin auch in Garmin Connect an. Bei Änderungen des Trainingsprogramms bitte die aktuelle Brücke herunterladen. Garmin kann die inoffizielle Verbindung ändern oder sperren. Der bisherige FIT-Download bleibt verfügbar.
+```bash
+"$HOME/Library/Application Support/SuperPaul/env/bin/python" -I "$HOME/Library/Application Support/SuperPaul/sync.py" --stop
+```
+
+Die beiden Startaufträge und die Schlüsselbundeinträge werden entfernt. App, lokale Zuordnung, Cloud-Aufträge und bestehende Garmin-Termine bleiben erhalten. Die alte bridge.py wird von Version 74 nicht mehr benötigt.

@@ -19,7 +19,7 @@ function meta(){try{return JSON.parse(localStorage.getItem(META)||"{}")||{};}cat
 function setMeta(m){localStorage.setItem(META,JSON.stringify(m));}
 function status(s){el("cloudStatus").textContent=s;}
 function ui(){
- if(el("sendGarmin")&&typeof exportKey!=="undefined")exportSelection();
+ if(el("queueWindow"))exportSelection();
  const signed=!!session,owner=meta().owner,wrong=signed&&owner&&owner!==session.user.id;
  el("cloudAccount").textContent=signed?(session.user.email||"Angemeldet"):"Nicht angemeldet";
  el("cloudAuthForm").hidden=signed||recovering;
@@ -100,7 +100,7 @@ async function latest(id){
 async function remember(id,row,hash){
  assertAccount(id);
  setMeta({owner:id,revision:row.revision,hash,lastSync:new Date().toISOString()});
- decision=null;status("Synchronisiert · Cloud-Version "+row.revision);ui();
+ decision=null;status("Synchronisiert · Cloud-Version "+row.revision);ui();refreshMac();
 }
 async function upload(id,remote,snapshot,hash){
  assertAccount(id);
@@ -230,62 +230,112 @@ window.addEventListener("online",()=>{getClient().then(()=>schedule(0)).catch(()
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(session)schedule(0);else getClient().catch(()=>{});}});
 setInterval(()=>{if(document.visibilityState==="visible"&&session&&!decision)schedule(0);},60000);
 
-// The local bridge only receives a plan key and the confirmed calendar day.
-let exportBusy=false,exportPoll,exportKey="";
-const exportNote=msg=>{el("sendStatus").textContent=msg;};
-const currentExport=()=>effectiveRunEntries().find(r=>r.id===el("exportRun").value);
-function canSend(run){
- return run&&run.scheduledDate>=todayKey()&&!state.runDone[run.id]?.done;
+// Persistent Mac requests are independent of activity imports and backup history.
+const macReasons={
+ login:"Garmin-Anmeldung abgelaufen oder Schlüsselbund gesperrt. Am Mac neu verbinden.",
+ calendar:"Garmin-Termin nicht eindeutig. Bitte den Garmin-Kalender prüfen.",
+ backup:"Noch keine Cloud-Sicherung. Zuerst den Trainingsplan sichern.",
+ paused:"Der Trainingsplan ist pausiert.",
+ limit:"Garmin begrenzt die Anfragen. Neuer Versuch beim nächsten Abgleich.",
+ garmin:"Garmin hat die Übertragung nicht bestätigt. Verbindung und Kalender prüfen.",
+ cloud:"Der Mac konnte den Cloud-Abgleich nicht abschließen."
+};
+let macRows=[],macOwner="",macRead=false,macError="",macBusy=false,macLastRead=0;
+function localJobs(owner){
+ try{return JSON.parse(localStorage.getItem("superPaul.macQueue."+owner)||"{}")||{};}catch{return {};}
+}
+function putJobs(owner,items){
+ localStorage.setItem("superPaul.macQueue."+owner,JSON.stringify(items));
+}
+function macStamp(s){
+ return new Date(s).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+}
+function macView(rows,local,problem){
+ const info=rows.find(j=>j.scope==="report")?.payload;
+ const jobs=rows.filter(j=>j.scope!=="report");
+ const today=todayKey(),until=addDateKey(today,55),days=info?.days||{};
+ const runs=effectiveRunEntries().filter(r=>r.scheduledDate>=today&&!state.runDone[r.id]?.done);
+ const active=runs.filter(r=>r.scheduledDate<=until);
+ const changed=active.filter(r=>days[r.id]!==r.scheduledDate).length+
+   Object.entries(days).filter(([id,d])=>d>=today&&!state.runDone[id]?.done&&!active.some(r=>r.id===id)&&runs.find(r=>r.id===id)?.scheduledDate!==d).length;
+ const count=active.length-active.filter(r=>days[r.id]!==r.scheduledDate).length;
+ const stats=info?.last?"Letzter erfolgreicher Abgleich · "+macStamp(info.last)+" · "+count+" von "+active.length+" Läufen bestätigt"+(info.until?" · geprüft bis "+formatRunShortDate(info.until):""):"Nächste 8 Wochen · "+active.length+" offene Läufe";
+ const queued=[...Object.values(local),...jobs].map(j=>j.payload.at).filter(Boolean).sort()[0];
+ const label="Ausstehend"+(queued?" seit "+macStamp(queued):"");
+ let reason=problem;
+ if(!reason&&isPlanPaused())reason=macReasons.paused;
+ if(!reason&&info?.reason==="working")reason=Date.now()-Date.parse(info.checked)<600000?"Der Mac überträgt die Läufe.":"Keine Abschlussmeldung vom Mac. Bitte SuperPaul Sync öffnen.";
+ if(!reason&&info?.reason)reason=macReasons[info.reason]||"Bitte den Abgleich am Mac prüfen.";
+ if(!reason&&(jobs.length||changed)&&!!info)reason="Der Mac hat den Abgleich noch nicht bestätigt. Er ist möglicherweise offline, im Ruhezustand oder wartet auf den nächsten Start.";
+ if(!reason&&!info)reason="Noch keine Rückmeldung vom Mac. Er ist möglicherweise offline oder SuperPaul Sync ist noch nicht eingerichtet.";
+ const title=reason?(queued||info?label:"Noch nicht verbunden"):"Synchronisiert";
+ return {title,reason,stats,ready:!reason};
 }
 function exportSelection(){
- const run=currentExport(),key=[session?.user.id,run?.id,run?.scheduledDate].join("/");
- if(key!==exportKey){
-   exportKey=key;clearTimeout(exportPoll);
-   exportNote(canSend(run)?"Starte zuerst die Garmin-Brücke am Rechner.":"Wähle einen offenen Lauf ab heute.");
+ const owner=session?.user.id||meta().owner;
+ if(owner!==macOwner){
+   macOwner=owner;macRows=[];macRead=false;macError="";macLastRead=0;
  }
- el("sendGarmin").disabled=exportBusy||!canSend(run);
+ const current=effectiveRunEntries().find(r=>r.id===el("exportRun").value);
+ el("sendGarmin").disabled=!current||current.scheduledDate<todayKey()||!!state.runDone[current.id]?.done;
+ const local=owner?localJobs(owner):{};
+ const problem=!owner?"Bitte zuerst die SuperPaul-Cloud einrichten.":
+ !navigator.onLine?"Dieses Gerät ist offline. Die App prüft den Stand wieder bei Verbindung.":
+ !session||recovering?"Bitte wieder in der SuperPaul-Cloud anmelden.":
+ decision||meta().owner!==owner?"Bitte den Cloud-Konflikt in den Einstellungen klären.":
+ macError||(Object.keys(local).length?"Lokal vorgemerkt. Wartet auf die Cloud-Sicherung.":!macRead?"Cloud-Status wird geprüft …":"");
+ const view=macView(macRows,local,problem);
+ el("sendStatus").textContent=view.title;
+ el("sendStatus").dataset.ready=String(view.ready);
+ el("macReason").textContent=view.reason;
+ el("macStats").textContent=view.stats;
 }
-async function sendGarmin(submit=true){
- if(exportBusy)return;
+async function refreshMac(force=false){
+ const owner=session?.user.id;
  exportSelection();
- const run=currentExport(),key=exportKey;
- if(!canSend(run))return;
- clearTimeout(exportPoll);
- if(!garminAllowed())return exportNote("Bitte zuerst in der Cloud anmelden und den Abgleich abschließen.");
- if(!navigator.onLine)return exportNote("Für den Versand brauchst du eine Internetverbindung.");
- exportBusy=true;exportSelection();
- const table=()=>client.from("garmin_exports");
- const stillCurrent=()=>key===exportKey&&session?.user.id===owner;
- const owner=session.user.id;
+ if(!owner||recovering||decision||!navigator.onLine||meta().owner!==owner||!client||macBusy)return;
+ const queue=localJobs(owner),items=Object.values(queue);
+ if(!force&&!items.length&&Date.now()-macLastRead<55000)return;
+ macBusy=true;
  try{
-   exportNote("Versandstatus wird geprüft …");
-   const result=await table().select("*").eq("run_id",run.id).maybeSingle();
+   if(items.length){
+     if(!backupLoadOK||!meta().revision)return;
+     if(await digest(state)!==meta().hash){schedule(1000);return;}
+     assertAccount(owner);
+     const write=await client.from("garmin_mac_sync").upsert(items.map(j=>({...j,user_id:owner})),{onConflict:"user_id,scope"});
+     if(write.error)throw write.error;
+     const remaining=localJobs(owner);
+     for(const j of items)if(remaining[j.scope]?.ticket===j.ticket)delete remaining[j.scope];
+     putJobs(owner,remaining);
+   }
+   const result=await client.from("garmin_mac_sync").select("scope,ticket,payload");
+   assertAccount(owner);
    if(result.error)throw result.error;
-   if(!stillCurrent())return;
-   const job=result.data,age=job?Date.now()-Date.parse(job.created_at):0;
-   if(job?.state==="sent")return exportNote("In Garmin Connect für "+fmtDateDE(job.day)+" eingeplant. "+(job.day===run.scheduledDate?"Jetzt die Venu 3 synchronisieren.":"Das Datum hat sich geändert. Bitte in Garmin Connect anpassen."));
-   if(job&&(job.state==="waiting"&&age<90000||job.state==="working"&&age<600000)){
-     exportNote((job.state==="waiting"?"Warte auf die Garmin-Brücke":"Übertragung läuft")+" · "+fmtDateDE(job.day)+" …");
-     exportPoll=setTimeout(()=>sendGarmin(false),3500);return;
-   }
-   if(!submit)return exportNote(job?.state==="waiting"?"Brücke nicht erreichbar. Starte sie und sende erneut.":job?"Status unklar. Prüfe vor dem erneuten Senden den Garmin-Kalender.":"Kein Auftrag vorhanden.");
-   if(!confirm((job&&job.state!=="waiting"?"Nur fortfahren, wenn der Termin in Garmin Connect fehlt.\n":"")+run.title+" am "+fmtDateDE(run.scheduledDate)+" in Garmin Connect einplanen?"))return exportNote("Kein neuer Auftrag.");
-   if(job){
-     const del=await table().delete().eq("request_id",job.request_id).eq("state",job.state).select();
-     if(del.error||!del.data.length)throw Error();
-   }
-   if(!stillCurrent()||!canSend(currentExport())||currentExport().scheduledDate!==run.scheduledDate)return;
-   const sent=await table().insert({run_id:run.id,day:run.scheduledDate});
-   if(sent.error&&sent.error.code!=="23505")throw sent.error;
-   if(stillCurrent()){
-     exportNote("Warte auf die Garmin-Brücke …");
-     exportPoll=setTimeout(()=>sendGarmin(false),2500);
-   }
- }catch(e){if(stillCurrent())exportNote("Status nicht abrufbar. Verbindung prüfen und erneut auf „An Garmin senden“ tippen.");}
- finally{exportBusy=false;exportSelection();}
+   macRows=result.data||[];macRead=true;macLastRead=Date.now();macError="";
+ }catch(e){if(owner===macOwner)macError="Cloud nicht erreichbar. Status und Anmeldung prüfen.";}
+ finally{macBusy=false;exportSelection();}
 }
-el("sendGarmin").onclick=()=>sendGarmin();
+function queueMac(scope){
+ const owner=meta().owner;
+ if(!owner||recovering||(session&&session.user.id!==owner)){
+   el("macReason").textContent="Bitte zuerst mit dem richtigen Cloud-Konto anmelden und sichern.";return;
+ }
+ const run=effectiveRunEntries().find(r=>r.id===scope);
+ if(scope!=="window"&&(!run||run.scheduledDate<todayKey()||state.runDone[scope]?.done))return;
+ const what=run?run.title+" am "+fmtDateDE(run.scheduledDate):"Die nächsten acht Wochen";
+ if(!confirm(what+" für den nächsten Mac-Abgleich vormerken? Der Mac gleicht dabei auch Änderungen und Absagen im Acht-Wochen-Plan ab."))return;
+ try{
+   const jobs=localJobs(owner);
+   jobs[scope]={scope,ticket:crypto.randomUUID(),payload:{at:new Date().toISOString()}};
+   putJobs(owner,jobs);macError="";
+ }catch{el("macReason").textContent="Vormerken fehlgeschlagen. Lokalen Speicher prüfen.";return;}
+ exportSelection();schedule(0);
+}
+el("queueWindow").onclick=()=>queueMac("window");
+el("sendGarmin").onclick=()=>queueMac(el("exportRun").value);
+el("refreshMac").onclick=()=>{refreshMac(true);};
 document.addEventListener("superpaul-export",exportSelection);
+window.addEventListener("offline",exportSelection);
 
 let garminBusy=false;
 const GARMIN_PREF="superPaul.garminAuto.v1",GARMIN_SYNC_META="superPaul.garminSync.v2",GARMIN_INTERVAL=15*60000;

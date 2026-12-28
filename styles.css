@@ -1133,3 +1133,10 @@ dialog.edit-dialog{width:min(440px,calc(100% - 24px));max-height:85vh;max-height
 .stronger img{display:block;width:100%;height:auto}
 .stronger div{padding:14px 18px}
 .stronger strong{line-height:1.25;color:#ffe46e}
+
+.mac-sync #sendStatus{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:12px;background:rgba(235,163,40,.18);font-size:14px;line-height:1.4}
+.mac-sync #sendStatus[data-ready="true"]{background:rgba(32,192,132,.22)}
+.mac-sync a{color:inherit;text-decoration:underline}
+.mac-sync button{margin-top:7px;min-height:44px;white-space:normal}
+.mac-sync details{border-top:1px solid var(--border);padding-top:8px;margin-top:12px}
+.mac-sync #macReason:empty{display:none}
