@@ -1,21 +1,22 @@
-const CACHE = "super-paul-v70";
+const CACHE = "super-paul-v71";
 const CORE = [
-  "./season.js?v=70",
-  "./push-config.js?v=70",
-  "./styles.css?v=70",
-  "./app.js?v=70",
-  "./coach.js?v=70",
-  "./cloud.js?v=70",
-  "./coach-report.js?v=70",
-  "./manifest.webmanifest?v=70",
-  "./icon-192.png?v=70",
-  "./favicon-32.png?v=70",
-  "./super-paul-icon.svg?v=70",
-  "./stretch-calf.svg?v=70",
-  "./stretch-quadriceps.svg?v=70",
-  "./stretch-hamstring.svg?v=70",
-  "./stretch-hip-flexor.svg?v=70",
-  "./stretch-glute.svg?v=70",
+  "./",
+  "./season.js?v=71",
+  "./push-config.js?v=71",
+  "./styles.css?v=71",
+  "./app.js?v=71",
+  "./coach.js?v=71",
+  "./cloud.js?v=71",
+  "./coach-report.js?v=71",
+  "./manifest.webmanifest?v=71",
+  "./icon-192.png?v=71",
+  "./favicon-32.png?v=71",
+  "./super-paul-icon.svg?v=71",
+  "./stretch-calf.svg?v=71",
+  "./stretch-quadriceps.svg?v=71",
+  "./stretch-hamstring.svg?v=71",
+  "./stretch-hip-flexor.svg?v=71",
+  "./stretch-glute.svg?v=71",
   "./trainingsplan.json"
 ];
 
@@ -27,7 +28,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("super-paul-v") && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -43,8 +44,7 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(req, { cache: "no-store" })
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put("./", copy));
+          if(response.ok){const copy=response.clone(); caches.open(CACHE).then(cache=>cache.put("./",copy));}
           return response;
         })
         .catch(() => caches.match("./").then(r => r || caches.match("./index.html")))

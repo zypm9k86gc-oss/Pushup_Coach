@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=70" rel="manifest"/>
-<link href="favicon-32.png?v=70" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=70" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=70" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=70" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=71" rel="manifest"/>
+<link href="favicon-32.png?v=71" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=71" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=71" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=71" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=70"></script>
+<script src="push-config.js?v=71"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -39,7 +39,7 @@
 </header>
 <nav class="page-switcher" aria-label="Hauptnavigation">
   <button class="page-switcher-btn active" type="button" data-page-target="overview" aria-controls="page-overview" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span>Übersicht</span></button>
-  <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft</span></button>
+  <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft &amp; Stabilität</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="running" aria-controls="page-running" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏃</span><span>Laufen</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="history" aria-controls="page-history" aria-pressed="false"><span class="nav-icon" aria-hidden="true">▤</span><span>Historie</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="settings" aria-controls="page-settings" aria-pressed="false"><span class="nav-icon" aria-hidden="true">⚙︎</span><span>Einstellungen</span></button>
@@ -65,7 +65,7 @@
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
 <section class="card"><strong>Ab Januar 2027</strong><p>100 Liegestütze und dynamischer Rumpf täglich. Beine am Dienstag und Freitag. Laufen am Dienstag, Donnerstag und Sonntag. Wettkampf am Samstag, 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
-<h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><div id="oldGoals"><section class="card">
+<h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section><div id="oldGoals"><section class="card">
 <div class="row">
 <div>
 <div class="label">Aufbau Liegestütze</div>
@@ -86,7 +86,7 @@
 </section></div><h2>Offenes Training</h2><section class="card due-card">
 <div class="label">Gemeinsame Einheit · Kraft &amp; Stabilität</div>
 <div class="program" id="todayProgram"></div><div id="strengthSessionActions"></div>
-</section><h2>Daten erfassen</h2><section class="card" id="strengthFit"><details><summary>Garmin · Krafttraining importieren</summary><p>FIT-Originaldatei auswählen und Liegestütz-Sätze prüfen. Andere Übungen unten manuell bestätigen.</p><input type="file" id="liftFile" accept=".fit"><div id="liftReview" role="status"></div></details></section><section class="card training-battery-card" id="trainingPanel">
+</section><h2>Daten erfassen</h2><section class="card training-battery-card" id="trainingPanel">
 <div class="battery-grid">
 <div class="battery-column pushup-battery-column">
 <div class="battery-title">Liegestütze</div>
@@ -167,7 +167,7 @@
 <button class="primary wide" id="finishWorkout">Gemeinsame Einheit abschließen / speichern</button>
 <button class="danger wide" id="resetToday">Heutige Eingaben löschen</button>
 </div></section><section class="page-view" data-page="running" hidden="" id="page-running">
-<div class="page-heading"><h1>Laufen</h1></div><div class="season-goal"><small>Schliersee · 8. Mai 2027 · 14 Uhr</small><strong>1:40:00 h</strong>Halbmarathon · 21,1 km · 4:44 min/km</div><details class="run-extra-details"><summary>Halbmarathon-Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 08.05.2027 · Ø 4:44 min/km</div></div>
+<div class="page-heading"><h1>Laufen</h1></div><div class="season-goal"><small>Schliersee · 8. Mai 2027 · 14 Uhr</small><strong>1:40:00 h</strong>Halbmarathon · 21,1 km · 4:44 min/km</div><section class="milestone" id="timeMilestone"></section><details class="run-extra-details"><summary>Halbmarathon-Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 08.05.2027 · Ø 4:44 min/km</div></div>
 <p class="run-goal-note">Ausgangslage: 10 km bei ca. 6:00 min/km in Zone 2. Lockere Läufe werden über deine persönliche Pulszone 2 gesteuert. Donnerstags gibt es konkrete Pace-Vorgaben für Schwellen- und Intervalltraining; bis zu den wiederholten 5-km-Tests sind diese Bereiche vorläufig. Die Entwicklung der Testzeiten und der folgenden Laufeinheiten hilft bei der Bewertung des Stretch-Ziels 1:40 h und der Zielpace 4:44 min/km.</p></section>
 <section class="card run-structure-card"><div class="entry-heading">Wochenrhythmus</div><div class="run-week-rhythm"><span><strong>Di</strong> optional locker</span><span><strong>Do</strong> Qualität</span><span><strong>So</strong> Longrun / Test</span></div>
 <p>Donnerstag und Sonntag laufen, Dienstag optional. Alle zwei Wochen 5 km testen. In der Wettkampfwoche am Samstag starten.</p><p class="entry-note">Lockere Läufe und alle Trabpausen: ausschließlich nach deiner persönlichen Herzfrequenzzone 2 bzw. Zone 1–2 steuern. Dein aktueller Richtwert von 6:00 min/km ist ein Pace-Referenzwert, kein Tempolimit. Schnelle Abschnitte erhalten konkrete Pace-Bereiche; diese Bereiche sind vorläufig und werden anhand der wiederholten 5-km-Tests neu bewertet.</p>
@@ -269,8 +269,8 @@
 </div>
 </div>
 <button class="primary wide" id="saveReminderTimesBtn" type="button">Erinnerungszeiten speichern</button>
-<div class="reminder-saved-summary" id="reminderSavedSummary">Aktiv: 18:00 &amp; 18:55 Uhr</div>
-<p class="push-device-help">Änderungen werden vom privaten Scheduler beim nächsten Planungslauf übernommen. Der tägliche Lauf ist morgens; für denselben Tag kannst du den privaten Workflow bei Bedarf zusätzlich manuell mit <code>scheduled</code> starten.</p>
+<div class="reminder-saved-summary" id="reminderSavedSummary">Zeitplan: 18:00 &amp; 18:55 Uhr</div>
+<p class="push-device-help">Die Planung läuft täglich ab 00:17 Uhr (Berlin). Bereits geplante Mitteilungen können noch zur bisherigen Uhrzeit eintreffen.</p>
 <button id="enablePushBtn" type="button">Erinnerungen aktivieren</button>
 <button class="secondary-button" hidden="" id="disablePushBtn" type="button">Erinnerungen deaktivieren</button>
 <div class="push-device-panel" hidden="" id="pushDevicePanel">
@@ -279,14 +279,14 @@
 <code id="pushSubscriptionId">–</code>
 <button id="copySubscriptionId" type="button">Kopieren</button>
 </div>
-<p class="push-device-help">Diese Subscription-ID bleibt im privaten GitHub-Repository als Secret <code>ONESIGNAL_SUBSCRIPTION_ID</code> gespeichert.</p>
+<p class="push-device-help">Nach einer Neuinstallation oder einem Gerätewechsel muss diese ID zum privaten GitHub-Secret <code>ONESIGNAL_SUBSCRIPTION_ID</code> passen.</p>
 </div>
 <div aria-live="polite" class="backup-status" id="pushStatus"></div>
 </section><h2>Datensicherheit</h2><section class="card backup-card" id="dataSecurityCard">
 <div class="entry-heading">Cloud-Sicherung · Supabase</div>
 <p class="entry-note">Melde dich auf iPhone und Mac mit demselben Konto an. Trainingsstände werden bei Verbindung automatisch synchronisiert. Die App bleibt offline nutzbar.</p>
 <dl class="backup-metadata"><dt>Konto</dt><dd id="cloudAccount">–</dd><dt>Letzter Cloud-Abgleich</dt><dd id="cloudLastSync">–</dd><dt>Cloud-Version</dt><dd id="cloudRevision">–</dd></dl>
-<form id="cloudAuthForm" class="cloud-auth"><label for="cloudEmail">E-Mail</label><input id="cloudEmail" type="email" autocomplete="username" required><label for="cloudPassword">Passwort</label><input id="cloudPassword" type="password" minlength="8" autocomplete="current-password" required><div class="backup-actions"><button class="primary" type="submit" id="cloudLogin">Anmelden</button><button type="button" class="secondary-button" id="cloudRegister">Konto erstellen</button></div><button type="button" class="secondary-button wide" id="cloudForgotPassword">Passwort vergessen</button></form>
+<form id="cloudAuthForm" class="cloud-auth"><label for="cloudEmail">E-Mail</label><input id="cloudEmail" type="email" autocapitalize="none" spellcheck="false" autocomplete="username" required><label for="cloudPassword">Passwort</label><input id="cloudPassword" type="password" autocomplete="current-password" required><div class="backup-actions"><button class="primary" type="submit" id="cloudLogin">Anmelden</button><button type="button" class="secondary-button" id="cloudRegister">Konto erstellen</button></div><button type="button" class="secondary-button wide" id="cloudForgotPassword">Passwort vergessen</button></form>
 <form id="cloudRecoveryForm" class="cloud-auth" hidden><div class="entry-heading">Neues Passwort festlegen</div><label for="cloudNewPassword">Neues Passwort</label><input id="cloudNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="cloudNewPasswordConfirm">Passwort wiederholen</label><input id="cloudNewPasswordConfirm" type="password" minlength="8" autocomplete="new-password" required><button type="submit" class="primary wide" id="cloudUpdatePassword">Neues Passwort speichern</button><button type="button" class="secondary-button wide" id="cloudCancelRecovery">Abbrechen / neuen Link anfordern</button></form>
 <div id="cloudSignedIn" hidden><div class="backup-actions"><button type="button" class="primary" id="cloudSyncNow">Jetzt synchronisieren</button><button type="button" class="secondary-button" id="cloudSignOut">Abmelden</button></div>
 <div id="cloudDecision" class="cloud-decision" hidden><p id="cloudDecisionText"></p><div class="backup-actions"><button id="cloudUseLocal" type="button" class="primary">Lokalen Stand sichern</button><button id="cloudUseRemote" type="button" class="secondary-button">Cloud-Stand übernehmen</button></div></div></div>
@@ -373,10 +373,10 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="season.js?v=70"></script><script src="app.js?v=70"></script>
-<script src="coach.js?v=70"></script>
-<script src="cloud.js?v=70"></script>
-<script src="coach-report.js?v=70"></script>
+<script src="season.js?v=71"></script><script src="app.js?v=71"></script>
+<script src="coach.js?v=71"></script>
+<script src="cloud.js?v=71"></script>
+<script src="coach-report.js?v=71"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

@@ -60,8 +60,8 @@ function renderSeasonStrength(open){
   seasonEl("strengthGoal").innerHTML=modern?
     "<small>Tagesziel · 2027</small><strong>100 Liegestütze</strong>5 × 20 oder 10 × 10 · dynamischer Rumpf":
     "<small>Ziel · 31. Dezember 2026</small><strong>356 Liegestütze</strong>3:00 min Plank · ab Januar täglich 100 Liegestütze und dynamischer Rumpf";
-  seasonEl("strengthFit").hidden=!open;
-  if(seasonEl("liftReview").dataset.key!==open?.sourceDate)seasonEl("liftReview").replaceChildren();
+  const count=Number(totals().pushups)+Number(state.todayPushups||0);
+  milestone("pushMilestone","Liegestütze insgesamt",count,1000,n=>n.toLocaleString("de-DE"),"Liegestütze");
   if(modern&&!open){
     seasonEl("todayProgram").textContent=isPlanPaused()?"Plan pausiert":"Heute ist keine Einheit mehr offen. Ältere Einheiten findest du in der Historie.";
     seasonEl("restPanel").hidden=true;
@@ -96,12 +96,25 @@ function renderSeasonRunning({open,due,selected,next}){
   updateSteps();
   renderRecentAnalysis();
 }
+function milestone(id,label,count,step,format,unit){
+  const goal=(Math.floor(count/step)+1)*step,remaining=goal-count;
+  const box=seasonEl(id);
+  box.innerHTML='<small>'+label+'</small><strong>'+format(count)+'</strong>'+
+    '<progress aria-label="Fortschritt zum nächsten Ziel" value="'+(count%step)+'" max="'+step+'"></progress>'+
+    '<span>Noch '+format(remaining)+' bis '+format(goal)+' '+unit+'</span>';
+}
+function durationLabel(sec){
+  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return [h?h+" h":"",m?m+" min":"",s||!sec?s+" s":""].filter(Boolean).join(" ");
+}
 function renderRecentAnalysis(){
   const box=seasonEl("recentAnalysis");
   const done=Object.entries(state.runDone||{});
   const runs=Object.values(state.garminRuns||{}).map(a=>({date:a.date,km:a.distanceKm,time:a.durationSeconds,hr:a.avgHr,id:done.find(([,d])=>d.garminId===a.id)?.[0],source:"Garmin"}));
   for(const d of state.freeRuns||[])runs.push({date:d.completedDate,km:d.km,time:d.durationSeconds,source:"Manuell"});
   for(const [id,d] of done)if(!d.garminId&&d.durationSeconds)runs.push({id,date:d.completedDate,km:d.km,time:d.durationSeconds,source:"Manuell"});
+  const seconds=runs.reduce((total,r)=>total+(Number.isFinite(r.time)&&r.time>0?Math.round(r.time):0),0);
+  milestone("timeMilestone","Gesamte erfasste Laufzeit",seconds,36000,durationLabel,"");
   const data=runs.filter(a=>a.km>0&&a.time>0).sort((a,b)=>b.date.localeCompare(a.date));
   box.replaceChildren();
   if(!data.length){box.textContent="Für den Vergleich einen Lauf mit Distanz und Timerzeit erfassen.";return;}
@@ -190,41 +203,6 @@ function exportWorkout(){
   a.href=URL.createObjectURL(new Blob([workoutBytes(run)],{type:"application/octet-stream"}));
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
-async function reviewStrength(e){
-  const file=e.target.files[0],key=openWorkout()?.sourceDate,box=seasonEl("liftReview");
-  e.target.value="";
-  if(!key||!file)return;
-  box.dataset.key=key;
-  box.textContent="Lese Sätze …";
-  try{
-    if(file.size>20000000)throw Error();
-    const {Decoder,Stream}=await import("https://cdn.jsdelivr.net/npm/@garmin/fitsdk@21.217.0/+esm");
-    const decoder=new Decoder(Stream.fromByteArray(new Uint8Array(await file.arrayBuffer())));
-    if(!decoder.isFIT()||!decoder.checkIntegrity())throw Error();
-    const {messages,errors}=decoder.read();
-    if(errors.length)throw Error();
-    const sets=(messages.setMesgs||[]).filter(s=>s.setType!=="rest"&&s.setType!==0&&Number.isInteger(s.repetitions)&&s.repetitions>0&&s.repetitions<1000);
-    if(!sets.length){box.textContent="Keine Sätze mit Wiederholungen gefunden. Bitte manuell eintragen.";return;}
-    if(key!==openWorkout()?.sourceDate)return;
-    const ref=String(messages.fileIdMesgs?.[0]?.timeCreated||file.name)+"-"+file.size;
-    box.textContent="Nur Liegestütze auswählen · "+fmtDateDE(key);
-    const checks=sets.map((s,i)=>{
-      const label=document.createElement("label"),c=document.createElement("input");
-      c.type="checkbox";label.append(c," Satz "+(i+1)+" · "+String(s.category??"Übung")+" · "+s.repetitions+" Wdh.");box.append(label);return c;
-    });
-    const button=document.createElement("button");button.textContent="Auswahl übernehmen";
-    button.onclick=()=>{
-      if(key!==openWorkout()?.sourceDate)return;
-      if(state.records.some(r=>r.fitRef===ref))return alert("Diese Datei wurde bereits übernommen.");
-      const pushups=sets.reduce((n,s,i)=>n+(checks[i].checked?s.repetitions:0),0);
-      if(!pushups||!confirm(pushups+" Liegestütze für "+fmtDateDE(key)+" übernehmen?"))return;
-      state.records.push({id:createRecordId(),targetDate:key,date:todayKey(),pushups,plank:0,fitRef:ref});
-      box.textContent=pushups+" Liegestütze gespeichert.";save();render();
-    };
-    box.append(button);
-  }catch{box.textContent="Import fehlgeschlagen. Internetverbindung und originale Garmin-FIT-Datei prüfen.";}
-}
-seasonEl("liftFile").onchange=reviewStrength;
 seasonEl("manualRun").onsubmit=submitRun;
 seasonEl("exportRun").onchange=updateSteps;
 seasonEl("exportFit").onclick=exportWorkout;

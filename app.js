@@ -653,7 +653,7 @@ function confirmSessionAction(){
   });
   state.sessionActions[type+":"+key]=update;
   if(type==="run"&&mode==="cancel"&&state.activeRunSessionId===key)state.activeRunSessionId=null;
-  save();closeSessionAction();render();renderKnee();renderRunning();
+  save();updateReminderCalendar();closeSessionAction();render();renderKnee();renderRunning();
 }
 function handleSessionActions(event){
   const button=event.target.closest("[data-session-action]");
@@ -670,7 +670,7 @@ function handleSessionActions(event){
         delete state.sessionActions[type+":"+root];
         restoreReplacedSessions(type,root);
       }
-      save();render();renderKnee();renderRunning();return;
+      save();updateReminderCalendar();render();renderKnee();renderRunning();return;
     }
     openSessionAction(type,key,action);return;
   }
@@ -1059,7 +1059,7 @@ function rollover(){
 
 function totals(){
   const workoutRecords = state.records.filter(r=>r.type!=="knee");
-  const completedPush = workoutRecords.reduce((a,r)=>a+(r.pushups||0),0);
+  const completedPush = workoutRecords.reduce((a,r)=>a+Number(r.pushups||0),0);
   const completedPlank = workoutRecords.reduce((a,r)=>a+(r.plank||0),0);
   const bestPush = Math.max(state.todayPushups, ...workoutRecords.map(r=>r.pushups||0), 0);
   const bestPlank = Math.max(state.todayBestSinglePlank||0, ...workoutRecords.map(r=>r.bestSinglePlank||0), 0);
@@ -1850,7 +1850,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=70", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=71", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -1867,9 +1867,10 @@ if ("serviceWorker" in navigator) {
         });
       });
 
+      const wasControlled=!!navigator.serviceWorker.controller;
       let reloading = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (reloading) return;
+        if (!wasControlled||reloading||document.activeElement?.matches("input,textarea,select")||document.querySelector("dialog[open]")) return;
         reloading = true;
         window.location.reload();
       });
@@ -2001,7 +2002,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:70,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:71,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
@@ -2614,18 +2615,34 @@ function updateReminderSummary(prefs=readReminderForm()){
   const active=[];
   if(prefs.reminder1Enabled)active.push(prefs.reminder1Time);
   if(prefs.reminder2Enabled)active.push(prefs.reminder2Time);
-  el.textContent=active.length?`Aktiv: ${active.join(" & ")} Uhr`:"Alle Trainingserinnerungen ausgeschaltet";
+  el.textContent=active.length?`Zeitplan: ${active.join(" & ")} Uhr`:"Alle Trainingserinnerungen ausgeschaltet";
 }
 
+function reminderCalendar(){
+  const start=todayKey(),strength=new Set(effectiveStrengthEntries().map(x=>x.date));
+  const runs=new Set(effectiveRunEntries().map(x=>x.scheduledDate));
+  return start+":"+Array.from({length:28},(_,i)=>{
+    const day=addDateKey(start,i);
+    return Number(strength.has(day))+2*Number(runs.has(day));
+  }).join("");
+}
+function updateReminderCalendar(){
+  if(oneSignalInstance?.User.PushSubscription.optedIn){
+    try{oneSignalInstance.User.addTags({coach_calendar:reminderCalendar()});}
+    catch(e){setPushStatus("Kalender lokal gespeichert. Push-Kalender konnte nicht aktualisiert werden.",true);}
+  }
+}
 async function syncReminderPrefsToOneSignal(OneSignal,prefs){
   if(!OneSignal)return false;
   try{
     OneSignal.User.addTags({
+      coach_calendar:reminderCalendar(),
       coach_reminder_1_time:prefs.reminder1Time,
       coach_reminder_1_enabled:prefs.reminder1Enabled?"1":"0",
       coach_reminder_2_time:prefs.reminder2Time,
       coach_reminder_2_enabled:prefs.reminder2Enabled?"1":"0"
     });
+    localStorage.removeItem("superPaul.reminderPending");
     return true;
   }catch(err){
     console.warn("Reminder tags konnten nicht synchronisiert werden:",err);
@@ -2667,6 +2684,7 @@ async function loadRemoteReminderPrefs(OneSignal){
     const tags=OneSignal.User.getTags?.() || {};
     const prefs=loadReminderPrefs();
     applyRemotePlanControlTags(tags);
+    if(localStorage.getItem("superPaul.reminderPending")==="1")return;
     if(validReminderTime(tags.coach_reminder_1_time))prefs.reminder1Time=tags.coach_reminder_1_time;
     if(tags.coach_reminder_1_enabled==="0" || tags.coach_reminder_1_enabled==="1")prefs.reminder1Enabled=tags.coach_reminder_1_enabled==="1";
     if(validReminderTime(tags.coach_reminder_2_time))prefs.reminder2Time=tags.coach_reminder_2_time;
@@ -2704,7 +2722,8 @@ function showSubscriptionId(id){
 }
 
 async function refreshPushUi(OneSignal){
-  const subscribed=!!OneSignal.User.PushSubscription.optedIn;
+  const permission=window.Notification?.permission;
+  const subscribed=permission==="granted"&&!!OneSignal.User.PushSubscription.optedIn;
   const id=OneSignal.User.PushSubscription.id||null;
   if(isPlanPaused()){
     document.querySelector("#enablePushBtn").hidden=true;
@@ -2717,8 +2736,8 @@ async function refreshPushUi(OneSignal){
   document.querySelector("#disablePushBtn").hidden=!subscribed;
   showSubscriptionId(id);
   if(subscribed){
-    setPushStatus(id?"Push ist aktiv. Erinnerungszeiten kannst du oben jederzeit ändern.":"Push ist aktiv. Die persönliche Push-ID wird noch erstellt …");
-  }else if(Notification.permission==="denied"){
+    setPushStatus(id?"Gerät für Push registriert. Die Zustellung hängt vom privaten Zeitplan und den iPhone-Einstellungen ab.":"Push ist aktiv. Die persönliche Push-ID wird noch erstellt …");
+  }else if(permission==="denied"){
     setPushStatus("Mitteilungen sind für diese Web-App blockiert.",true);
   }else if(!isStandaloneWebApp()){
     setPushStatus("Auf dem iPhone: zuerst zum Home-Bildschirm hinzufügen und von dort öffnen.");
@@ -2739,6 +2758,7 @@ async function waitForSubscriptionId(OneSignal,maxMs=20000){
 
 async function initTrainingPush(){
   renderReminderPrefs(loadReminderPrefs());
+  setTimeout(()=>{if(!oneSignalReady)setPushStatus("Push-Dienst nicht verbunden. Internetverbindung und Home-Bildschirm-App prüfen.",true);},15000);
   if(!pushConfigured()){
     setPushStatus("Push ist vorbereitet, aber OneSignal ist noch nicht verbunden.");
     return;
@@ -2780,7 +2800,7 @@ async function initTrainingPush(){
       if(OneSignal.User.PushSubscription.optedIn && !OneSignal.User.PushSubscription.id){
         setPushStatus("Push ist aktiv. Persönliche Push-ID wird noch erstellt …");
         const id=await waitForSubscriptionId(OneSignal);
-        if(id){showSubscriptionId(id);setPushStatus("Push ist aktiv. Erinnerungszeiten kannst du oben jederzeit ändern.");}
+        if(id){showSubscriptionId(id);setPushStatus("Gerät für Push registriert. Die Zustellung hängt vom privaten Zeitplan und den iPhone-Einstellungen ab.");}
       }
     }catch(err){
       setPushStatus("Push konnte nicht initialisiert werden. Prüfe den OneSignal-Service-Worker.",true);
@@ -2796,10 +2816,11 @@ document.querySelector("#saveReminderTimesBtn")?.addEventListener("click",async(
     return;
   }
   saveReminderPrefsLocal(prefs);
+  localStorage.setItem("superPaul.reminderPending","1");
   updateReminderSummary(prefs);
   if(oneSignalInstance){
     const ok=await syncReminderPrefsToOneSignal(oneSignalInstance,prefs);
-    setPushStatus(ok?"Erinnerungszeiten gespeichert und mit OneSignal synchronisiert.":"Zeiten lokal gespeichert; OneSignal-Synchronisierung ist fehlgeschlagen.",!ok);
+    setPushStatus(ok?"Zeitplan gespeichert. Prüfe unten, ob das Gerät für Push registriert ist.":"Zeiten lokal gespeichert; OneSignal-Synchronisierung ist fehlgeschlagen.",!ok);
   }else{
     setPushStatus("Erinnerungszeiten lokal gespeichert. Nach Push-Aktivierung werden sie mit OneSignal synchronisiert.");
   }
@@ -2813,23 +2834,26 @@ document.querySelector("#enablePushBtn")?.addEventListener("click",()=>{
   if(!pushConfigured()){setPushStatus("OneSignal muss zuerst mit der App verbunden werden.",true);return;}
   if(!isStandaloneWebApp()){setPushStatus("Bitte Super Paul zuerst als Web-App zum iPhone-Home-Bildschirm hinzufügen.",true);return;}
 
-  window.OneSignalDeferred=window.OneSignalDeferred||[];
-  window.OneSignalDeferred.push(async function(OneSignal){
+  if(!oneSignalReady||!window.Notification){
+    setPushStatus("Push ist noch nicht verfügbar. Öffne die App über den Home-Bildschirm mit Internetverbindung.",true);return;
+  }
+  const OneSignal=oneSignalInstance;
+  (async()=>{
     try{
       await OneSignal.Notifications.requestPermission();
-      if(Notification.permission!=="granted"){setPushStatus("Mitteilungen wurden nicht erlaubt.",true);return;}
+      if(window.Notification?.permission!=="granted"){setPushStatus("Mitteilungen wurden nicht erlaubt.",true);return;}
       await OneSignal.User.PushSubscription.optIn();
       const prefs=loadReminderPrefs();
       await syncReminderPrefsToOneSignal(OneSignal,prefs);
       await refreshPushUi(OneSignal);
       const id=await waitForSubscriptionId(OneSignal);
-      if(id){showSubscriptionId(id);setPushStatus("Push ist aktiv und die Erinnerungszeiten sind synchronisiert.");}
+      if(id){showSubscriptionId(id);setPushStatus("Gerät registriert. Die Zustellung hängt vom privaten Zeitplan und den iPhone-Einstellungen ab.");}
       else{setPushStatus("Mitteilungen sind erlaubt, aber OneSignal hat noch keine Push-ID geliefert. Bitte App einmal schließen und neu öffnen.",true);}
     }catch(err){
       setPushStatus("Aktivierung der Erinnerungen fehlgeschlagen.",true);
       console.warn("Push opt-in:",err);
     }
-  });
+  })();
 });
 
 document.querySelector("#disablePushBtn")?.addEventListener("click",()=>{
@@ -2905,3 +2929,16 @@ if(document.readyState==="complete"){
 }else{
   window.addEventListener("load",initTrainingPush,{once:true});
 }
+
+
+// Installed iPhone apps often stay suspended across midnight.
+function resumeCoach(){
+  if(document.visibilityState==="hidden")return;
+  if(state.todayDate!==todayKey()){
+    calendarSelectedDate=todayKey();calendarMonthKey=todayKey().slice(0,7);
+    render();updateReminderCalendar();
+  }
+  if(oneSignalReady)refreshPushUi(oneSignalInstance);
+}
+window.addEventListener("pageshow",resumeCoach);
+document.addEventListener("visibilitychange",resumeCoach);

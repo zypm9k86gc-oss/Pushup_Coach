@@ -65,9 +65,16 @@ async function getClient(){
  if(!loading)loading=(async()=>{
    if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{
      const script=document.createElement("script");script.src=SDK;script.async=true;
-     script.onload=resolve;script.onerror=()=>{script.remove();reject(Error("Anmeldedienst nicht erreichbar"));};document.head.append(script);
+     const fail=()=>{clearTimeout(timeout);script.remove();reject(Error("Anmeldedienst nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen."));};
+     const timeout=setTimeout(fail,15000);
+     script.onload=()=>{clearTimeout(timeout);if(window.supabase?.createClient)resolve();else fail();};
+     script.onerror=fail;document.head.append(script);
    });
-   client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"superPaul.cloudAuth.v1"}});
+   client=window.supabase.createClient(URL,KEY,{global:{fetch:(input,init={})=>{
+     if(init.signal)return fetch(input,init);
+     const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),30000);
+     return fetch(input,{...init,signal:abort.signal}).finally(()=>clearTimeout(timeout));
+   }},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"superPaul.cloudAuth.v1"}});
    client.auth.onAuthStateChange((event,next)=>{
      if(event==="PASSWORD_RECOVERY")setRecovery(true);
      const changed=session?.user.id!==next?.user.id;
@@ -117,7 +124,7 @@ async function adopt(id,remote,expectedLocal){
  normalizeStretchState();ensurePlanControl();rollover();ensureRecordIds();save();
  const snapshot=JSON.parse(JSON.stringify(state)),hash=await digest(snapshot);
  await remember(id,remote,hash);
- render();renderKnee();renderRunning();refreshBackupPanel();
+ render();renderKnee();renderRunning();refreshBackupPanel();updateReminderCalendar();
  if(canonical(state)!==canonical(snapshot))pending=true;
 }
 async function run(choice=null){
@@ -163,7 +170,9 @@ function schedule(delay=2000){
 window.scheduleSuperPaulCloudSync=()=>schedule();
 async function auth(mode){
  const email=el("cloudEmail").value.trim(),password=el("cloudPassword").value;
- if(!email||password.length<8){status("Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.");return;}
+ if(!email||!password){status("Bitte E-Mail und Passwort eingeben.");return;}
+ if(mode==="register"&&password.length<8){status("Für ein neues Konto mindestens 8 Zeichen verwenden.");return;}
+ status(mode==="register"?"Konto wird erstellt …":"Anmeldung läuft …");
  el("cloudLogin").disabled=el("cloudRegister").disabled=true;
  try{
    const c=await getClient();
@@ -172,7 +181,7 @@ async function auth(mode){
    el("cloudPassword").value="";
    if(result.data.session){session=result.data.session;ui();schedule(0);}
    else status("Registrierung angefragt. Bestätige deine E-Mail und melde dich danach hier an.");
- }catch(e){status(e.message==="Invalid login credentials"?"E-Mail oder Passwort stimmt nicht überein. Nutze bei Bedarf „Passwort vergessen“ (keine neue Registrierung nötig).":"Anmeldung fehlgeschlagen: "+(e.message||"Verbindung prüfen"));}
+ }catch(e){status(e.name==="AbortError"||/fetch|load failed|network/i.test(e.message||"")?"Cloud antwortet nicht. Bitte später erneut anmelden. Lokale Daten bleiben erhalten.":e.message==="Invalid login credentials"?"E-Mail oder Passwort stimmt nicht überein. Nutze bei Bedarf „Passwort vergessen“ (keine neue Registrierung nötig).":"Anmeldung fehlgeschlagen: "+(e.message||"Verbindung prüfen"));}
  finally{el("cloudLogin").disabled=el("cloudRegister").disabled=false;}
 }
 el("cloudAuthForm").addEventListener("submit",e=>{e.preventDefault();auth("login");});
@@ -491,8 +500,7 @@ setInterval(()=>{if(document.visibilityState==="visible"){renderGarmin();refresh
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();}});
 window.addEventListener("online",refreshGarmin);
 
-renderGarmin();
-
 ui();
+try{renderGarmin();}catch(e){garminStatus("Laufdaten konnten nicht angezeigt werden.");}
 getClient().then(()=>{if(recovering){setActivePage("settings");el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");}else if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
 })();
