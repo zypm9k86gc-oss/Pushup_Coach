@@ -11,13 +11,13 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Super Paul" name="apple-mobile-web-app-title"/>
-<link href="manifest.webmanifest?v=69" rel="manifest"/>
-<link href="favicon-32.png?v=69" rel="icon" type="image/png" sizes="32x32"/>
-<link href="super-paul-icon.svg?v=69" rel="icon" type="image/svg+xml"/>
-<link href="icon-192.png?v=69" rel="apple-touch-icon" sizes="192x192"/>
-<link href="styles.css?v=69" rel="stylesheet"/>
+<link href="manifest.webmanifest?v=70" rel="manifest"/>
+<link href="favicon-32.png?v=70" rel="icon" type="image/png" sizes="32x32"/>
+<link href="super-paul-icon.svg?v=70" rel="icon" type="image/svg+xml"/>
+<link href="icon-192.png?v=70" rel="apple-touch-icon" sizes="192x192"/>
+<link href="styles.css?v=70" rel="stylesheet"/>
 <title>Super Paul</title>
-<script src="push-config.js?v=69"></script>
+<script src="push-config.js?v=70"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 </head>
 <body>
@@ -38,28 +38,15 @@
 <button aria-label="Darstellung wechseln" class="iconbtn" id="themeBtn">◐</button>
 </header>
 <nav class="page-switcher" aria-label="Hauptnavigation">
-  <button class="page-switcher-btn active" type="button" data-page-target="overview" aria-controls="page-overview" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span>Kalender</span></button>
-  <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft &amp; Beine</span></button>
+  <button class="page-switcher-btn active" type="button" data-page-target="overview" aria-controls="page-overview" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span>Übersicht</span></button>
+  <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="running" aria-controls="page-running" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏃</span><span>Laufen</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="history" aria-controls="page-history" aria-pressed="false"><span class="nav-icon" aria-hidden="true">▤</span><span>Historie</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="settings" aria-controls="page-settings" aria-pressed="false"><span class="nav-icon" aria-hidden="true">⚙︎</span><span>Einstellungen</span></button>
 </nav>
 <div class="backup-reminder-banner" id="backupReminderBanner" hidden><span id="backupReminderText">Externe Sicherung in iCloud Drive empfohlen.</span><button type="button" class="secondary-button" id="backupReminderOpen">Datensicherheit</button></div>
 <section class="page-view" data-page="overview" id="page-overview">
-<div class="page-heading"><div class="eyebrow">Super Paul · Trainingsübersicht</div><h1>Kalender</h1><p>Alle fälligen gemeinsamen Kraft- und Stabilitätseinheiten sowie Läufe auf einen Blick.</p></div>
-<section class="card calendar-card">
-  <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
-  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen &amp; Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
-  <div id="calendarGrid" class="calendar-grid" aria-label="Trainingskalender"></div><div id="calendarDayDetails" class="calendar-day-details"></div>
-</section>
-<section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card calendar-week-note"><div class="entry-heading">Dein Wochenrhythmus</div><div class="calendar-rhythm-grid"><span><strong>Mo</strong>Kraft + Beine</span><span><strong>Di</strong>Zone 2 optional</span><span><strong>Mi</strong>Kraft + Stabilität</span><span><strong>Do</strong>Laufqualität</span><span><strong>Fr</strong>Kraft + Beine</span><span><strong>Sa</strong>Ruhetag</span><span><strong>So</strong>Longrun</span></div></section>
-</section>
-<section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
-<div class="eyebrow">Ziel 31. Dezember 2026</div>
-<h1>Kraft &amp; Stabilität</h1>
-<p>356 Liegestütze/Tag + 3:00 Min Plank</p>
-</div><section class="card plan-control-card">
+<div class="page-heading"><h1>Übersicht</h1><p>Tag wählen, Training öffnen, verschieben oder absagen.</p></div><section class="card plan-control-card">
 <div class="row plan-control-row">
 <div>
 <div class="label">Trainingsplan</div>
@@ -71,7 +58,14 @@
 <button class="secondary-button wide" id="pausePlanBtn" type="button">Trainingsplan pausieren</button>
 <button class="primary wide" hidden id="resumePlanBtn" type="button">Trainingsplan fortsetzen</button>
 </div>
-</section><section class="card">
+</section><section class="card calendar-card">
+  <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
+  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen &amp; Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
+  <div id="calendarGrid" class="calendar-grid" aria-label="Trainingskalender"></div><div id="calendarDayDetails" class="calendar-day-details"></div>
+</section>
+<section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
+<section class="card"><strong>Ab Januar 2027</strong><p>100 Liegestütze und dynamischer Rumpf täglich. Beine am Dienstag und Freitag. Laufen am Dienstag, Donnerstag und Sonntag. Wettkampf am Samstag, 8. Mai.</p></section></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><div id="oldGoals"><section class="card">
 <div class="row">
 <div>
 <div class="label">Aufbau Liegestütze</div>
@@ -89,10 +83,10 @@
 <div class="percent" id="goalPlankPercent">23%</div>
 </div>
 <progress id="goalPlankProgress" max="180" value="70"></progress>
-</section><h2>Heute</h2><section class="card due-card">
+</section></div><h2>Offenes Training</h2><section class="card due-card">
 <div class="label">Gemeinsame Einheit · Kraft &amp; Stabilität</div>
 <div class="program" id="todayProgram"></div><div id="strengthSessionActions"></div>
-</section><section class="card training-battery-card" id="trainingPanel">
+</section><h2>Daten erfassen</h2><section class="card" id="strengthFit"><details><summary>Garmin · Krafttraining importieren</summary><p>FIT-Originaldatei auswählen und Liegestütz-Sätze prüfen. Andere Übungen unten manuell bestätigen.</p><input type="file" id="liftFile" accept=".fit"><div id="liftReview" role="status"></div></details></section><section class="card training-battery-card" id="trainingPanel">
 <div class="battery-grid">
 <div class="battery-column pushup-battery-column">
 <div class="battery-title">Liegestütze</div>
@@ -155,7 +149,7 @@
 </div>
 </div>
 <div class="knee-card combined-knee" hidden>
-<div class="entry-heading">Beinübungen &amp; Stabilität</div>
+<div class="entry-heading">Rumpf, Kraft &amp; Beine</div>
 <div id="kneeProgram"></div>
 <div class="knee-batteries" id="kneeBatteries"></div>
 <div id="kneeExercises"></div>
@@ -173,12 +167,10 @@
 <button class="primary wide" id="finishWorkout">Gemeinsame Einheit abschließen / speichern</button>
 <button class="danger wide" id="resetToday">Heutige Eingaben löschen</button>
 </div></section><section class="page-view" data-page="running" hidden="" id="page-running">
-<div class="page-heading"><div class="eyebrow">Halbmarathon · Zieltermin 04. April 2027</div><h1>Laufen</h1><p>Halbmarathon unter 1:40 h · Zielpace 4:44 min/km</p></div>
-<details class="run-extra-details"><summary>Halbmarathon-Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 04.04.2027 · Ø 4:44 min/km</div></div>
+<div class="page-heading"><h1>Laufen</h1></div><div class="season-goal"><small>Schliersee · 8. Mai 2027 · 14 Uhr</small><strong>1:40:00 h</strong>Halbmarathon · 21,1 km · 4:44 min/km</div><details class="run-extra-details"><summary>Halbmarathon-Ziel &amp; Trainingsbereiche</summary><section class="card run-goal-card"><div class="run-goal-main"><div class="label">Dein Laufziel</div><div class="run-goal-time">1:40:00</div><div class="run-goal-sub">21,1 km · 08.05.2027 · Ø 4:44 min/km</div></div>
 <p class="run-goal-note">Ausgangslage: 10 km bei ca. 6:00 min/km in Zone 2. Lockere Läufe werden über deine persönliche Pulszone 2 gesteuert. Donnerstags gibt es konkrete Pace-Vorgaben für Schwellen- und Intervalltraining; bis zu den wiederholten 5-km-Tests sind diese Bereiche vorläufig. Die Entwicklung der Testzeiten und der folgenden Laufeinheiten hilft bei der Bewertung des Stretch-Ziels 1:40 h und der Zielpace 4:44 min/km.</p></section>
 <section class="card run-structure-card"><div class="entry-heading">Wochenrhythmus</div><div class="run-week-rhythm"><span><strong>Di</strong> optional locker</span><span><strong>Do</strong> Qualität</span><span><strong>So</strong> Longrun / Test</span></div>
-<p class="entry-note">Zwei Läufe sind das Minimum: Donnerstag (Qualität) und Sonntag (Longrun). Dienstag ist der optionale dritte Lauf in Zone 2. Montag, Mittwoch und Freitag bleiben Kraft-/Stabilitätstage; Samstag ist Ruhetag. Eine gezielte Qualitätseinheit pro Woche, der Rest überwiegend locker.</p>
-<p class="entry-note">Lockere Läufe und alle Trabpausen: ausschließlich nach deiner persönlichen Herzfrequenzzone 2 bzw. Zone 1–2 steuern. Dein aktueller Richtwert von 6:00 min/km ist ein Pace-Referenzwert, kein Tempolimit. Schnelle Abschnitte erhalten konkrete Pace-Bereiche; diese Bereiche sind vorläufig und werden anhand der wiederholten 5-km-Tests neu bewertet.</p>
+<p>Donnerstag und Sonntag laufen, Dienstag optional. Alle zwei Wochen 5 km testen. In der Wettkampfwoche am Samstag starten.</p><p class="entry-note">Lockere Läufe und alle Trabpausen: ausschließlich nach deiner persönlichen Herzfrequenzzone 2 bzw. Zone 1–2 steuern. Dein aktueller Richtwert von 6:00 min/km ist ein Pace-Referenzwert, kein Tempolimit. Schnelle Abschnitte erhalten konkrete Pace-Bereiche; diese Bereiche sind vorläufig und werden anhand der wiederholten 5-km-Tests neu bewertet.</p>
 <div class="entry-heading" id="runningHeartRateHeading">HF-Zonen · HFmax 195 bpm</div>
 <div class="run-hr-zones" id="runningHeartRateZones">
 <div class="run-hr-zone"><span>Zone 1</span><small>50 bis unter 60 % HFmax</small><strong>98–116 bpm</strong></div>
@@ -190,13 +182,15 @@
 <p class="entry-note">Die Grenzwerte sind auf ganze bpm gerundet und überschneiden sich nicht; ein Grenzwert zählt jeweils zur höheren Zone.</p>
 <p class="entry-note" id="runningPaceGuidance"><strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Einlaufen und Trabpausen in HF-Zone 1–2.</p></section>
 <section class="card running-stats-card"><div id="runningStats" class="running-stats"></div></section>
-</details><section class="card run-session-card"><div class="entry-heading">Laufen &amp; Dehnen</div><div id="runningTodayCard"></div></section>
-<section class="card garmin-card"><div class="entry-heading">Garmin Venu 3 · Laufdaten</div><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p><div id="garminRecentRuns"></div></section>
+</details><h2>Offenes Training</h2><section class="card run-session-card"><div id="runningTodayCard"></div></section>
+<section class="card season-form"><details><summary>An Venu 3 übertragen</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p><button class="primary wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></section>
+<h2>Daten erfassen</h2><section class="card season-form"><details><summary>Manueller Eintrag</summary><form id="manualRun"><select id="runChoice" aria-label="Offener Lauf"></select><label>Distanz in km<input id="runKm" required type="number" step="0.001" min="0.001" max="500"></label><label>Timerzeit<input id="runTime" required placeholder="mm:ss oder h:mm:ss"></label><button class="primary wide">Lauf speichern</button></form></details></section>
+<section class="card garmin-card"><div class="entry-heading">Garmin Venu 3 · Laufdaten</div><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></section><h2>Laufanalyse</h2><section class="card"><div id="recentAnalysis"></div><div id="garminRecentRuns"></div></section>
 <section class="card run-stretch-card"><div class="entry-heading">Dehnen: Beine, Hüfte & Oberkörper</div><p class="entry-note">Nach jedem Lauf, ohne in den Schmerz hineinzudehnen. Ruhig atmen und beide Seiten gleichmäßig bearbeiten.</p><div id="runningStretchRoutine"></div></section>
 <section class="card run-upcoming-card"><div class="entry-heading">Weitere Laufeinheiten &amp; Dehnen · antippen für Details</div><div id="runningUpcoming"></div></section>
 <section class="card coach-report-card"><div class="entry-heading">Persönlicher Coach · ChatGPT</div><p class="entry-note">Erstelle einen kostenlosen Trainingsbericht für deine persönliche Analyse in ChatGPT. Kein KI-API-Schlüssel nötig. Du entscheidest selbst, ob du den Bericht teilst.</p><label for="coachReportDays">Berichtszeitraum</label><select id="coachReportDays"><option value="7">Letzte 7 Tage</option><option value="14" selected>Letzte 14 Tage</option><option value="28">Letzte 28 Tage</option></select><label class="coach-report-check"><input id="coachReportDetails" type="checkbox" checked> Bereits gespeicherte Garmin-Runden und Messreihen einbeziehen (Cloud-Abfrage)</label><button type="button" class="primary wide" id="coachReportGenerate">Trainingsbericht für ChatGPT erstellen</button><p class="entry-note" id="coachReportStatus" role="status" aria-live="polite">Noch kein Bericht erstellt.</p><textarea id="coachReportText" aria-label="Vorschau des Trainingsberichts" rows="12" readonly hidden></textarea><div class="backup-actions"><button type="button" class="secondary-button" id="coachReportCopy" disabled>Bericht kopieren</button><button type="button" class="secondary-button" id="coachReportDownload" disabled>Als Textdatei speichern</button></div><p class="entry-note">Der Bericht enthält persönliche Trainings- und gegebenenfalls Gesundheitsdaten, aber keine Kontodaten, API-Schlüssel oder GPS-Koordinaten. Prüfe den Inhalt vor dem Teilen.</p></section>
-<section class="card run-plan-overview-card"><details><summary class="entry-heading">Kompletter verschärfter 19-Wochen-Laufplan anzeigen</summary><div id="runningPlanOverview" class="running-plan-overview"></div></details></section>
-<footer>Dienstag und Donnerstag sind Lauftage ohne Armtraining. Sonntag ist Longrun- oder Testtag; Samstag ist grundsätzlich frei.</footer></section>
+<section class="card run-plan-overview-card"><details><summary class="entry-heading">24-Wochen-Laufplan anzeigen</summary><div id="runningPlanOverview" class="running-plan-overview"></div></details></section>
+<footer>Schliersee · 08.05.2027</footer></section>
 <section class="page-view" data-page="history" hidden="" id="page-history"><div class="page-heading">
 <div class="eyebrow">Dein Fortschritt</div>
 <h1>Historie</h1>
@@ -370,7 +364,7 @@
   <input id="sessionActionType" type="hidden"/><input id="sessionActionKey" type="hidden"/><input id="sessionActionMode" type="hidden"/>
   <div class="session-dialog-body">
     <div id="sessionMoveFields" hidden><label class="edit-field" for="sessionNewDate"><span>Neuer Trainingstag</span><input id="sessionNewDate" type="date"/></label>
-      <p class="entry-note">Tippe auf das Datumsfeld. Kraft und Stabilität werden immer gemeinsam verschoben oder abgesagt. Laufeinheiten bleiben separat. Samstag bleibt trainingsfrei. Eine geplante Einheit derselben Trainingsart am Zieltermin kann ersetzt werden. Absolvierte Einheiten und der Wettkampf bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
+      <p class="entry-note">Tippe auf das Datumsfeld. Kraft und Stabilität werden immer gemeinsam verschoben oder abgesagt. Laufeinheiten bleiben separat. Samstag bleibt für Laufverschiebungen frei. Eine geplante Einheit derselben Trainingsart am Zieltermin kann ersetzt werden. Absolvierte Einheiten und der Wettkampf bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
     <div id="sessionReasonFields"><div class="label">Grund auswählen (Pflicht bei Absage)</div>
     <div class="session-reason-buttons"><button type="button" data-session-reason="Keine Zeit" aria-pressed="false">Keine Zeit</button>
       <button type="button" data-session-reason="Krank/schlapp" aria-pressed="false">Krank/schlapp</button>
@@ -379,10 +373,10 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<script src="app.js?v=69"></script>
-<script src="coach.js?v=69"></script>
-<script src="cloud.js?v=69"></script>
-<script src="coach-report.js?v=69"></script>
+<script src="season.js?v=70"></script><script src="app.js?v=70"></script>
+<script src="coach.js?v=70"></script>
+<script src="cloud.js?v=70"></script>
+<script src="coach-report.js?v=70"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];

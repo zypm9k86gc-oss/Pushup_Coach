@@ -49,7 +49,7 @@ async function digest(value){
 }
 function meaningful(value){
  const maps=["kneeSets","kneeDone","sessionActions","runDone","runStretchDone","runStretchDoneAt","garminRuns","runCoachFeedback"];
- return !!(value.todayPushups||value.todayPlank||value.todayBestSinglePlank||value.records?.length||value.runBenchmarks?.length||maps.some(k=>Object.keys(value[k]||{}).length)||value.planControl?.paused||value.planControl?.resumeDate);
+ return !!(value.todayPushups||value.todayPlank||value.todayBestSinglePlank||value.records?.length||value.freeRuns?.length||value.runBenchmarks?.length||maps.some(k=>Object.keys(value[k]||{}).length)||value.planControl?.paused||value.planControl?.resumeDate);
 }
 function syncPlan(m,localHash,remoteHash,remoteRevision,localHasData){
  if(!remoteRevision)return "initial";
@@ -413,14 +413,14 @@ function garminCard(a){
  const linked=Object.entries(state.runDone||{}).find(([,v])=>v?.garminId===a.id);
  if(linked){const note=document.createElement("small");note.textContent="✓ Mit geplantem Lauf verknüpft";article.append(note);}
  else{
-   const candidates=effectiveRunEntries().filter(s=>s.scheduledDate===a.date&&!s.race&&!state.runDone?.[s.id]?.garminId);
+   const candidates=effectiveRunEntries().filter(s=>s.scheduledDate===a.date&&!state.runDone?.[s.id]?.garminId);
    if(candidates.length){
      const select=document.createElement("select");select.setAttribute("aria-label","Geplanten Lauf auswählen");select.className="garmin-select";
      candidates.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.title+" · "+formatRunKm(s.km);select.append(o);});
      const button=document.createElement("button");button.type="button";button.className="secondary-button wide";button.textContent="Diesem Training zuordnen";
      button.addEventListener("click",()=>{
        if(!garminAllowed()||!backupLoadOK){garminStatus("Bitte zuerst den Cloud-Stand abgleichen.");return;}
-       const target=effectiveRunEntries().find(s=>s.id===select.value&&s.scheduledDate===a.date&&!s.race);
+       const target=effectiveRunEntries().find(s=>s.id===select.value&&s.scheduledDate===a.date);
        if(!target||state.runDone?.[target.id]?.garminId||Object.values(state.runDone||{}).some(v=>v?.garminId===a.id))return;
        if(!confirm("Garmin-Lauf dem Training „"+target.title+"“ zuordnen und als erledigt speichern?"))return;
        state.runDone=state.runDone||{};state.runDone[target.id]={...state.runDone[target.id],done:true,completedDate:a.date,km:a.distanceKm??target.km,garminId:a.id,plannedTarget:SuperPaulCoach.targetFor(a,target,null)};if(a.date===todayKey()&&!runUnitProgress(target.id).done)state.activeRunSessionId=target.id;
@@ -433,6 +433,7 @@ function garminCard(a){
 }
 function renderGarmin(){
  const list=recentGarminRuns();
+ renderRecentAnalysis();
  ["garminRecentRuns","garminHistory"].forEach((id,index)=>{const box=el(id);const openIds=new Set([...box.querySelectorAll("article")].filter(x=>x.querySelector("details[open]")).map(x=>x.dataset.activityId));box.replaceChildren();if(!list.length){box.textContent="Noch keine Garmin-Läufe importiert.";return;}list.slice(0,index===0?5:100).forEach(a=>{const card=garminCard(a);card.dataset.activityId=a.id;card.querySelector("details").open=openIds.has(a.id);box.append(card);});});
  el("garminAuto").checked=garminAuto();
  el("garminSync").disabled=garminBusy;

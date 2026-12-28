@@ -1040,3 +1040,23 @@ html[data-theme="light"] .stretch-item strong{color:var(--text)}html[data-theme=
 
 /* v67 Pace & HF analytics */
 .pace-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;font-weight:700}.pace-fast{color:#ff4a59}.pace-middle{color:#e8bf66}.pace-slow{color:#3e97ff}.coach-chart svg{color:var(--text);min-height:110px}.zone-report-row{display:grid;gap:4px}.zone-report-label{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px}.zone-report-track{background:var(--border);border-radius:5px;height:7px;overflow:hidden}.zone-report-bar{height:100%;border-radius:5px}.coach-subdetail{display:grid;gap:6px;border:1px solid var(--border);border-radius:8px;padding:8px}.coach-subdetail[open]>*+*{margin-top:7px}.coach-subdetail summary{cursor:pointer;font-weight:700;font-size:13px}
+
+.season-goal {
+  margin:12px 0 18px;padding:20px;border-radius:20px;line-height:1.55;
+  background:linear-gradient(112deg,#112948,#204a78);color:#fff;font-size:14px;
+}
+.season-goal small {font-size:12px;color:#b9e7ff;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+.season-goal strong {display:block;font-size:clamp(25px,7vw,34px);letter-spacing:-.03em}
+#oldGoals,.modern .plank-battery-column,.modern .always-entry-card {display:none!important}
+.modern .battery-grid {grid-template-columns:1fr!important}
+.modern .pushup-battery-column {width:100%;max-width:380px;margin:auto}
+.season-form summary,#strengthFit summary,#recentAnalysis summary{font-weight:700;cursor:pointer;padding:6px 0}
+.season-form select,.season-form input,#liftFile{display:block;width:100%;min-width:0;max-width:100%;padding:12px;font-size:16px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);margin:10px 0}
+.season-form form,.season-form details{min-width:0;max-width:100%}
+.season-form p,#recentAnalysis p,#strengthFit p,#liftReview label{display:block;font-size:14px;line-height:1.55;margin:10px 0}
+#stepsPreview{white-space:pre-line}
+#recentAnalysis{margin-bottom:18px}
+#liftReview input{width:auto}
+#page-strength h2,#page-running h2{margin:22px 0 10px;font-size:19px}
+
+#page-strength [hidden],#page-running [hidden]{display:none!important}

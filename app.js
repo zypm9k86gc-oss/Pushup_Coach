@@ -35,10 +35,11 @@ const checkpoints = [
   ["31.12.2026","356 Liegestütze / 3:00 Plank"]
 ];
 
-const RUN_WEEK_PLAN=[{"easyKm":5,"qualityKm":7,"qualityTitle":"Schwellenintervalle","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 4 × 700 m bei 5:30–5:40 min/km; dazwischen je 300 m sehr locker in HF-Zone 1–2. Anschließend 1,3 km Auslaufen in HF-Zone 1–2.","longKm":10,"longDetail":"10 km durchgehend in deiner persönlichen HF-Zone 2. 6:00 min/km ist dein aktueller Referenzwert, aber die Herzfrequenz steuert die Einheit.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"cooldown","km":1.3,"hrMin":98,"hrMax":136}]},{"easyKm":6,"qualityKm":7.8,"qualityTitle":"Längere Schwellenblöcke","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 3 × 1 km bei 5:30–5:40 min/km; dazwischen je 400 m sehr locker in HF-Zone 1–2. Anschließend 2 km Auslaufen in HF-Zone 1–2.","longKm":12,"longDetail":"12 km in HF-Zone 2. Möglichst gleichmäßige Herzfrequenz; bei Anstiegen Tempo reduzieren statt die Zone zu verlassen.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":1,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.4,"hrMin":98,"hrMax":136},{"kind":"work","km":1,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.4,"hrMin":98,"hrMax":136},{"kind":"work","km":1,"paceMin":330,"paceMax":340},{"kind":"cooldown","km":2,"hrMin":98,"hrMax":136}]},{"easyKm":6.5,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longTitle":"Bestandsaufnahme (5 km)","longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":5,"qualityKm":6.6,"qualityTitle":"Entlastung mit kurzen Intervallen","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 6 × 350 m bei 5:20–5:30 min/km; dazwischen je 300 m sehr locker in HF-Zone 1–2. Anschließend 1 km Auslaufen in HF-Zone 1–2.","longKm":10,"longDetail":"10 km sehr locker in HF-Zone 2. Entlastungswoche: den Umfang reduzieren und keine zusätzlichen schnellen Abschnitte ergänzen.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":6.5,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":7,"qualityKm":9.3,"qualityTitle":"800-Meter-Intervalle","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 6 × 800 m bei 5:00–5:10 min/km; dazwischen je 300 m sehr locker in HF-Zone 1–2. Anschließend 1 km Auslaufen in HF-Zone 1–2.","longKm":15,"longDetail":"15 km in HF-Zone 2. Keine Tempoverschärfung am Ende; die Einheit dient dem aeroben Umfang.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":7,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":5.5,"qualityKm":7,"qualityTitle":"Entlastung mit Fahrtspiel","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 8 × 200 m bei 4:55–5:05 min/km; dazwischen je 200 m sehr locker in HF-Zone 1–2. Anschließend 2 km Auslaufen in HF-Zone 1–2.","longKm":12,"longDetail":"12 km entspannt in HF-Zone 2. Entlastungswoche und keine zusätzliche Tempoeinheit.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.2,"paceMin":295,"paceMax":305},{"kind":"cooldown","km":2,"hrMin":98,"hrMax":136}]},{"easyKm":7.5,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":8,"qualityKm":10,"qualityTitle":"Schwellenintervalle","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 3 × 1,8 km bei 5:25–5:35 min/km; dazwischen je 400 m sehr locker in HF-Zone 1–2. Anschließend 1,8 km Auslaufen in HF-Zone 1–2.","longKm":18,"longDetail":"18 km überwiegend in HF-Zone 2. Bei stabiler Herzfrequenz die letzten 3 km im oberen Bereich von HF-Zone 2 laufen.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":1.8,"paceMin":325,"paceMax":335},{"kind":"recovery","km":0.4,"hrMin":98,"hrMax":136},{"kind":"work","km":1.8,"paceMin":325,"paceMax":335},{"kind":"recovery","km":0.4,"hrMin":98,"hrMax":136},{"kind":"work","km":1.8,"paceMin":325,"paceMax":335},{"kind":"cooldown","km":1.8,"hrMin":98,"hrMax":136}]},{"easyKm":8,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":6,"qualityKm":8,"qualityTitle":"Entlastung mit Tempodauerlauf","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 3,5 km bei 5:30–5:40 min/km. Anschließend 2,5 km Auslaufen in HF-Zone 1–2.","longKm":14,"longDetail":"14 km sehr locker in HF-Zone 2. Entlastungswoche.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":3.5,"paceMin":330,"paceMax":340},{"kind":"cooldown","km":2.5,"hrMin":98,"hrMax":136}]},{"easyKm":8,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":8,"qualityKm":6,"qualityTitle":"Lockerer Lauf nach der Bestandsaufnahme","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Regeneration nach der Bestandsaufnahme.","longKm":16,"longDetail":"16 km locker in HF-Zone 2. Nach der Bestandsaufnahme der Vorwoche die Regeneration priorisieren und keine schnellen Abschnitte anhängen.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":8,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":7,"qualityKm":10.7,"qualityTitle":"Langer Schwellenblock","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 2 × 3,5 km bei 5:25–5:35 min/km; dazwischen je 700 m sehr locker in HF-Zone 1–2. Anschließend 1 km Auslaufen in HF-Zone 1–2.","longKm":18,"longDetail":"18 km in HF-Zone 2. Optional die letzten 3 km im oberen Bereich von HF-Zone 2 laufen, solange die Herzfrequenz stabil bleibt.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":3.5,"paceMin":325,"paceMax":335},{"kind":"recovery","km":0.7,"hrMin":98,"hrMax":136},{"kind":"work","km":3.5,"paceMin":325,"paceMax":335},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":7,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":6,"qualityKm":6.9,"qualityTitle":"Taper mit kurzen Temporeizen","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 4 × 500 m bei 5:20–5:30 min/km; dazwischen je 300 m sehr locker in HF-Zone 1–2. Anschließend 2 km Auslaufen in HF-Zone 1–2.","longKm":12,"longDetail":"12 km sehr locker in HF-Zone 2. Umfang reduzieren.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.5,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.5,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.5,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.5,"paceMin":320,"paceMax":330},{"kind":"cooldown","km":2,"hrMin":98,"hrMax":136}]},{"easyKm":5,"qualityKm":4.84,"qualityTitle":"Wettkampfwoche","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 4 × 60 m kontrollierte Steigerungen bei etwa 4:45–5:00 min/km; dazwischen je 200 m sehr locker in HF-Zone 1–2. Anschließend 2 km Auslaufen in HF-Zone 1–2. Bei Bedarf die Erholung verlängern; keine harte Einheit.","longKm":21.1,"longDetail":"Halbmarathon-Wettkampf: 21,1 km. Zieltempo 4:44 min/km für 1:40 h nur dann laufen, wenn die 5-km-Bestandsaufnahmen und die nachfolgenden Tempoeinheiten diese Pace bestätigen; andernfalls die aus dem Formtest abgeleitete realistische Wettkampfpace wählen.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"stride","km":0.06,"paceMin":285,"paceMax":300},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"stride","km":0.06,"paceMin":285,"paceMax":300},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"stride","km":0.06,"paceMin":285,"paceMax":300},{"kind":"recovery","km":0.2,"hrMin":98,"hrMax":136},{"kind":"stride","km":0.06,"paceMin":285,"paceMax":300},{"kind":"cooldown","km":2,"hrMin":98,"hrMax":136}]}];
+const RUN_WEEK_PLAN=[{"easyKm":5,"qualityKm":7,"qualityTitle":"Schwellenintervalle","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 4 × 700 m bei 5:30–5:40 min/km; dazwischen je 300 m sehr locker in HF-Zone 1–2. Anschließend 1,3 km Auslaufen in HF-Zone 1–2.","longKm":10,"longDetail":"10 km durchgehend in deiner persönlichen HF-Zone 2. 6:00 min/km ist dein aktueller Referenzwert, aber die Herzfrequenz steuert die Einheit.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.7,"paceMin":330,"paceMax":340},{"kind":"cooldown","km":1.3,"hrMin":98,"hrMax":136}]},{"easyKm":6,"qualityKm":7.8,"qualityTitle":"Längere Schwellenblöcke","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 3 × 1 km bei 5:30–5:40 min/km; dazwischen je 400 m sehr locker in HF-Zone 1–2. Anschließend 2 km Auslaufen in HF-Zone 1–2.","longKm":12,"longDetail":"12 km in HF-Zone 2. Möglichst gleichmäßige Herzfrequenz; bei Anstiegen Tempo reduzieren statt die Zone zu verlassen.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":1,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.4,"hrMin":98,"hrMax":136},{"kind":"work","km":1,"paceMin":330,"paceMax":340},{"kind":"recovery","km":0.4,"hrMin":98,"hrMax":136},{"kind":"work","km":1,"paceMin":330,"paceMax":340},{"kind":"cooldown","km":2,"hrMin":98,"hrMax":136}]},{"easyKm":6.5,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longTitle":"Bestandsaufnahme (5 km)","longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":5,"qualityKm":6.6,"qualityTitle":"Entlastung mit kurzen Intervallen","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 6 × 350 m bei 5:20–5:30 min/km; dazwischen je 300 m sehr locker in HF-Zone 1–2. Anschließend 1 km Auslaufen in HF-Zone 1–2.","longKm":10,"longDetail":"10 km sehr locker in HF-Zone 2. Entlastungswoche: den Umfang reduzieren und keine zusätzlichen schnellen Abschnitte ergänzen.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.35,"paceMin":320,"paceMax":330},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":6.5,"qualityKm":6,"qualityTitle":"Lockerer Lauf vor dem 5-km-Test","qualityDetail":"2 km Einlaufen in HF-Zone 1–2 (98–136 bpm). Danach 3 km locker in HF-Zone 2 (117–136 bpm). Anschließend 1 km Auslaufen in HF-Zone 1–2. Keine Intervalle vor dem Sonntagstest.","longKm":9,"longDetail":"9 km Gesamtdistanz. Standardisierter 5-km-Test: 2 km Einlaufen in HF-Zone 1–2 (98–136 bpm); anschließend 5 km Testlauf auf derselben flachen, möglichst exakt vermessenen Strecke, gleichmäßig zügig und möglichst konstant. Die ersten 1–2 km kontrolliert anlaufen und nicht sprinten; wenn die Pace stabil ist, im letzten Kilometer leicht steigern. Danach 2 km Auslaufen in HF-Zone 1–2 (98–136 bpm). Gesamt: 9 km. Ergebnis mit Gesamtzeit über 5 km, Distanz 5,00 km, Durchschnittspuls und Ø-Pace erfassen. Möglichst gleiche Strecke, Tageszeit und ähnliche Bedingungen verwenden. Der Test ersetzt an diesem Sonntag den Longrun.","benchmark":true,"longTitle":"Bestandsaufnahme (5 km)","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"easy","km":3,"hrMin":117,"hrMax":136},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]},{"easyKm":7,"qualityKm":9.3,"qualityTitle":"800-Meter-Intervalle","qualityDetail":"2 km Einlaufen in HF-Zone 1–2. Danach 6 × 800 m bei 5:00–5:10 min/km; dazwischen je 300 m sehr locker in HF-Zone 1–2. Anschließend 1 km Auslaufen in HF-Zone 1–2.","longKm":15,"longDetail":"15 km in HF-Zone 2. Keine Tempoverschärfung am Ende; die Einheit dient dem aeroben Umfang.","qualitySteps":[{"kind":"warmup","km":2,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"recovery","km":0.3,"hrMin":98,"hrMax":136},{"kind":"work","km":0.8,"paceMin":300,"paceMax":310},{"kind":"cooldown","km":1,"hrMin":98,"hrMax":136}]}];
+seasonRuns(RUN_WEEK_PLAN);
 const RUN_PLAN_WEEK_START="2026-11-23";
-const RUN_PLAN_GOAL_DATE="2027-04-04";
-const RUN_BENCHMARK_DATES=["2026-12-13","2026-12-27","2027-01-10","2027-01-24","2027-02-07","2027-02-21","2027-03-07","2027-03-21"];
+const RUN_PLAN_GOAL_DATE="2027-05-08";
+const RUN_BENCHMARK_DATES=["2026-12-13","2026-12-27","2027-01-10","2027-01-24","2027-02-07","2027-02-21","2027-03-07","2027-03-21","2027-04-04","2027-04-18","2027-05-02"];
 let historyActiveTab="running";
 const RUN_TARGET_PACE_SECONDS=284;
 const RUN_HR_MAX=195;
@@ -65,14 +66,14 @@ function buildRunPlan(){
     const items=[
       {offset:1,kind:"easy",km:week.easyKm,title:"Zone-2-Dauerlauf",detail:"Optionaler dritter Lauf: "+week.easyKm+" km ausschließlich in deiner persönlichen Herzfrequenzzone 2. 6:00 min/km ist nur dein aktueller Pace-Referenzwert; maßgeblich ist die Pulszone deiner Uhr."},
       {offset:3,kind:"quality",km:week.qualityKm,title:week.qualityTitle,detail:week.qualityDetail+" Gesamtumfang: "+week.qualityKm+" km."},
-      {offset:6,kind:"long",km:week.longKm,title:week.longTitle||(index===18?"Halbmarathon-Wettkampf":"Langer Lauf"),detail:week.longDetail,benchmark:week.benchmark===true}
+      {offset:index===23?5:6,kind:"long",km:week.longKm,title:week.longTitle||(index===23?"Halbmarathon-Wettkampf":"Langer Lauf"),detail:week.longDetail,benchmark:week.benchmark===true}
     ];
     return items.map(function(item){
       const d=new Date(monday);d.setDate(d.getDate()+index*7+item.offset);
       return Object.assign({},item,{
         id:"run-w"+String(index+1).padStart(2,"0")+"-"+item.kind,
         week:index+1,date:dateKeyFromDate(d),dayName:dayNames[d.getDay()],
-        optional:item.kind==="easy",race:index===18&&item.kind==="long",steps:item.kind==="quality"?week.qualitySteps:item.benchmark?[{kind:"warmup",km:2,hrMin:98,hrMax:136},{kind:"test",km:5},{kind:"cooldown",km:2,hrMin:98,hrMax:136}]:index===18&&item.kind==="long"?[{kind:"race",km:21.1}]:[{kind:"easy",km:item.km,hrMin:117,hrMax:136}]
+        optional:item.kind==="easy",race:index===23&&item.kind==="long",steps:item.kind==="quality"?week.qualitySteps:item.benchmark?[{kind:"warmup",km:2,hrMin:98,hrMax:136},{kind:"test",km:5},{kind:"cooldown",km:2,hrMin:98,hrMax:136}]:index===23&&item.kind==="long"?[{kind:"race",km:21.0975,paceMin:282,paceMax:286}]:[{kind:"easy",km:item.km,hrMin:117,hrMax:136}]
       });
     });
   });
@@ -221,8 +222,8 @@ function storeStretchProgress(id,exerciseId,checked,date){
 }
 function addDateKey(key,days){const d=new Date(key+"T12:00:00");d.setDate(d.getDate()+days);return dateKeyFromDate(d);}
 function getSessionAction(type,key){return (state.sessionActions||{})[type+":"+key]||null;}
-function effectiveStrengthEntries(){
-  return activePlanEntries().map(function(item){
+function effectiveStrengthEntries(entries=activePlanEntries()){
+  return entries.map(function(item){
     const sourceDate=item.date,action=getSessionAction("strength",sourceDate);
     if(action&&action.status==="cancelled")return null;
     return Object.assign({},item,{sourceDate:sourceDate,date:action&&action.status==="moved"?action.newDate:sourceDate,moved:!!(action&&action.status==="moved")});
@@ -236,45 +237,14 @@ function effectiveRunEntries(){
   }).filter(Boolean).sort(function(a,b){return a.scheduledDate.localeCompare(b.scheduledDate);});
 }
 function sessionActionButtons(type,key){
+
   const run=type==="run"?RUN_SESSIONS.find(function(s){return s.id===key;}):null;
   const move=run&&run.race?"":'<button type="button" class="secondary-button" data-session-action="move" data-session-type="'+type+'" data-session-key="'+key+'">Verschieben</button>';
   return '<div class="session-action-buttons">'+move+'<button type="button" class="danger" data-session-action="cancel" data-session-type="'+type+'" data-session-key="'+key+'">Absagen</button></div>';
 }
 function formatRunKm(km){return Number(km).toLocaleString("de-DE",{maximumFractionDigits:1})+" km";}
-function formatRunShortDate(key){const p=key.split("-").map(Number);return new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}).format(new Date(p[0],p[1]-1,p[2]));}
-function renderStrengthActions(open){
-  const box=document.querySelector("#strengthSessionActions");if(!box)return;
-  if(isPlanPaused()){box.innerHTML="";return;}
-  const today=todayKey(),candidates=effectiveStrengthEntries();
-  const target=open||candidates.find(function(x){return x.date>=today&&!workoutProgress(x).done;})||null;
-  let html="";
-  if(target){
-    const key=target.sourceDate||target.date,action=getSessionAction("strength",key);
-    html+='<div class="session-action-panel"><div class="session-action-heading">'+(open?"Offene gemeinsame Einheit":"Nächste Einheit Kraft & Stabilität")+'</div>';
-    if(target.moved)html+='<p class="session-action-note">Verschoben von '+fmtDateDE(key)+' auf '+fmtDateDE(target.date)+'.</p>';
-    if(action&&action.reason)html+='<p class="session-action-note">Grund: '+action.reason+'</p>';
-    html+=sessionActionButtons("strength",key)+'</div>';
-  }
-  const upcoming=candidates.filter(function(x){return x.date>=today&&(!target||(x.sourceDate||x.date)!==(target.sourceDate||target.date))&&!workoutProgress(x).done;}).slice(0,4);
-  if(upcoming.length){
-    html+='<div class="session-action-panel"><div class="session-action-heading">Weitere Einheiten Kraft &amp; Stabilität</div>'+upcoming.map(function(x){
-      return '<details class="run-upcoming-detail"><summary>'+formatRunShortDate(x.date)+' · Kraft &amp; Stabilität</summary><p class="session-action-note">'+combinedWorkoutDescription(x)+'</p>'+sessionActionButtons("strength",x.sourceDate||x.date)+'</details>';
-    }).join("")+'</div>';
-  }
-  const todayEntry=activePlanEntries().find(function(x){return x.date===today;});
-  const todayAction=todayEntry?getSessionAction("strength",todayEntry.date):null;
-  if(todayAction&&todayAction.status==="cancelled"){
-    html+='<div class="session-action-note session-cancelled-note">Heutige Einheit Kraft &amp; Stabilität abgesagt · Grund: '+todayAction.reason+' <button type="button" class="text-button" data-session-action="undo" data-session-type="strength" data-session-key="'+todayEntry.date+'">Rückgängig</button></div>';
-  }
-  const cancelled=Object.keys(state.sessionActions||{}).filter(function(k){return k.indexOf("strength:")===0&&state.sessionActions[k].status==="cancelled";}).slice(-3);
-  if(cancelled.length){
-    html+='<div class="session-cancelled-list">'+cancelled.map(function(k){
-      const key=k.slice("strength:".length),action=state.sessionActions[k];
-      return '<div class="session-cancelled-note">'+fmtDateDE(key)+' '+(action.replacedBy?"durch verschobene gemeinsame Einheit ersetzt":"abgesagt · "+action.reason)+' <button type="button" class="text-button" data-session-action="undo" data-session-type="strength" data-session-key="'+key+'">Rückgängig</button></div>';
-    }).join("")+'</div>';
-  }
-  box.innerHTML=html;
-}
+const shortRunDate=new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"});
+function formatRunShortDate(key){const p=key.split("-").map(Number);return shortRunDate.format(new Date(p[0],p[1]-1,p[2]));}
 let calendarMonthKey=todayKey().slice(0,7);
 let calendarSelectedDate=todayKey();
 const CALENDAR_WEEKDAYS=["Mo","Di","Mi","Do","Fr","Sa","So"];
@@ -287,7 +257,7 @@ function calendarEvents(){
   activePlanEntries().forEach(function(item){
     const action=getSessionAction("strength",item.date);
     if(action&&action.status==="cancelled"){
-      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Kraft & Stabilität ersetzt":"Kraft & Stabilität abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,status:action.replacedBy?"replaced":"cancelled"});
+      events.push({date:action.replacedDate||item.date,category:"strength",title:action.replacedBy?"Kraft & Stabilität ersetzt":"Kraft & Stabilität abgesagt",detail:action.replacedBy?"Durch eine verschobene Einheit ersetzt.":"Grund: "+action.reason,undoKey:item.date,undoKey:session.id,status:action.replacedBy?"replaced":"cancelled"});
       return;
     }
     const actualDate=action&&action.status==="moved"?action.newDate:item.date;
@@ -324,7 +294,7 @@ function calendarRenderDayDetails(events){
   if(!selected.length)html+='<p class="calendar-empty-note">An diesem Tag ist kein Training eingeplant.</p>';
   else html+='<div class="calendar-event-list">'+selected.map(function(e){
     const page=e.category==="run"||e.category==="stretch"?"running":"strength";
-    const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race&&!e.runDone?sessionActionButtons(e.category,e.sessionKey):"";
+    const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race&&!e.runDone?sessionActionButtons(e.category,e.sessionKey):e.undoKey?'<button data-session-action="undo" data-session-type="'+e.category+'" data-session-key="'+e.undoKey+'">Rückgängig</button>':"";
     return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+(e.category==="strength"&&e.sessionKey&&e.status!=="done"&&e.date<=todayKey()?' data-calendar-strength="'+e.sessionKey+'"':"")+(e.category==="run"&&e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&(e.date<=todayKey()||e.runDone)?' data-calendar-run="'+e.sessionKey+'"':"")+'>Training öffnen</button>'+actions+'</article>';
   }).join("")+'</div>';
   box.innerHTML=html;
@@ -463,18 +433,19 @@ function renderRunning(){
   const today=todayKey(),entries=effectiveRunEntries();
   const selection=selectRunUnit(entries,today,state.activeRunSessionId),selected=selection.selected;
   const finishedToday=entries.filter(s=>runUnitProgress(s.id).done&&(state.runDone[s.id]?.completedDate===today||state.runStretchDoneAt?.[s.id]===today));
-  const doneCount=RUN_SESSIONS.filter(function(s){return state.runDone[s.id]&&state.runDone[s.id].done;}).length;
-  const doneKm=RUN_SESSIONS.reduce(function(sum,s){return sum+(state.runDone[s.id]&&state.runDone[s.id].done?(Number(state.runDone[s.id].km)||s.km):0);},0);
+  const doneCount=(state.freeRuns||[]).length+RUN_SESSIONS.filter(function(s){return state.runDone[s.id]&&state.runDone[s.id].done;}).length;
+  const doneKm=(state.freeRuns||[]).reduce((n,r)=>n+r.km,0)+RUN_SESSIONS.reduce(function(sum,s){return sum+(state.runDone[s.id]&&state.runDone[s.id].done?(Number(state.runDone[s.id].km)||s.km):0);},0);
   const stats=document.querySelector("#runningStats");
   if(stats)stats.innerHTML='<div><strong>'+doneCount+'</strong><span>Läufe erledigt</span></div><div><strong>'+formatRunKm(doneKm)+'</strong><span>erfasste Laufkilometer</span></div><div><strong>4:44</strong><span>Zielpace min/km</span></div>';
   const paceInfo=document.querySelector("#runningPaceGuidance");
-  if(paceInfo)paceInfo.innerHTML='<strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Lockere Läufe nach HF-Zone 2 (117–136 bpm), Einlaufen und Trabpausen nach HF-Zone 1–2 (98–136 bpm). Der identische 5-km-Test startet am 13.12. und wiederholt sich alle 14 Tage. Die Tempobereiche werden anhand der Testentwicklung und der nachfolgenden Laufeinheiten angepasst.';
+  if(today>="2027"&&paceInfo)paceInfo.textContent="Für Tempoeinheiten gelten die Bereiche des jeweiligen Laufes. Passe sie anhand der 5-km-Tests an. Lockere Läufe in Zone 2, Trabpausen in Zone 1–2.";
+  else if(paceInfo)paceInfo.innerHTML='<strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Lockere Läufe nach HF-Zone 2 (117–136 bpm), Einlaufen und Trabpausen nach HF-Zone 1–2 (98–136 bpm). Der identische 5-km-Test startet am 13.12. und wiederholt sich alle 14 Tage. Die Tempobereiche werden anhand der Testentwicklung und der nachfolgenden Laufeinheiten angepasst.';
   const stretchBox=document.querySelector("#runningStretchRoutine");
   const stretchCard=stretchBox?.closest(".run-stretch-card");
   if(stretchCard)stretchCard.hidden=!selected;
   if(!selected){
     const next=selection.next,overdue=selection.due.length;
-    main.innerHTML='<div class="rest-card run-recovery"><div class="rest-icon">↻</div><div><div class="rest-title">'+(!selection.open.length?"Laufplan abgeschlossen":"Regenerationstag")+'</div><p>'+(finishedToday.length?"✓ Lauftraining und Dehnroutine abgeschlossen.":!selection.open.length?"Alle Laufeinheiten sind erledigt.":"Heute ist keine aktive Laufeinheit fällig.")+'</p>'+(next?'<div class="next-date">Nächster Lauf: '+fmtDateDE(next.scheduledDate)+' · '+next.title+' · '+formatRunKm(next.km)+'</div>':"")+(overdue?'<p class="entry-note">'+overdue+' ältere offene Einheit(en) kannst du unter „Weitere Laufeinheiten“ oder in der Historie nachholen.</p>':"")+'</div></div>';
+    main.innerHTML='<div class="rest-card run-recovery"><div class="rest-icon">↻</div><div><div class="rest-title">'+(!selection.open.length?"Laufplan abgeschlossen":"Regenerationstag")+'</div><p>'+(finishedToday.length?"✓ Lauftraining und Dehnroutine abgeschlossen.":!selection.open.length?"Alle Laufeinheiten sind erledigt.":"Heute ist keine aktive Laufeinheit fällig.")+'</p>'+(next?'<div class="next-date">Nächster Lauf: '+fmtDateDE(next.scheduledDate)+' · '+next.title+' · '+formatRunKm(next.km)+'</div>':"")+(overdue?'<p class="entry-note">'+overdue+' ältere offene Einheit(en) kannst du in der Historie nachholen.</p>':"")+'</div></div>';
     if(stretchBox)stretchBox.replaceChildren();
   }else{
     const unit=runUnitProgress(selected.id),isDone=unit.runDone;
@@ -489,13 +460,13 @@ function renderRunning(){
           '<div class="run-test-step"><span class="run-test-icon">🏁</span><div><strong>5,0 km Testlauf</strong><small>Gleichmäßig zügig, möglichst konstant</small></div></div>'+
           '<div class="run-test-step"><span class="run-test-icon">🏃</span><div><strong>2,0 km Auslaufen</strong><small>HF-Zone 1–2 · 98–136 bpm</small></div></div>'+
         '</div><div class="run-test-total">Gesamtumfang <strong>9,0 km</strong></div>'+
-        (isDone?'<p class="run-complete-note">Lauf erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+sessionActionButtons("run",selected.id)+'</div>')+
+        (isDone?'<p class="run-complete-note">Lauf erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+'</div>')+
         '<button type="button" class="secondary-button run-benchmark-entry-button" data-open-run-benchmark="'+selected.scheduledDate+'">Ergebnisse eintragen</button></div>';
     }else{
-      main.innerHTML='<div class="run-feature-card"><div class="run-feature-meta"><span class="run-status">'+label+'</span><span>Woche '+selected.week+' / 19 · '+selected.dayName+'</span></div>'+
+      main.innerHTML='<div class="run-feature-card"><div class="run-feature-meta"><span class="run-status">'+label+'</span><span>Woche '+selected.week+' / 24 · '+formatRunShortDate(selected.scheduledDate)+'</span></div>'+
         '<h3>'+selected.title+'</h3><div class="run-distance">'+formatRunKm(selected.km)+'</div><p>'+selected.detail+'</p>'+
         (selected.moved?'<p class="session-action-note">Verschoben vom '+formatRunShortDate(selected.date)+(action?.reason?' · Grund: '+action.reason:"")+'</p>':"")+
-        (isDone?'<p class="run-complete-note">Erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+sessionActionButtons("run",selected.id)+'</div>')+'</div>';
+        (isDone?'<p class="run-complete-note">Erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+'</div>')+'</div>';
     }
     if(stretchBox){
       const values=state.runStretchDone[selected.id]||{},progress=stretchProgress(selected.id);
@@ -515,7 +486,7 @@ function renderRunning(){
   }
   const upcoming=document.querySelector("#runningUpcoming");
   if(upcoming){
-    const next=selection.open.filter(s=>!selected||s.id!==selected.id).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate)).slice(0,4);
+    const next=selection.open.filter(s=>s.scheduledDate>=today&&(!selected||s.id!==selected.id)).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate)).slice(0,4);
     let html=next.length?next.map(function(s){
       const action=getSessionAction("run",s.id);
       return '<details class="run-upcoming-detail">'+
@@ -529,20 +500,13 @@ function renderRunning(){
           '<p class="run-upcoming-detail-text">'+s.detail+'</p>'+
           '<p class="entry-note">'+runUnitDetail(s.id)+'</p>'+
           (s.scheduledDate<=today||runUnitProgress(s.id).runDone?'<button type="button" class="secondary-button wide" data-catch-up-run="'+s.id+'">'+(runUnitProgress(s.id).runDone?"Dehnen fortsetzen":"Training öffnen")+'</button>':"")+
-          (runUnitProgress(s.id).runDone?"":sessionActionButtons("run",s.id))+
         '</div>'+
       '</details>';
     }).join(""):'<p class="entry-note">Keine weiteren offenen Läufe in der Vorschau.</p>';
-    const cancelled=RUN_SESSIONS.filter(function(s){const a=getSessionAction("run",s.id);return a&&a.status==="cancelled";}).slice(-3);
-    if(cancelled.length){
-      html+='<div class="session-cancelled-list"><strong>Abgesagte Läufe</strong>'+cancelled.map(function(s){
-        const a=getSessionAction("run",s.id);
-        return '<div class="session-cancelled-note">'+formatRunShortDate(s.date)+' · '+s.title+' · '+(a.replacedBy?"durch verschobenen Lauf ersetzt":a.reason)+' <button type="button" class="text-button" data-session-action="undo" data-session-type="run" data-session-key="'+s.id+'">Rückgängig</button></div>';
-      }).join("")+'</div>';
-    }
     upcoming.innerHTML=html;
   }
   renderRunPlanOverview();
+  renderSeasonRunning(selection);
 }
 // The photo viewer is independent of the completion checkbox.
 document.addEventListener("click",event=>{
@@ -585,11 +549,12 @@ function sessionMoveDone(type,item,date){
 }
 function sessionMoveProblem(type,key,date){
   if(type!=="run"&&type!=="strength")return "Unbekannte Trainingsart.";
-  const maxDate=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
+  const maxDate=type==="run"?RUN_PLAN_GOAL_DATE:(key>="2027"?"2027-12-31":PLAN_GOAL_DATE);
   if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<todayKey()||date>maxDate)return "Bitte einen Termin ab heute innerhalb des Trainingsplans auswählen.";
   const day=new Date(date+"T12:00:00").getDay();
-  if(!Number.isFinite(day)||day===6)return "Samstag bleibt trainingsfrei.";
+  if(!Number.isFinite(day)||(day===6&&(type==="run"||key<"2027")))return "Samstag bleibt trainingsfrei.";
   const source=sessionMoveEntries(type).find(function(item){return sessionMoveKey(type,item)===key;});
+  if(type==="strength"&&key>="2027"&&date<"2027")return "Bitte einen Tag in 2027 wählen.";
   const prior=getSessionAction(type,key);
   if(!source||source.race||prior&&prior.status==="cancelled")return "Diese Einheit kann nicht verschoben werden.";
   const currentDate=prior&&prior.status==="moved"?prior.newDate:source.date;
@@ -601,7 +566,7 @@ function sessionMoveProblem(type,key,date){
 }
 function allowedSessionMoveDate(type,key,date){return !sessionMoveProblem(type,key,date);}
 function nextAllowedSessionDate(type,key){
-  const today=todayKey(),maxDate=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
+  const today=todayKey(),maxDate=type==="run"?RUN_PLAN_GOAL_DATE:(key>="2027"?"2027-12-31":PLAN_GOAL_DATE);
   for(let i=1;i<=35;i++){const candidate=addDateKey(today,i);if(candidate>maxDate)break;if(allowedSessionMoveDate(type,key,candidate))return candidate;}
   return allowedSessionMoveDate(type,key,today)?today:"";
 }
@@ -641,7 +606,7 @@ function openSessionAction(type,key,mode){
   const moveFields=document.querySelector("#sessionMoveFields"),dateInput=document.querySelector("#sessionNewDate");
   moveFields.hidden=mode!=="move";
   dateInput.min=todayKey();
-  dateInput.max=type==="run"?RUN_PLAN_GOAL_DATE:PLAN_GOAL_DATE;
+  dateInput.max=type==="run"?RUN_PLAN_GOAL_DATE:(key>="2027"?"2027-12-31":PLAN_GOAL_DATE);
   dateInput.value=mode==="move"?nextAllowedSessionDate(type,key):"";
   const reasonFields=document.querySelector("#sessionReasonFields");
   if(reasonFields)reasonFields.hidden=mode==="move";
@@ -693,6 +658,7 @@ function confirmSessionAction(){
 function handleSessionActions(event){
   const button=event.target.closest("[data-session-action]");
   if(button){
+    if(!button.closest("#page-overview"))return;
     const type=button.dataset.sessionType,key=button.dataset.sessionKey,action=button.dataset.sessionAction;
     if(action==="undo"){
       if(state.sessionActions){
@@ -868,13 +834,14 @@ function buildDynamicPlan(startKey,startPushups,startPlank){
   });
 }
 
+const YEAR_PLAN=strengthYear();
 function activePlanEntries(){
   const pc=ensurePlanControl();
   if(pc.resumeDate && pc.resumeDate>=PLAN_RESET_DATE && pc.resumeDate<=PLAN_GOAL_DATE && pc.resumePushups && pc.resumePlank){
     const historical=EXACT_PLAN.filter(x=>x.date<pc.resumeDate);
-    return [...historical,...buildDynamicPlan(pc.resumeDate,pc.resumePushups,pc.resumePlank)].sort((a,b)=>a.date.localeCompare(b.date));
+    return [...historical,...buildDynamicPlan(pc.resumeDate,pc.resumePushups,pc.resumePlank),...YEAR_PLAN].sort((a,b)=>a.date.localeCompare(b.date));
   }
-  return EXACT_PLAN;
+  return EXACT_PLAN.concat(YEAR_PLAN);
 }
 
 function planForDate(k){return activePlanEntries().find(x=>x.date===k)||null;}
@@ -886,8 +853,14 @@ function latestPlanOnOrBefore(k){
 }
 
 function strengthOnlyProgress(item){
-  const plan=effectiveStrengthEntries(),sourceDate=item.sourceDate||item.date;
-  const idx=plan.findIndex(x=>x.sourceDate===sourceDate),next=idx>=0?(plan[idx+1]||null):null,end=next?next.date:"9999-12-31";
+  const sourceDate=item.sourceDate||item.date;
+  if(sourceDate>="2027"){
+    const saved=state.records.filter(r=>r.type!=="knee"&&(r.targetDate||r.date)===sourceDate);
+    const count=saved.reduce((n,r)=>n+Number(r.pushups||0),0);
+    return {push:count+(state.activeStrengthSessionDate===sourceDate?state.todayPushups:0),plank:0,done:count>=100||saved.some(r=>r.completedWorkout)};
+  }
+  const plan=effectiveStrengthEntries(activePlanEntries().filter(x=>x.date<"2027"));
+  const idx=plan.findIndex(x=>x.sourceDate===sourceDate),next=idx>=0?(plan[idx+1]||null):null,end=next?next.date:"2027-01-01";
   const recs=state.records.filter(r=>r.type!=="knee"&&(r.targetDate?r.targetDate===sourceDate:r.date>=item.date&&r.date<end));
   const savedPush=recs.reduce((a,r)=>a+(r.pushups||0),0),savedPlank=recs.reduce((a,r)=>a+(r.plank||0),0);
   const includeToday=state.activeStrengthSessionDate?state.activeStrengthSessionDate===sourceDate:(todayKey()>=item.date&&todayKey()<end);
@@ -907,9 +880,11 @@ function workoutProgress(item){
 }
 function combinedWorkoutDescription(item){
   const knee=combinedKneeProgress(item.sourceDate||item.date);
+  if(!item.plank)return "100 Liegestütze · "+knee.plan.exercises.map(x=>x.name+" ("+x.sets+" × "+x.prescription+")").join(" · ");
   return item.pushups+" Liegestütze · "+fmtTime(item.plank)+" Plank"+(knee.total?" · "+knee.plan.exercises.length+" Beinübungen ("+knee.total+" Sätze)":"");
 }
 function combinedWorkoutProgressText(item,p){
+  if(!item.plank)return p.push+"/100 Liegestütze · "+p.kneeCompleted+"/"+p.kneeTotal+" Sätze";
   return p.push+"/"+item.pushups+" Liegestütze · "+fmtTime(p.plank)+"/"+fmtTime(item.plank)+" Plank"+(p.kneeTotal?" · "+p.kneeCompleted+"/"+p.kneeTotal+" Beinsätze":"");
 }
 function hasCombinedProgress(item){
@@ -935,7 +910,7 @@ function openWorkout(){
   let selected=due.find(x=>x.sourceDate===state.activeStrengthSessionDate)||null;
   if(selected&&workoutProgress(selected).done){selected=null;stashActiveStrengthInputs();state.activeStrengthSessionDate=null;}
   if(!selected){
-    selected=due.find(x=>!workoutProgress(x).done)||null;
+    selected=due.find(x=>(key<"2027"||x.date===key)&&!workoutProgress(x).done)||null;
     const nextKey=selected?selected.sourceDate:null;
     if(state.activeStrengthSessionDate&&state.activeStrengthSessionDate!==nextKey)stashActiveStrengthInputs();
     state.activeStrengthSessionDate=nextKey;
@@ -1073,6 +1048,7 @@ function rollover(){
         bestSinglePlank: state.todayBestSinglePlank || 0
       });
     }
+    if(t>="2027")state.activeStrengthSessionDate=null;
     state.todayDate = t;
     state.todayPushups = 0;
     state.todayPlank = 0;
@@ -1412,7 +1388,7 @@ function render(){
   const displayPushups=open?open.progressPush:state.todayPushups;
   const displayPlank=open?open.progressPlank:state.todayPlank;
   const todayPushPct = Math.min(100, Math.round(displayPushups/t.pushups*100));
-  const todayPlankPct = Math.min(100, Math.round(displayPlank/t.plank*100));
+  const todayPlankPct = Math.min(100, Math.round(displayPlank/(t.plank||1)*100));
 
   document.querySelector("#targetPushups").textContent = t.pushups;
   document.querySelector("#targetPlank").textContent = fmtTime(t.plank);
@@ -1467,7 +1443,7 @@ function render(){
 
   renderWeeklyChart();
   renderRunBenchmarkHistory();
-  renderStrengthActions(open);
+  renderSeasonStrength(open);
   renderKnee(open);
   renderRunning();
   renderCalendar();
@@ -1768,6 +1744,11 @@ function renderPlanControl(){
   const resumeBtn=document.querySelector("#resumePlanBtn");
   if(!status||!detail||!pauseBtn||!resumeBtn)return;
 
+  if(todayKey()>="2027"){
+    status.textContent=pc.paused?"Pausiert":"Aktiv";
+    detail.textContent="100 Liegestütze täglich · Schliersee am 08.05.2027";
+    pauseBtn.hidden=pc.paused;resumeBtn.hidden=!pc.paused;return;
+  }
   if(pc.paused){
     status.textContent="Pausiert";
     detail.textContent=`Seit ${fmtDateDE(pc.pauseStarted||todayKey())} · eingefroren bei ${pc.frozenPushups||PLAN_RESET_PUSHUPS} Liegestützen + ${fmtTime(pc.frozenPlank||PLAN_RESET_PLANK)} Plank`;
@@ -1846,7 +1827,7 @@ function setActivePage(page, {scroll=true}={}){
   const valid=["overview","strength","running","history","settings"];
   const next=valid.includes(requested)?requested:"overview";
   document.querySelectorAll(".page-view").forEach(view=>{
-    view.hidden=view.dataset.page!==next;
+    view.hidden=view.dataset.page!==next;view.setAttribute("aria-hidden",String(view.hidden));
   });
   document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
     const active=btn.dataset.pageTarget===next;
@@ -1857,7 +1838,7 @@ function setActivePage(page, {scroll=true}={}){
   if(next==="overview") renderCalendar();
   if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();setHistoryTab(historyActiveTab);}
   if(next==="running") renderRunning();
-  if(next==="strength") renderKnee();
+  if(next==="strength") render();
   if(next==="settings") refreshBackupPanel();
   if(scroll) window.scrollTo({top:0,behavior:"auto"});
 }
@@ -1869,7 +1850,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=69", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=70", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2020,7 +2001,7 @@ async function checkBackupPersistence(request=false){
   renderBackupSummary();
 }
 function makeBackupPayload(){
-  return {app:"Super Paul",version:69,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
+  return {app:"Super Paul",version:70,exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,data:state};
 }
 function setBackupStatus(message,isError=false){
   const el=document.querySelector("#backupStatus");
@@ -2241,6 +2222,7 @@ function kneeRotationIndex(k){
 }
 
 function kneePlanFor(k){
+  if(k>="2027-01-01"&&k<="2027-12-31")return circuit(k);
   if(k<KNEE_ROTATION_START)return legacyKneePlanFor(k);
   const day=kneeDay(k);
   if(!day || k>KNEE_END)return {day:null,exercises:[],notes:[]};
@@ -2307,6 +2289,7 @@ function isOptionalKneeSet(exercise, setNo){
 
 
 function kneeTitleForPlan(plan){
+  if(typeof plan?.day==="number")return "Rumpf, Kraft & Stabilität";
   if(!plan?.day) return "Stabilitätsübungen Beine";
   if(plan.day==="A") return "Stabilitätsübungen Beine – Kraft & Kniekontrolle A";
   if(plan.day==="M") return "Stabilitätsübungen Beine – leichte Stabilität / Balance";
@@ -2517,7 +2500,7 @@ function renderKnee(selected){
   box.hidden=!status.date||!status.plan;
   if(box.hidden){p.textContent="";e.textContent="";renderKneeBatteries(todayKey(),{exercises:[]});if(progress)progress.textContent="";b.hidden=true;return;}
   const k=status.date,plan=status.plan,required=requiredKneeSetCount(plan),completed=completedRequiredKneeSetCount(k,plan);
-  p.textContent="Beinübungen der gemeinsamen Einheit · "+fmtDateDE(status.sessionDate);
+  p.textContent="Übungen der gemeinsamen Einheit · "+fmtDateDE(status.sessionDate);
   renderKneeBatteries(k,plan);
   e.innerHTML=plan.notes.length?'<div class="knee-notes">'+plan.notes.map(n=>'<div>ℹ︎ '+n+'</div>').join("")+'</div>':"";
   if(progress)progress.textContent=completed+"/"+required+" Sätze abgeschlossen"+(status.done?" · ✓ erledigt":"");
