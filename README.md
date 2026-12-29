@@ -1,5 +1,49 @@
 # Super Paul – iPhone Web-App (PWA)
 
+## Versionsverlauf
+
+Die neuesten Änderungen stehen oben. Die Versionsnummer verlinkt den jeweiligen GitHub-Commit. Das Datum bezieht sich auf die Änderung im Repository (Ortszeit Berlin). Die bisherigen Einträge bis v47 folgen weiter unten.
+
+| Version | Datum | Änderungen |
+| --- | --- | --- |
+| [v84](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/a586e47a8d11008fab15be5f0cdc4b1af6a2af79) | 28.12.2026 | Neben „An Garmin senden“ steht der Status rechts. Die Geräteüberschrift hat oben mehr Abstand. |
+| [v83](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4b4922817bbb3789e8da3589c4ac23c23db006cd) | 28.12.2026 | Übungsdetails öffnen sich in einem zweiten Fenster. Schließen führt zurück zur Übungsliste. Eingaben, Statistiken und Sicherungen wurden überarbeitet. |
+| [v82](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4e0d8b4ab6f8e731cba0d907fdccc3be858609e9) | 28.12.2026 | Kraft und Laufen haben einen einheitlichen Seitenaufbau. Manuelle Krafteinträge und Laufübungen sind über Untermenüs erreichbar. |
+| [v81](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/0d9a5d29de35d5901dd3f2b636bbdbf422d8365a) | 28.12.2026 | Die iPhone-Navigation erhielt neue Symbole. Lauftabelle, Garmin-Status und privates Zielbild wurden überarbeitet. |
+| [v80](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/8e416c5a84f81381a6283a4f4e8b85ae75a8e168) | 28.12.2026 | Unterseiten lassen sich per Zurück-Geste verlassen. Jeder Reiter merkt sich die Scrollposition. |
+| [v79](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/87bc7c2892413eb586c6c9890a25996c99c1cbc7) | 28.12.2026 | Historie und Einstellungen merken sich das zuletzt geöffnete Untermenü. |
+| [v78](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/dbe96da2e791fcb853056ee3ff31110d3c6a1e9f) | 28.12.2026 | Samstag kann als Ersatztermin dienen. Garmin-Status, aktuelle Laufanalyse und Laufplan wurden zusammengeführt. |
+| [v77](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/eb32a76031ff4c0fb2dd2f67b6b1789a7a806856) | 28.12.2026 | Kraft und Laufen wechseln sich ab. Samstage bleiben regulär frei. Abgesagte Termine verschwinden aus dem Kalender. |
+| [v76](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/89df09ddecf52f7784449bab76650ffbdec97191) | 28.12.2026 | Die Mac-Übertragung hat eine eigene Übersicht. Der Status des Push-Plans und ein lokaler Mitteilungstest sind verfügbar. |
+| [v75](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/11737285db0a944f0f833b16f05a9ef1d5a0c817) | 28.12.2026 | Neues Systemdesign mit Übungsfotos, Infodialogen und aufklappbaren Laufbereichen. |
+| [v74](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/eb7265a2a8d826ca3764c102d89feb21177690b2) | 28.12.2026 | Der Mac gleicht acht Wochen ab, behält Übertragungsaufträge und zeigt Gründe für ausstehende Garmin-Synchronisierungen. |
+| [v73](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/589146e79f1d18d40455e27e010753937a7e2564) | 28.12.2026 | Lauftrainings lassen sich über eine lokale Verbindung zu Garmin einplanen. |
+| [v72](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/8408a5adcff99e20d7254cba5a04f08dc80942c0) | 28.12.2026 | Neue Bestwerte erscheinen sofort. Kalender nach Absagen, lokales Zielbild, Jahreswechsel und Sicherungshinweis wurden überarbeitet. |
+| [v71](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/5e656347c81b46acc39529c72ede9e991d370228) | 28.12.2026 | Das iPhone-Layout und die Meilensteine wurden angepasst. Krafttraining funktioniert ohne Import. Cloud und Erinnerungskalender wurden überarbeitet. |
+| [v70](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/ff89f65a404cc65225fdc0923352c38092f7f49c) | 28.12.2026 | Die Übersicht enthält den Kraftplan 2027 und den Halbmarathon am Schliersee am 8. Mai. FIT-Trainings und Laufanalyse kamen hinzu. |
+| [v69](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/a5e2a9329e152dfdfffab5a790ae26ed825014d9) | 19.12.2026 | Die Intervallanalyse verwendet für Pace und Herzfrequenz die tatsächlichen Rundengrenzen der FIT-Datei. |
+| [v68](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/563f3b80f699bc665a74f6da5a6e80145e358b00) | 18.12.2026 | Der Garmin-Synchronisierungsstatus ist von den FIT-Details einzelner Aktivitäten getrennt. Bereits importierte Runden bleiben erhalten. |
+| [v67](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/563fca5207172a9f36060f972e92f338139a0def) | 07.12.2026 | Distanzabweichungen haben ein Vorzeichen. Farbige Pace-Diagramme und eine detailliertere Pulsanalyse erleichtern den Vergleich. |
+| [v66](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/50bee97e2386d535349acd37de5c118510de814c) | 06.12.2026 | Ein lokaler Trainingsbericht lässt sich für ein manuelles Coaching mit ChatGPT erstellen. |
+| [v65](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/04a44929367cd3051acf5c8e586dc1b4484d9ae3) | 06.12.2026 | Garmin-FIT-Details, private Speicherung und regelbasierte Auswertung von Distanzzielen kamen hinzu. |
+| [v64](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/c10333d3e350f7226789aa9558d3172c455350a9) | 06.12.2026 | Laufeinheiten bestehen aus Streckenabschnitten mit eigenen Zielvorgaben. |
+| [v63](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/2a5203bb95cfa2d82ab265ef923eb6e10ad2c033) | 06.12.2026 | Mehr Innenabstand und flexible Zeilenumbrüche verbessern den Fotodialog auf kleinen Bildschirmen. |
+| [v62](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/9d132b89cf9d196bbd12af963f5b7a17a259f531) | 06.12.2026 | Kleine Vorschaubilder und eine eigene Schaltfläche zum Vergrößern ergänzen die Dehnübungen. |
+| [v61](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/cabd3e3bc72ce0f70648e28042bc71092795b6b6) | 06.12.2026 | Zehn Dehnübungen erhielten Fotoreferenzen mit Großansicht und Quellenangaben. |
+| [v60](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/6d75a5e36f1e17df300909bbb1521ab6d91dbc93) | 06.12.2026 | Laufen und Dehnen lassen sich gemeinsam abschließen. Für Erholungstage gibt es eine eigene Ansicht. |
+| [v59](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/ccf9143e68fbebf740e0f73ca9534a03c8f9427d) | 06.12.2026 | Beim Verschieben bleibt der Trainingsfortschritt erhalten. Die gemeinsame Trainingsansicht startet zuverlässiger. |
+| [v58](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/28ca7f939c9c54ae40fd7c2359de17e9879a4a08) | 06.12.2026 | Kraft und Stabilität bilden eine geplante Einheit mit gemeinsamem Abschluss. |
+| [v57](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/538f737fadc11fb164531a3711b4947e41129c12) | 05.12.2026 | Die Anmeldung bietet eine Passwortwiederherstellung und deutschsprachige Rückmeldungen. |
+| [v56](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4d591dc89482b7bbbe886f6c2df3f54411b53eab) | 05.12.2026 | Garmin-Läufe lassen sich importieren, in der Historie ansehen und nach Bestätigung einem Training zuordnen. |
+| [v55](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/bed002e4445227cd0f97eedf9421efc85ca2105a) | 05.12.2026 | Private, versionierte Cloud-Sicherungen über Supabase unterstützen die Synchronisierung mit Konfliktprüfung. |
+| [v54](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/0a57b562da894e2e3292eb1bb2a45ec6b696c404) | 04.12.2026 | Ältere Sicherungen lassen sich getrennt vom aktuellen Datenstand wiederherstellen. Nicht zugeordnete Sicherungen werden geschützt. |
+| [v53](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/b3ff44f1efbdb350a417b910f46159e709b1dd9a) | 04.12.2026 | Automatische tägliche Sicherungen auf dem Gerät, Wiederherstellung und wöchentliche Erinnerungen an externe Sicherungen kamen hinzu. |
+| [v52](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/2f4aae3075e51e2749cd99a883490348f65eac19) | 04.12.2026 | Die Dehnroutine umfasst zehn Übungen und speichert Teilergebnisse. Ältere Routinen bleiben erhalten. |
+| [v51](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/237cd71c00b2a920c20080f2214d8b1c0e63d5a2) | 04.12.2026 | Die Uhrzeitfelder für Erinnerungen bleiben in Safari auf dem iPhone innerhalb ihrer Karten. |
+| [v50](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/9977bb6bb69a4f408404069b046a8efe65302bc8) | 04.12.2026 | Einheiten lassen sich flexibler verschieben und durch andere Termine ersetzen. Der Kalender bietet Bedienelemente für Krafttraining. |
+| [v49](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/98ba04b7e2b64d177a7e0c921478953b58a7a5ff) | 04.12.2026 | Beim Verschieben schließt sich zuerst der Historien-Dialog. So blockieren sich die beiden Fenster nicht mehr. |
+| [v48](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/b9b61264ad5fb5d26516287ceb2a267d104e38a0) | 04.12.2026 | Das Öffnen des Verschiebedialogs unter iOS wurde korrigiert. Hinweise und Offline-Cache wurden aktualisiert. |
+
 ## Funktionen
 - Startwert: 80 Liegestütze + 70 Sekunden Plank
 - Ziel: 356 Liegestütze/Tag + 3:00 Min Plank am 31.12.2026
