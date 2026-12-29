@@ -11,6 +11,11 @@
  };
  const icon=k=>'<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">'+shapes[k]+'</svg>';
  document.querySelectorAll("[data-page-target]").forEach(b=>{b.querySelector(".nav-icon").innerHTML=icon(b.dataset.pageTarget);});
+ // Store the tab symbol on the card so it survives a change of training year.
+ for(const sport of ["strength","running"]){
+   const svg=icon(sport).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+   $("#page-"+sport+" .season-goal").style.setProperty("--goal-icon",'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+ }
  function theme(){
    const dark=document.documentElement.dataset.theme==="dark";
    $("#themeBtn").innerHTML=icon(dark?"sun":"moon");
@@ -29,7 +34,7 @@
      $(titleId).textContent=title;
      body.replaceChildren(...content);
      if(!dialog.open)dialog.showModal();
-     body.scrollTop=0;close.focus({preventScroll:true});
+     body.scrollTop=0;
    };
  }
  const present=popup("#guide","#guideTitle","#guideBody","#guideClose");

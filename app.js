@@ -1875,7 +1875,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=86", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=88", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2864,7 +2864,7 @@ document.querySelector("#saveReminderTimesBtn")?.addEventListener("click",async(
   updateReminderSummary(prefs);
   if(oneSignalInstance){
     const ok=await syncReminderPrefsToOneSignal(oneSignalInstance,prefs);
-    setPushStatus(ok?"Zeitplan gespeichert. Prüfe unten, ob das Gerät für Push registriert ist.":"Zeiten lokal gespeichert; OneSignal-Synchronisierung ist fehlgeschlagen.",!ok);
+    setPushStatus(ok?"Erinnerungszeiten gespeichert.":"Zeiten lokal gespeichert; OneSignal-Synchronisierung ist fehlgeschlagen.",!ok);
   }else{
     setPushStatus("Erinnerungszeiten lokal gespeichert. Nach Push-Aktivierung werden sie mit OneSignal synchronisiert.");
   }

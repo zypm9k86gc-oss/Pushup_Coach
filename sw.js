@@ -1,15 +1,15 @@
-const CACHE = "super-paul-v87";
+const CACHE = "super-paul-v88";
 const CORE = [
   "./",
   "./navigation.js?v=87",
-  "./interface.js?v=86",
+  "./interface.js?v=88",
   "./photos.js?v=84",
-  "./system.css?v=87",
+  "./system.css?v=88",
   "./personal.js?v=84",
   "./season.js?v=84",
   "./push-config.js?v=84",
   "./styles.css?v=84",
-  "./app.js?v=86",
+  "./app.js?v=88",
   "./coach.js?v=84",
   "./cloud.js?v=86",
   "./coach-report.js?v=84",
