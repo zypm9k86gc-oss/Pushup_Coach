@@ -299,6 +299,35 @@ function calendarRenderDayDetails(events){
   }).join("")+'</div>';
   box.innerHTML=html;
 }
+// Keep the full name for assistive technology and shorten only the monthly list.
+const cancellationLabels = new Map([
+  ["Lockerer Lauf vor dem 5-km-Test","Locker vor 5-km-Test"],
+  ["Entlastung mit kurzen Intervallen","Kurze Intervalle"],
+  ["Längere Schwellenblöcke","Schwellenblöcke"],
+  ["Bestandsaufnahme (5 km)","5-km-Test"],
+  ["Bestandsaufnahme · 5 km","5-km-Test"],
+  ["Locker vor dem letzten Test","Locker vor Test"],
+  ["Schliersee-Halbmarathon","Halbmarathon"],
+  ["Halbmarathon-Wettkampf","Halbmarathon"],
+  ["800-Meter-Intervalle","800-m-Intervalle"]
+]);
+function cancellationRow(e){
+  const row=document.createElement("div"),date=document.createElement("time");
+  const title=document.createElement("strong"),undo=document.createElement("button");
+  const name=e.title.replace(/(?: ·)? abgesagt$/,"");
+  row.className="cancelled-session";
+  date.dateTime=e.date;
+  date.textContent=e.date.slice(8,10)+"."+e.date.slice(5,7)+".";
+  date.setAttribute("aria-label",fmtDateDE(e.date));
+  title.textContent=cancellationLabels.get(name)||name;
+  title.title=name;
+  undo.type="button";
+  undo.textContent="Rückgängig";
+  undo.setAttribute("aria-label","Rückgängig – Absage für "+name+" am "+fmtDateDE(e.date));
+  Object.assign(undo.dataset,{sessionAction:"undo",sessionType:e.category,sessionKey:e.undoKey});
+  row.append(date,title,undo);
+  return row;
+}
 function renderCalendar(){
   const grid=document.querySelector("#calendarGrid"),title=document.querySelector("#calendarMonthTitle");
   if(!grid||!title)return;
@@ -309,9 +338,7 @@ function renderCalendar(){
   const history=document.querySelector("#calendarChanges");
   if(history){
     history.hidden=!changes.length;
-    document.querySelector("#calendarChangesList").innerHTML=changes.map(e=>
-      '<div class="calendar-next-row"><span>'+formatRunShortDate(e.date)+'</span><strong>'+e.title+'</strong><button class="text-button" type="button" data-session-action="undo" data-session-type="'+e.category+'" data-session-key="'+e.undoKey+'">Rückgängig</button></div>'
-    ).join("");
+    document.querySelector("#calendarChangesList").replaceChildren(...changes.map(cancellationRow));
   }
   all.forEach(function(e){(byDate[e.date]=byDate[e.date]||[]).push(e);});
   const p=calendarMonthKey.split("-").map(Number),first=new Date(p[0],p[1]-1,1,12),offset=(first.getDay()+6)%7,start=new Date(first);
@@ -1875,7 +1902,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=88", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=89", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {

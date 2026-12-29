@@ -493,3 +493,34 @@ html body dialog :is(#exerciseClose,#guideClose,#sessionActionClose,#closeEditRe
  margin-top:16px;border-top:1px solid var(--border);padding-top:8px
 }
 #exerciseTitle:focus,#guideTitle:focus{outline:none}
+
+
+/* v89: leave Safari's normal viewport unchanged. */
+@media (orientation:portrait){
+ html.iphone-installed body .app.sp-deep{
+  --safeTop:max(58px,calc(env(safe-area-inset-top,0px) + 11px))
+ }
+}
+html.iphone-installed body #subBar,
+html.iphone-installed body #subBack{
+ background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;
+ filter:none;opacity:1;transition:none;animation:none
+}
+html.iphone-installed body #subBack{
+ background:var(--card);box-shadow:none;border:1px solid var(--border)
+}
+html.iphone-installed body #subBack:active{background:var(--wash)}
+#calendarChangesList .cancelled-session{
+ display:grid;grid-template-columns:5ch minmax(0,1fr) max-content;gap:10px;
+ align-items:center;min-height:54px;font-size:14px;line-height:1.28;white-space:nowrap
+}
+.cancelled-session+.cancelled-session{border-top:1px solid var(--border)}
+.cancelled-session time{color:var(--muted);font-variant-numeric:tabular-nums}
+.cancelled-session strong{font-weight:550;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body .app .cancelled-session button{
+ color:var(--accent);background:none;width:auto;min-width:44px;min-height:44px;
+ font-size:inherit;font-weight:550;padding:0;white-space:nowrap;letter-spacing:-.02em
+}
+@media(max-width:365px){
+ #calendarChangesList .cancelled-session{font-size:12px;gap:5px}
+}
