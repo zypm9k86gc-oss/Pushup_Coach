@@ -19,7 +19,7 @@
 <title>Super Paul</title>
 <script src="push-config.js?v=84"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=84"/>
+<link rel="stylesheet" href="system.css?v=85"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -33,13 +33,13 @@
 <h1 id="subTitle" tabindex="-1" hidden></h1>
 <nav class="page-switcher" aria-label="Hauptnavigation">
   <button class="page-switcher-btn active" type="button" data-page-target="overview" aria-controls="page-overview" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span>Übersicht</span></button>
-  <button class="page-switcher-btn" type="button" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft &amp; Stabilität</span></button>
+  <button class="page-switcher-btn" type="button" aria-label="Kraft &amp; Stabilität" data-page-target="strength" aria-controls="page-strength" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏋️</span><span>Kraft</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="running" aria-controls="page-running" aria-pressed="false"><span class="nav-icon" aria-hidden="true">🏃</span><span>Laufen</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="history" aria-controls="page-history" aria-pressed="false"><span class="nav-icon" aria-hidden="true">▤</span><span>Historie</span></button>
   <button class="page-switcher-btn" type="button" data-page-target="settings" aria-controls="page-settings" aria-pressed="false"><span class="nav-icon" aria-hidden="true">⚙︎</span><span>Einstellungen</span></button>
 </nav>
 <section class="page-view" data-page="overview" id="page-overview">
-<div class="page-heading"><h1>Übersicht</h1><p>Wähle einen Kalendertag, um eine Einheit zu öffnen, zu verschieben oder abzusagen.</p></div><section class="card plan-control-card">
+<div class="page-heading"><h1>Übersicht</h1><p>Tippe auf einen Tag, um Einheiten zu öffnen, zu verschieben oder abzusagen.</p></div><section class="card plan-control-card">
 <div class="row plan-control-row">
 <div>
 <div class="label">Trainingsplan</div>
@@ -58,7 +58,7 @@
 <details id="calendarChanges" hidden><summary>Absagen in diesem Monat</summary><div id="calendarChangesList"></div></details>
 </section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v84 · <time datetime="2026-12-28">28.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v85 · <time datetime="2026-12-29">29.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo" id="photoPage"><summary>Ziel &amp; Trainingsbereiche</summary>
@@ -220,7 +220,7 @@
 <section class="page-view" data-page="history" hidden="" id="page-history"><div class="page-heading">
 
 <h1>Historie</h1>
-<p>Gesamtleistung, Kontrollpunkte und Wochenentwicklung.</p>
+
 </div>
 <section class="card history-overdue-card"><details class="fold" id="overdueFold"><summary>Offene Einheiten zum Nachholen</summary><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></details></section>
 <h2>Kraft &amp; Stabilität</h2>
@@ -283,7 +283,7 @@
 </details></section>
 </section><section class="page-view" data-page="settings" hidden id="page-settings"><div class="page-heading">
 <h1>Einstellungen</h1>
-<p>Erinnerungen, Push-Einstellungen und Datensicherung.</p>
+
 </div>
 <h2>Mitteilungen</h2>
 <section class="card reminder-card"><details class="fold" id="reminderFold"><summary>Trainingserinnerungen</summary>
@@ -356,7 +356,7 @@
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
 </details></section>
 <div aria-live="polite" class="backup-status" id="backupStatus"></div>
-<footer class="release">SuperPaul v84 · <time datetime="2026-12-28">28.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
+<footer class="release">SuperPaul v85 · <time datetime="2026-12-29">29.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
 <div class="edit-dialog-head">
 <div>
