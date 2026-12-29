@@ -6,6 +6,7 @@ Die neuesten Änderungen stehen oben. Die Versionsnummer verlinkt den jeweiligen
 
 | Version | Datum | Änderungen |
 | --- | --- | --- |
+| [v90](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/16310802c6d5dca6be2dd6226a9aa6d4b0a315c0) | 29.12.2026 | Auf Unterseiten steht die Kategorie mittig in einer abgerundeten Kapsel. In der installierten iPhone-App sitzt der Zurück-Pfeil im Hochformat weitere 3 Pixel tiefer. |
 | [v89](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/56d38d1ab782735d5e24fc93eee0c6c61f8f6630) | 29.12.2026 | Der Zurück-Pfeil in der installierten iPhone-App sitzt im Hochformat tiefer. Die Kopfzeile verzichtet dort auf Weichzeichnung. Bei den Monatsabsagen stehen Datum, Kurzbezeichnung und „Rückgängig“ in einer Zeile. |
 | [v88](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/113af2e9f3a75767ab3d231f40ce3b62bb62afed) | 29.12.2026 | Der Zurück-Pfeil sitzt höher, der Kopfbereich hat keinen Verlauf mehr. Die kleineren Schließen-Symbole behalten ihre Tippfläche. Hantel und Läufer aus der Navigation erscheinen als Wasserzeichen auf den Zielkarten. Die Bestätigung für Trainingserinnerungen ist kürzer. Eine Linie trennt die Monatsabsagen vom Tagestraining. |
 | [v87](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/2ebba08598d5fd9795058dc31cf8d6561f4f1c4a) | 29.12.2026 | Das neue SP-Monogramm in Korallrot und Blau ersetzt die Aktivitätsringe in der Kopfzeile und das Wappen auf dem Home-Bildschirm. Browser- und Offline-Symbole wurden ebenfalls aktualisiert. |
