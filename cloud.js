@@ -275,29 +275,23 @@ function macView(rows,local,problem){
  const failed=!!(info?.reason&&info.reason!=="working");
  return {title,reason,stats,ready:!reason,pending,failed};
 }
-function syncState(view,importMeta,loading,checking){
- if(loading||checking)return "pending";
- if(view.failed)return "error";
- if(view.pending)return "pending";
- // Imports and scheduled exports are independent. An import warning stays
- // on its own row even when the eight-week plan is fully confirmed.
- if(view.ready)return "ready";
- if(view.unpaired&&importMeta.lastSuccess&&!importMeta.failed)return "ready";
- return "error";
-}
 function renderConnection(){
- const badge=el("syncBadge");
- if(!badge)return;
- const send=el("sendStatus").dataset;
+ const send=el("sendStatus").dataset.phase;
  const m=garminMeta();
- const phase=syncState({failed:send.phase==="error",pending:send.phase==="pending",ready:send.phase==="ready",unpaired:send.phase==="unpaired"},m,garminBusy,send.phase==="checking");
- const [symbol,label]={ready:["✓",send.phase==="unpaired"?"Import synchronisiert":"Trainingsplan synchronisiert"],pending:["⏳","Synchronisation ausstehend"],error:["✕","Nicht synchronisiert"]}[phase];
- badge.dataset.phase=phase;
- badge.textContent=symbol;
- badge.title=label;
- badge.setAttribute("aria-label",label);
- const warning=el("importWarning");
- if(warning)warning.hidden=garminBusy||!m.failed||Number(m.lastAttempt)<=Date.parse(m.lastSuccess);
+ function show(id,phase,symbol,label){
+   const badge=el(id);
+   badge.dataset.phase=phase;
+   badge.textContent=symbol;
+   badge.title=label;
+   badge.setAttribute("aria-label",label);
+ }
+ if(send==="ready")show("syncBadge","ready","✓","Trainingsplan synchronisiert");
+ else if(send==="pending"||send==="checking")show("syncBadge","pending","⏳","Synchronisation ausstehend");
+ else show("syncBadge","error","✕","Nicht synchronisiert");
+ if(garminBusy)show("importBadge","pending","⏳","Abruf läuft");
+ else if(m.failed&&(!m.lastSuccess||Number(m.lastAttempt)>Date.parse(m.lastSuccess)))show("importBadge","warning","!","Letzter Abruf fehlgeschlagen");
+ else if(m.lastSuccess)show("importBadge","ready","✓","Letzter Abruf erfolgreich");
+ else show("importBadge","idle","–","Noch kein Abruf");
 }
 function exportSelection(){
  const owner=session?.user.id||meta().owner;

@@ -19,7 +19,7 @@
 <title>Super Paul</title>
 <script src="push-config.js?v=84"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=85"/>
+<link rel="stylesheet" href="system.css?v=86"/>
 </head>
 <body>
 <main class="app"><header class="app-topbar">
@@ -28,7 +28,7 @@
 <button aria-label="Darstellung wechseln" class="iconbtn" id="themeBtn">◐</button>
 </header>
 <header id="subBar" hidden>
-<button type="button" id="subBack"><svg aria-hidden="true" width="15" height="23" viewBox="0 0 15 23" fill="none"><path d="M12 2 3 11.5 12 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button>
+<button type="button" id="subBack" aria-label="Zurück"><svg aria-hidden="true" width="15" height="23" viewBox="0 0 15 23" fill="none"><path d="M12 2 3 11.5 12 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <span id="subParent"></span></header>
 <h1 id="subTitle" tabindex="-1" hidden></h1>
 <nav class="page-switcher" aria-label="Hauptnavigation">
@@ -53,12 +53,13 @@
 </div>
 </section><section class="card calendar-card">
   <div class="calendar-monthbar"><button type="button" class="calendar-month-button" data-calendar-shift="-1" aria-label="Vorheriger Monat">‹</button><strong id="calendarMonthTitle">November 2026</strong><button type="button" class="calendar-month-button" data-calendar-shift="1" aria-label="Nächster Monat">›</button></div>
-  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft &amp; Stabilität</span><span><i class="calendar-dot calendar-dot-run"></i>Laufen &amp; Dehnen</span><span><i class="calendar-dot calendar-dot-benchmark"></i>Bestandsaufnahme</span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
+  <div class="calendar-legend"><span><i class="calendar-dot calendar-dot-strength"></i>Kraft<span class="sr-only"> &amp; Stabilität</span></span><span><i class="calendar-dot calendar-dot-run"></i>Laufen<span class="sr-only"> &amp; Dehnen</span></span><span><i class="calendar-dot calendar-dot-benchmark"></i>Test<span class="sr-only"> (Bestandsaufnahme)</span></span><span><i class="calendar-dot calendar-dot-done"></i>Erledigt</span></div>
   <div id="calendarGrid" class="calendar-grid" aria-label="Trainingskalender"></div><div id="calendarDayDetails" class="calendar-day-details"></div>
 <details id="calendarChanges" hidden><summary>Absagen in diesem Monat</summary><div id="calendarChangesList"></div></details>
 </section>
+<section class="card history-overdue-card"><details class="fold" id="overdueFold"><summary>Offene Einheiten zum Nachholen</summary><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></details></section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v85 · <time datetime="2026-12-29">29.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v86 · <time datetime="2026-12-29">29.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo" id="photoPage"><summary>Ziel &amp; Trainingsbereiche</summary>
@@ -92,7 +93,7 @@
 <div class="percent" id="goalPlankPercent">23%</div>
 </div>
 <progress id="goalPlankProgress" max="180" value="70"></progress>
-</section></div><div class="section-title"><h2>Offenes Training</h2><button id="allMoves" type="button">Übungen</button></div><section class="card due-card">
+</section></div><div class="section-title"><h2>Offenes Training</h2><button id="allMoves" type="button">Übungen</button></div><details class="library-page" id="movesPage" data-trigger="allMoves"><summary>Übungen</summary></details><section class="card due-card">
 <div class="label">Gemeinsame Einheit · Kraft &amp; Stabilität</div>
 <div class="program" id="todayProgram"></div><div id="strengthSessionActions"></div>
 </section><section class="card training-battery-card" id="trainingPanel">
@@ -191,7 +192,7 @@
 <p class="entry-note">Die Grenzwerte sind auf ganze bpm gerundet und überschneiden sich nicht; ein Grenzwert zählt jeweils zur höheren Zone.</p>
 <p class="entry-note" id="runningPaceGuidance"><strong>Vorläufige Tempobereiche:</strong> Schwelle 5:25–5:40 min/km · 10-km-/VO₂-Intervalle 5:00–5:15 min/km · kurze Steigerungen 4:45–5:05 min/km. Einlaufen und Trabpausen in HF-Zone 1–2.</p></section>
 <section class="card running-stats-card"><div id="runningStats" class="running-stats"></div></section>
-</details><div class="section-title"><h2>Offenes Training</h2><button class="text-button" id="allRuns" type="button">Übungen</button></div><section class="card run-session-card"><div id="runningTodayCard"></div></section>
+</details><div class="section-title"><h2>Offenes Training</h2><button class="text-button" id="allRuns" type="button">Übungen</button></div><details class="library-page" id="runsPage" data-trigger="allRuns"><summary>Übungen</summary></details><section class="card run-session-card"><div id="runningTodayCard"></div></section>
 <h2>Daten erfassen</h2>
 <section class="card season-form mac-sync"><details class="fold" id="toGarmin"><summary>An Garmin senden<span class="send-state">Status<span id="syncBadge" role="status" aria-live="polite" aria-label="Status wird geprüft">⏳</span></span></summary>
 <div class="entry-heading">Garmin Connect · Venu 3</div>
@@ -204,8 +205,8 @@
 <p class="entry-note">Automatisch um 18 Uhr und 5 Minuten nach der Mac-Anmeldung. Für sofortigen Abgleich „SuperPaul Sync“ am Mac öffnen. <a href="https://github.com/zypm9k86gc-oss/Pushup_Coach/tree/main/garmin" target="_blank" rel="noopener">Mac einrichten ↗</a></p>
 <details id="singleExport"><summary>Einzellauf &amp; FIT-Datei</summary><select aria-label="Lauftraining" id="exportRun"></select><p id="stepsPreview"></p>
 <button type="button" class="primary wide" id="sendGarmin">Einzellauf vormerken</button>
-<button class="secondary-button wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details></details></section>
-<section class="card garmin-card"><details class="fold" id="fold-garmin-card"><summary>Aus Garmin importieren<span id="importWarning" hidden aria-label="Letzter Abruf fehlgeschlagen"></span></summary><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p></details></section>
+<button class="secondary-button wide" id="exportFit">FIT-Training speichern</button><p>Für USB am Computer die Datei in GARMIN/NewFiles kopieren, sofern der Ordner verfügbar ist. Uhr auswerfen und unter Laufen › Trainings prüfen. Alternativ die Schritte in Garmin Connect als Lauftraining anlegen und an die Uhr senden.</p></details><section class="status-key"><h3>Statussymbole</h3><div><span class="phase" data-phase="ready">✓</span>Trainingsplan synchronisiert</div><div><span class="phase" data-phase="pending">⏳</span>Prüfung oder Übertragung ausstehend</div><div><span class="phase" data-phase="error">✕</span>Nicht verbunden oder nicht synchronisiert</div></section></details></section>
+<section class="card garmin-card"><details class="fold" id="fold-garmin-card"><summary>Aus Garmin importieren<span class="send-state">Status<span id="importBadge" role="status" aria-label="Noch kein Abruf">–</span></span></summary><p class="entry-note">Importiert die letzten bis zu 50 Läufe aus Garmin Connect. Die Zuordnung zum Trainingsplan wird von dir bestätigt. Der Laufcoach vergleicht Soll und Ist. Runden und Messreihen werden aus der FIT-Datei importiert, sofern verfügbar.</p><button class="primary wide" type="button" id="garminSync">Garmin-Läufe synchronisieren</button><label class="garmin-auto"><input type="checkbox" id="garminAuto"> Automatischer Abruf bei App-Nutzung</label><p class="entry-note" id="garminStatus" role="status">Garmin-Verbindung noch nicht geprüft.</p><p class="entry-note" id="garminLastSuccess">Letzter erfolgreicher Garmin-Abruf: noch nicht erfasst</p><section class="status-key"><h3>Statussymbole</h3><div><span class="phase" data-phase="ready">✓</span>Letzter Abruf erfolgreich</div><div><span class="phase" data-phase="pending">⏳</span>Abruf läuft</div><div><span class="phase" data-phase="warning">!</span>Letzter Abruf fehlgeschlagen</div><div><span class="phase" data-phase="idle">–</span>Noch kein Abruf</div></section></details></section>
 <section class="card season-form"><details class="fold" id="manualFold"><summary>Manueller Eintrag</summary><form id="manualRun"><select id="runChoice" aria-label="Offener Lauf"></select><label>Distanz in km<input id="runKm" required type="number" step="0.001" min="0.001" max="500"></label><label>Timerzeit<input id="runTime" required placeholder="mm:ss oder h:mm:ss"></label><button class="primary wide">Lauf speichern</button></form></details></section>
 <h2>Analyse</h2>
 <section class="card latest-run"><div class="entry-heading">Letzter Lauf</div><div id="recentAnalysis"></div></section>
@@ -222,7 +223,7 @@
 <h1>Historie</h1>
 
 </div>
-<section class="card history-overdue-card"><details class="fold" id="overdueFold"><summary>Offene Einheiten zum Nachholen</summary><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></details></section>
+
 <h2>Kraft &amp; Stabilität</h2>
 <section class="card "><details class="fold" id="strengthHistoryFold"><summary>Trainingstage</summary>
 <div class="history-help">Pro Tag werden Liegestütze, Plank und Stabilitätsübungen gemeinsam dargestellt und können zusammen bearbeitet werden.</div>
@@ -328,7 +329,7 @@
 <h2>Datensicherheit</h2>
 <section class="card backup-card" id="dataSecurityCard"><details class="fold" id="cloudFold"><summary>Cloud-Sicherung · Supabase</summary>
 <p class="entry-note">Melde dich auf iPhone und Mac mit demselben Konto an. Trainingsstände werden bei Verbindung automatisch synchronisiert. Die App bleibt offline nutzbar.</p>
-<dl class="backup-metadata"><dt>Konto</dt><dd id="cloudAccount">–</dd><dt>Letzter Cloud-Abgleich</dt><dd id="cloudLastSync">–</dd><dt>Cloud-Version</dt><dd id="cloudRevision">–</dd></dl>
+<dl class="backup-metadata"><dt>Konto</dt><dd id="cloudAccount">–</dd><dt>Cloud-Abgleich</dt><dd id="cloudLastSync">–</dd><dt>Cloud-Version</dt><dd id="cloudRevision">–</dd></dl>
 <form id="cloudAuthForm" class="cloud-auth"><label for="cloudEmail">E-Mail</label><input id="cloudEmail" type="email" autocapitalize="none" spellcheck="false" autocomplete="username" required><label for="cloudPassword">Passwort</label><input id="cloudPassword" type="password" autocomplete="current-password" required><div class="backup-actions"><button class="primary" type="submit" id="cloudLogin">Anmelden</button><button type="button" class="secondary-button" id="cloudRegister">Konto erstellen</button></div><button type="button" class="secondary-button wide" id="cloudForgotPassword">Passwort vergessen</button></form>
 <form id="cloudRecoveryForm" class="cloud-auth" hidden><div class="entry-heading">Neues Passwort festlegen</div><label for="cloudNewPassword">Neues Passwort</label><input id="cloudNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="cloudNewPasswordConfirm">Passwort wiederholen</label><input id="cloudNewPasswordConfirm" type="password" minlength="8" autocomplete="new-password" required><button type="submit" class="primary wide" id="cloudUpdatePassword">Neues Passwort speichern</button><button type="button" class="secondary-button wide" id="cloudCancelRecovery">Abbrechen / neuen Link anfordern</button></form>
 <div id="cloudSignedIn" hidden><div class="backup-actions"><button type="button" class="primary" id="cloudSyncNow">Jetzt synchronisieren</button><button type="button" class="secondary-button" id="cloudSignOut">Abmelden</button></div>
@@ -337,7 +338,7 @@
 </details></section>
 <section class="card backup-card"><details class="fold" id="automaticFold"><summary>Automatische lokale Sicherung</summary>
 <p class="entry-note">Trainingsdaten werden bei Änderungen sofort gespeichert. Super Paul hält bei App-Nutzung bis zu 30 Kalendertage lokaler Tagesbackups vor.</p>
-<dl class="backup-metadata"><dt>Letzte Speicherung</dt><dd id="backupLastSaved">–</dd><dt>Letztes Tagesbackup</dt><dd id="backupLastAutomatic">–</dd><dt>Speicherschutz</dt><dd id="backupPersistence">–</dd><dt>Externe Sicherung bestätigt</dt><dd id="backupLastExternal">–</dd></dl>
+<dl class="backup-metadata"><dt>Letzte Speicherung</dt><dd id="backupLastSaved">–</dd><dt>Tagesbackup</dt><dd id="backupLastAutomatic">–</dd><dt>Speicherschutz</dt><dd id="backupPersistence">–</dd><dt>Extern bestätigt</dt><dd id="backupLastExternal">–</dd></dl>
 <p id="backupAutomaticError" class="backup-status error" role="alert" hidden></p>
 <button type="button" class="secondary-button wide" id="requestPersistentStorageBtn">Dauerhaften Speicher anfragen</button>
 </details></section>
@@ -356,7 +357,7 @@
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
 </details></section>
 <div aria-live="polite" class="backup-status" id="backupStatus"></div>
-<footer class="release">SuperPaul v85 · <time datetime="2026-12-29">29.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
+<footer class="release">SuperPaul v86 · <time datetime="2026-12-29">29.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
 <div class="edit-dialog-head">
 <div>
@@ -418,13 +419,13 @@
   <div class="edit-dialog-actions"><button class="secondary-button" type="button" id="sessionActionCloseSecondary">Zurück</button><button class="primary" type="button" id="sessionActionConfirm">Speichern</button></div>
 </dialog>
 
-<dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><header><h2 id="exerciseTitle"></h2><button type="button" aria-label="Übung schließen" id="exerciseClose">×</button></header><div id="exerciseBody"></div></dialog>
+<dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><header><h2 id="exerciseTitle"></h2><button type="button" aria-label="Übung schließen" id="exerciseClose"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button></header><div id="exerciseBody"></div></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle"></h2><button type="button" aria-label="Schließen" id="guideClose">×</button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=84"></script><script src="season.js?v=84"></script><script src="app.js?v=84"></script>
+<script src="personal.js?v=84"></script><script src="season.js?v=84"></script><script src="app.js?v=86"></script>
 <script src="coach.js?v=84"></script>
-<script src="cloud.js?v=84"></script>
+<script src="cloud.js?v=86"></script>
 <script src="coach-report.js?v=84"></script>
-<script src="photos.js?v=84"></script><script src="interface.js?v=84"></script>
+<script src="photos.js?v=84"></script><script src="interface.js?v=86"></script>
 <script>
 (function(){
   const validPages=["overview","strength","running","history","settings"];
@@ -466,6 +467,6 @@
   window.activateSuperPaulPage=activateSuperPaulPage;
 })();
 </script>
-<script src="navigation.js?v=84"></script>
+<script src="navigation.js?v=86"></script>
 </body>
 </html>

@@ -46,7 +46,6 @@ html[data-theme] body .app .page-switcher-btn.active{color:var(--accent);backgro
 .app .nav-icon svg{display:block;width:23px;height:23px}
 @media(min-width:700px){html[data-theme] body .app .page-switcher{width:610px;bottom:18px}.app .page-switcher-btn span:last-child{min-height:1.2em}}
 @media(max-width:355px){html[data-theme] body .app .page-switcher{width:calc(100% - 6px);padding:3px}html[data-theme] body .app .page-switcher-btn{font-size:8.6px}}
-@media(max-height:500px) and (orientation:landscape){html[data-theme] body .app .page-switcher{position:static;width:100%;margin-bottom:12px}}
 @media(max-width:760px){html[data-theme] body .app:has(input:not([type=checkbox],[type=radio],[type=button]):focus,textarea:focus) .page-switcher{display:none}}
 /* Calendar */
 html[data-theme] .app .plan-control-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
@@ -170,8 +169,8 @@ dialog:is(#guide,#exerciseDialog)[open]{display:flex;flex-direction:column}
 :is(#guide,#exerciseDialog) figure a{display:block;font-size:12px;text-decoration:none;padding-top:7px;overflow-wrap:anywhere}
 :is(#guide,#exerciseDialog) img{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain;background:var(--wash);border-radius:15px}
 :is(#guideBody,#exerciseBody) button{width:100%}
-#guide .move-list button{display:flex;align-items:center;justify-content:space-between;min-height:49px;gap:8px;background:none;color:var(--text);text-align:left;border-bottom:1px solid var(--border);border-radius:0;padding:9px 0}
-#guide .move-list button:after{content:"›";font-size:22px;color:var(--muted)}
+.library-page .move-list button{display:flex;align-items:center;justify-content:space-between;min-height:49px;gap:8px;background:none;color:var(--text);text-align:left;border-bottom:1px solid var(--border);border-radius:0;padding:9px 0}
+.library-page .move-list button:after{content:"›";font-size:22px;color:var(--muted)}
 body:has(#guide[open],#exerciseDialog[open]){overflow:hidden}
 .app .app-brand-logo{filter:none;flex-basis:32px}
 .app .battery-column .battery-title{text-transform:none;letter-spacing:-.02em;font-size:clamp(14px,3.8vw,16px);font-weight:620;min-height:32px}
@@ -269,8 +268,6 @@ html body main.app{overflow-x:clip}
 @container(max-width:270px){.pace-table td{font-size:12px}.pace-table td:first-child{letter-spacing:-.03em}}
 .sp-link>svg{width:31px;height:31px;padding:4px;border-radius:8px;box-shadow:inset 0 1px 1px #ffffff42,inset 0 -1px 1px #0001}
 @supports(corner-shape:squircle){.sp-link>svg{corner-shape:squircle;border-radius:36%}}
-#importWarning:not([hidden]){display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:50%;background:#ff9500;color:white;font-size:13px;font-weight:700}
-#importWarning:before{content:"!"}
 .app .page-switcher-btn.active .nav-icon svg{stroke-width:2.1}
 .app .page-switcher-btn.active:is([data-page-target="overview"],[data-page-target="strength"]) rect{fill:currentColor}
 .app .page-switcher-btn.active[data-page-target="overview"] path{stroke:var(--soft)}
@@ -288,10 +285,10 @@ html body .app .goalThumb{position:absolute;bottom:15px;right:15px;width:27%;pad
 @media(max-width:365px){.app #strengthGoal.stronger{padding:16px}.app .section-title :is(#allMoves,#allRuns){font-size:15px;padding-inline:3px}}
 .app #manualStrength .always-entry-grid{gap:16px;margin-top:12px}
 #strengthInputStatus{font-size:14px;color:var(--accent)}
-#guide .run-library h3{margin:20px 0 4px;font-size:16px;color:var(--muted)}
-#guide .run-library button{text-align:left;white-space:normal}
-#guide .run-library button span{display:grid;gap:4px;padding-block:6px}
-#guide .run-library small{font-weight:450;color:var(--muted)}
+.library-page .run-library h3{margin:20px 0 4px;font-size:16px;color:var(--muted)}
+.library-page .run-library button{text-align:left;white-space:normal}
+.library-page .run-library button span{display:grid;gap:4px;padding-block:6px}
+.library-page .run-library small{font-weight:450;color:var(--muted)}
 #exerciseDialog .run-steps{padding-left:22px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
 
 body:has(#guide[open]) #exerciseDialog::backdrop{background:rgba(0,0,0,.24);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -407,3 +404,72 @@ html[data-theme] body .app .page-switcher-btn.active{background:color-mix(in srg
 }
 @keyframes sp-present{from{opacity:0;transform:scale(.97)}}
 @keyframes sp-sheet{from{transform:translateY(100%)}}
+
+/* v86 – floating controls stay within the safe area after rotation. */
+html[data-theme] body .app .page-switcher{
+ position:fixed;inset:auto max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+ width:auto;max-width:610px;margin:0 auto;box-sizing:border-box;transform:none;
+}
+html[data-theme] body .app .page-switcher-btn{min-width:0;white-space:nowrap}
+html body .app.sp-deep{--safeTop:calc(env(safe-area-inset-top,0px) + 8px)}
+html body #subBack,html body #exerciseDialog #exerciseClose,html body #themeBtn{
+ display:grid;place-items:center;min-height:44px;width:44px;height:44px;
+ border-radius:50%;padding:0;color:var(--text);flex:none;
+}
+#subBack svg{width:13px;height:21px;margin-right:2px}
+html body #exerciseDialog #exerciseClose:focus-visible,html body #subBack:focus-visible{
+ outline:2px solid var(--text);outline-offset:2px
+}
+html body #exerciseDialog #exerciseClose:focus:not(:focus-visible),dialog#exerciseDialog:focus{outline:none}
+#subBar{background:linear-gradient(var(--bg) 10%,color-mix(in srgb,var(--bg) 85%,transparent) 70%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none;padding-bottom:10px}
+#subParent{margin-left:auto}
+html[data-theme] body .app .page-switcher,html body #subBack,html body #exerciseDialog #exerciseClose,html body #themeBtn{
+ background:var(--card);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);
+ box-shadow:inset 0 1px 1px #ffffff38,inset 0 -1px 1px #0000000c,0 3px 16px #00000018
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html[data-theme] body .app .page-switcher,html body #subBack,html body #exerciseDialog #exerciseClose,html body #themeBtn{
+  background:linear-gradient(145deg,#ffffff1a,transparent 46%,#ffffff09),color-mix(in srgb,var(--card) 76%,transparent);
+  -webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%)
+ }
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html[data-theme] body .app .page-switcher,html body #subBack,html body #exerciseDialog #exerciseClose,html body #themeBtn,#subBar{
+  background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none
+ }
+}
+@media(orientation:landscape) and (max-height:520px){
+ html[data-theme] body .app .page-switcher{padding:3px;bottom:max(4px,env(safe-area-inset-bottom))}
+ html[data-theme] body .app .page-switcher-btn{flex-direction:row;gap:5px;min-height:44px;font-size:11px}
+ html[data-theme] body .app .page-switcher-btn span:last-child{width:auto}
+ html body .app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+.app .calendar-legend{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-evenly;gap:4px;margin:10px 0 13px}
+.app .calendar-legend>span{white-space:nowrap;gap:4px;line-height:1.35;font-size:clamp(11px,3.2vw,14px)}
+.app .calendar-legend i{flex:0 0 7px;height:7px}
+.app .library-page:not(.sp-screen){display:none}
+.app .library-page .move-list button{width:100%;font-size:16px;font-weight:500;line-height:1.35}
+.app .library-page .move-list button:last-child{border:0}
+.app .library-page .run-library h3{font-size:15px;font-weight:550}
+.app .library-page p{margin:0 0 12px}
+.app .history-overdue-row{cursor:pointer}
+.app .history-overdue-row:active{opacity:.68}
+.app .history-overdue-row>.secondary-button{min-height:44px}
+.app .section-title{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
+.app #overdueFold>summary{font-size:clamp(14px,4vw,17px);font-weight:500}
+.app :is(#cloudFold,#automaticFold) .backup-metadata{display:block;background:none;font-size:clamp(12px,3.25vw,14px);margin:10px 0}
+.app .backup-pair{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:9px 0;white-space:nowrap;border-bottom:1px solid var(--border)}
+.app .backup-pair dd{min-width:0;overflow-x:auto;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.app .backup-pair:last-child{border-bottom:0}
+@media(max-width:355px){.app .backup-pair{font-size:11px;gap:4px}}
+#fold-garmin-card>summary.sp-link:after{margin-left:0}
+.app :is(#fold-garmin-card,#toGarmin)>summary.sp-link{gap:8px;line-height:1.2;font-size:clamp(14px,3.95vw,17px);overflow-wrap:normal}
+.app :is(#fold-garmin-card,#toGarmin)>summary .send-state{display:inline-flex;align-items:center;gap:5px;flex:none;margin-left:auto;color:var(--muted);font-size:13px;font-weight:400;letter-spacing:0}
+.app :is(#importBadge,#syncBadge,.phase){display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;font-size:14px;line-height:1;flex:none;color:white;font-weight:700}
+.app :is(#importBadge,#syncBadge,.phase)[data-phase=ready]{background:#148043}
+.app :is(#importBadge,#syncBadge,.phase)[data-phase=error]{background:#cc302a}
+.app :is(#importBadge,.phase)[data-phase=warning]{background:#ff9f0a;color:#392100}
+.app :is(#importBadge,.phase)[data-phase=idle]{color:var(--muted);background:var(--wash)}
+.app .status-key{margin-top:22px;border-top:1px solid var(--border);padding-top:16px}
+.app .status-key h3{margin:0 0 10px;font-size:16px}
+.app .status-key>div{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px;color:var(--muted)}

@@ -455,7 +455,7 @@ function renderRunning(){
   if(stretchCard)stretchCard.hidden=!selected;
   if(!selected){
     const next=selection.next,overdue=selection.due.length;
-    main.innerHTML='<div class="rest-card run-recovery"><div class="rest-icon">↻</div><div><div class="rest-title">'+(!selection.open.length?"Laufplan abgeschlossen":"Regenerationstag")+'</div><p>'+(finishedToday.length?"✓ Lauftraining und Dehnroutine abgeschlossen.":!selection.open.length?"Alle Laufeinheiten sind erledigt.":"Heute ist keine aktive Laufeinheit fällig.")+'</p>'+(next?'<div class="next-date">Nächster Lauf: '+fmtDateDE(next.scheduledDate)+' · '+next.title+' · '+formatRunKm(next.km)+'</div>':"")+(overdue?'<p class="entry-note">'+overdue+' ältere offene Einheit(en) kannst du in der Historie nachholen.</p>':"")+'</div></div>';
+    main.innerHTML='<div class="rest-card run-recovery"><div class="rest-icon">↻</div><div><div class="rest-title">'+(!selection.open.length?"Laufplan abgeschlossen":"Regenerationstag")+'</div><p>'+(finishedToday.length?"✓ Lauftraining und Dehnroutine abgeschlossen.":!selection.open.length?"Alle Laufeinheiten sind erledigt.":"Heute ist keine aktive Laufeinheit fällig.")+'</p>'+(next?'<div class="next-date">Nächster Lauf: '+fmtDateDE(next.scheduledDate)+' · '+next.title+' · '+formatRunKm(next.km)+'</div>':"")+(overdue?'<p class="entry-note">'+overdue+' ältere offene Einheit(en) kannst du in der Übersicht nachholen.</p>':"")+'</div></div>';
     if(stretchBox)stretchBox.replaceChildren();
   }else{
     const unit=runUnitProgress(selected.id),isDone=unit.runDone;
@@ -958,7 +958,7 @@ function fmtDateDE(key){
 const STORAGE_KEY = "pushupPlankCoach.v2";
 const BACKUP_DB_NAME="superPaul.localBackups";
 const BACKUP_META_KEY="superPaul.backupMeta.v1";
-let backupQueue=Promise.resolve(),backupDbPromise=null,backupStorageStatus="Speicherschutz wird geprüft …",backupError="",primarySaveError="",backupLoadOK=true,backupHadPrimary=false;
+let backupQueue=Promise.resolve(),backupDbPromise=null,backupStorageStatus="Wird geprüft …",backupError="",primarySaveError="",backupLoadOK=true,backupHadPrimary=false;
 
 function initialTrainingState(){return {
   todayDate: todayKey(),
@@ -1354,15 +1354,18 @@ function renderOverdueHistory(){
     (runHtml?'<div class="history-overdue-group"><strong>Laufeinheiten</strong>'+runHtml+'</div>':"");
 }
 document.addEventListener("click",function(event){
-  const strength=event.target.closest("[data-catch-up-strength]");
+  const row=event.target.closest(".history-overdue-row");
+  const strength=event.target.closest("[data-catch-up-strength]")||row?.querySelector("[data-catch-up-strength]");
   if(strength){
     if(!selectStrengthSession(strength.dataset.catchUpStrength))return;
-    save();render();setActivePage("strength");return;
+    save();setActivePage("strength");
+    document.querySelector("#page-strength .section-title").scrollIntoView({block:"start",behavior:"instant"});return;
   }
-  const run=event.target.closest("[data-catch-up-run]");
+  const run=event.target.closest("[data-catch-up-run]")||row?.querySelector("[data-catch-up-run]");
   if(run){
     state.activeRunSessionId=run.dataset.catchUpRun;
-    save();setActivePage("running");return;
+    save();setActivePage("running");
+    document.querySelector("#page-running .section-title").scrollIntoView({block:"start",behavior:"instant"});return;
   }
 });
 
@@ -1857,7 +1860,7 @@ function setActivePage(page, {scroll=true}={}){
     btn.setAttribute("aria-pressed",String(active));
   });
   try{localStorage.setItem("356Coach.activePage",next);}catch{}
-  if(next==="overview") renderCalendar();
+  if(next==="overview"){renderCalendar();renderOverdueHistory();}
   if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();}
   if(next==="running") renderRunning();
   if(next==="strength") render();
@@ -1872,7 +1875,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=84", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=86", { updateViaCache: "none" });
       await registration.update();
 
       if (registration.waiting) {
@@ -2015,12 +2018,12 @@ async function refreshBackupPanel(){
 }
 async function checkBackupPersistence(request=false){
   const storage=navigator.storage;
-  if(!storage||typeof storage.persisted!=="function"){backupStorageStatus="Auf diesem Gerät nicht verfügbar";renderBackupSummary();return;}
+  if(!storage||typeof storage.persisted!=="function"){backupStorageStatus="Nicht verfügbar";renderBackupSummary();return;}
   try{
     let granted=await storage.persisted();
     if(!granted&&request&&typeof storage.persist==="function")granted=await storage.persist();
-    backupStorageStatus=granted?"Dauerhafter Speicher gewährt":"Dauerhafter Speicher nicht gewährt";
-  }catch(error){backupStorageStatus="Speicherschutz konnte nicht geprüft werden";}
+    backupStorageStatus=granted?"Gewährt":"Nicht gewährt";
+  }catch(error){backupStorageStatus="Prüfung fehlgeschlagen";}
   renderBackupSummary();
 }
 function makeBackupPayload(){

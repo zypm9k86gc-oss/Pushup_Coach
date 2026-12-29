@@ -70,9 +70,10 @@
      seen.add(key);
      const button=tag("button",m.name);button.type="button";button.dataset.move=id;list.append(button);
    }
-   present("Übungen",tag("p","Kraft & Stabilität · 2026 und 2027. Fotos werden beim Öffnen von externen Seiten geladen."),list);
+   $("#movesPage").append(tag("p","Kraft & Stabilität · 2026 und 2027. Fotos werden beim Öffnen von externen Seiten geladen."),list);
  }
- $("#allMoves").onclick=library;
+ library();
+ $("#allMoves").onclick=()=>window.spPages.open("movesPage");
  function runningLibrary(){
    const list=tag("div","");list.className="move-list run-library";
    const types=["Lockere Dauerläufe","Tempo & Intervalle","Lange Läufe","Ausdauer-Tests","Wettkampf"];
@@ -100,9 +101,10 @@
        list.append(btn);
      }
    });
-   present("Übungen",tag("p","Lauftrainings aus allen 24 Wochen. Gleiche Einheiten sind zusammengefasst."),list);
+   $("#runsPage").append(tag("p","Lauftrainings aus allen 24 Wochen. Gleiche Einheiten sind zusammengefasst."),list);
  }
- $("#allRuns").onclick=()=>runningLibrary();
+ runningLibrary();
+ $("#allRuns").onclick=()=>window.spPages.open("runsPage");
  document.addEventListener("click",e=>{const btn=e.target.closest("[data-move]");if(btn)showMove(btn.dataset.move,btn);});
  function explain(heading,notes,title){
    if(!heading||!notes.length)return;
@@ -141,3 +143,13 @@
    explain(row,notes,txt);
  }
 })();
+
+// Let each value use the space left by its own label.
+for(const list of document.querySelectorAll("#cloudFold .backup-metadata,#automaticFold .backup-metadata")){
+ for(const label of list.querySelectorAll("dt")){
+   const value=label.nextElementSibling,row=document.createElement("div");
+   row.className="backup-pair";
+   label.before(row);
+   row.append(label,value);
+ }
+}

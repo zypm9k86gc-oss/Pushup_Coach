@@ -15,6 +15,7 @@
  const find=(page,k)=>Array.from(page.querySelectorAll("details")).find(d=>key(d)===k);
  const label=d=>{
    const s=menu(d);
+   if(d.id==="fold-garmin-card")return "Aus Garmin importieren";
    if(d.id==="toGarmin")return "An Garmin senden";
    if(d.matches(".run-upcoming-detail"))return s.querySelector("strong").textContent+" · "+s.querySelector(".run-upcoming-date").textContent;
    if(d.matches(".run-stretch-history-detail"))return "Dehnen · "+s.querySelector("strong").textContent;
@@ -113,7 +114,7 @@
      window.scrollTo(0,state.scroll||0);
      if(finishTarget){
        byId(finishTarget)?.scrollIntoView({block:"center"});finishTarget=null;
-     }else if(dir<0&&old?.isConnected)menu(old)?.focus({preventScroll:true});
+     }else if(dir<0&&old?.isConnected)(byId(old.dataset.trigger)||menu(old))?.focus({preventScroll:true});
      else if(d)title.focus({preventScroll:true});
    }finally{restoring=false;}
  }
