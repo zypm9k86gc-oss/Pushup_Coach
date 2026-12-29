@@ -549,3 +549,6 @@ html body .app .cancelled-session button{
  width:var(--width);max-height:100vh;overflow:hidden;margin:0
 }
 .app .sp-preview>.page-heading:first-child{margin-top:0}
+
+/* Reserve horizontal drags before iOS starts scrolling. */
+.app:not(.sp-deep) :is(.page-view,.app-topbar,.page-switcher){touch-action:pan-y pinch-zoom}

@@ -88,6 +88,7 @@
  }
  window.spPages={root,open,finish};
  main.addEventListener("click",event=>{
+   if(event.detail&&performance.now()<blockClickUntil){event.preventDefault();event.stopImmediatePropagation();return;}
    const summary=event.target.closest(".page-view details > summary");
    if(!summary||event.target.closest("button,a,input,select"))return;
    event.preventDefault();
@@ -137,7 +138,6 @@
  let drag=null,settling=null;
  const offset=x=>"translate3d("+x+"px,0,0)";
  function clearDrag(){
-   main.removeEventListener("touchmove",moveTab);
    const a=drag;
    drag=null;
    if(!a)return;
@@ -163,25 +163,28 @@
    a.from.style.setProperty("--slide",offset(a.dx));
    a.next.style.setProperty("--slide",offset(a.dx+a.step*a.width));
  }
- main.addEventListener("touchstart",e=>{
+ // Register before the first touch. WebKit may deliver non-cancelable moves.
+ let blockClickUntil=0;
+ document.addEventListener("touchstart",e=>{
+   blockClickUntil=0;
    if(settling)return;
    clearDrag();
-   if(current||modal()||e.touches.length!==1||!page.contains(e.target)||
+   if(current||modal()||e.touches.length!==1||
+      !(main.contains(e.target)||e.target===document.body||e.target===document.documentElement)||
       e.target.closest("input,textarea,select,[contenteditable],.weekly-bars,.backup-pair dd")||
-      document.activeElement?.matches("input,textarea,select")||window.visualViewport?.scale>1)return;
+      document.activeElement?.matches("input,textarea,select")||window.visualViewport?.scale>1.05)return;
    const t=e.touches[0];
-   if(t.clientX<24||t.clientX>innerWidth-24)return;
-   main.addEventListener("touchmove",moveTab,{passive:false});
    drag={from:page,x:t.clientX,y:t.clientY,time:e.timeStamp,width:innerWidth,dx:0};
- },{passive:true});
- function moveTab(e){
+ },{passive:true,capture:true});
+ function moveTab(t,e){
    const a=drag;
    if(!a||settling)return;
-   if(e.touches.length!==1||current||modal()||!e.cancelable)return clearDrag();
-   const t=e.touches[0],x=t.clientX-a.x,y=Math.abs(t.clientY-a.y);
+   if(current||modal()||!t)return clearDrag();
+   const x=t.clientX-a.x,y=Math.abs(t.clientY-a.y);
    if(!a.next){
-     if(Math.max(Math.abs(x),y)<7)return;
-     if(Math.abs(x)<y*1.35)return clearDrag();
+     if(Math.max(Math.abs(x),y)<8)return;
+     if(y>Math.abs(x)*1.12)return clearDrag();
+     if(Math.abs(x)<y*1.12)return;
      a.step=x<0?1:-1;
      a.next=tabs[tabs.indexOf(page)+a.step];
      if(!a.next)return clearDrag();
@@ -194,16 +197,26 @@
        page.classList.add("sp-drag");
      }
    }
-   e.preventDefault();
+   if(e.cancelable)e.preventDefault();
    a.dx=-a.step*Math.max(0,Math.min(a.width,-a.step*x));
    if(!reduced.matches&&!a.frame)a.frame=requestAnimationFrame(drawDrag);
  }
- main.addEventListener("touchend",e=>{
+ document.addEventListener("touchmove",e=>{
+   if(!drag||settling)return;
+   if(e.touches.length!==1)return clearDrag();
+   moveTab(e.touches[0],e);
+ },{capture:true,passive:false});
+ document.addEventListener("touchend",e=>{
    const a=drag;
    if(!a||settling)return;
-   if(!a.next||current||modal()||e.touches.length)return clearDrag();
+   if(e.touches.length||current||modal())return clearDrag();
+   // A fast flick may provide its only useful coordinate on lift.
+   moveTab(e.changedTouches[0],e);
+   if(!drag||!a.next)return clearDrag();
+   blockClickUntil=performance.now()+400;
    const distance=Math.abs(a.dx);
-   const commit=distance>=a.width*.29||(distance>=42&&distance/(e.timeStamp-a.time)>.48);
+   const commit=distance>=Math.min(80,a.width*.17)||
+     (distance>=34&&distance/Math.max(1,e.timeStamp-a.time)>.32);
    function finish(){
      const next=a.next.dataset.page;
      cancelSlide();
@@ -219,9 +232,9 @@
      return view.animate([{transform:offset(a.dx+shift)},{transform:offset(end+shift)}],opts);
    });
    settling[0].onfinish=()=>{if(drag===a)finish();};
- },{passive:true});
- main.addEventListener("touchcancel",cancelSlide,{passive:true});
- window.addEventListener("resize",cancelSlide);
+ },{capture:true,passive:false});
+ document.addEventListener("touchcancel",cancelSlide,{capture:true,passive:true});
+ window.addEventListener("resize",()=>{if(drag&&drag.width!==innerWidth)cancelSlide();});
  window.addEventListener("pagehide",cancelSlide);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelSlide();});
 
