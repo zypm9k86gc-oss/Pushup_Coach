@@ -350,7 +350,7 @@ html body .app :is(input:not([type=checkbox],[type=radio]),select,textarea):focu
 .app .calendar-event-card h4{font-size:17px;font-weight:600}
 
 /* Join adjacent rows only on the two top-level list screens. */
-html[data-theme] .app :is(#page-settings,#page-history):not(.sp-trail) > .card:has(>details.fold){
+html[data-theme] .app :is(#page-settings,#page-history):not(.sp-trail) > .card:where(:has(>details.fold)){
  padding:0 16px;margin:0;border-radius:18px
 }
 .app :is(#page-settings,#page-history):not(.sp-trail)>h2{

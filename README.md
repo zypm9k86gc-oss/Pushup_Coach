@@ -6,7 +6,7 @@ Die neuesten Änderungen stehen oben. Die Versionsnummer verlinkt den jeweiligen
 
 | Version | Datum | Änderungen |
 | --- | --- | --- |
-| [v85](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4addaaff71683bf0b4d42a39269519c41edaf9fe) · Entwurf | 29.12.2026 | Im iOS-Design wurden die schwebende Navigationsleiste, der Kalender und die Zielkarten überarbeitet. Historie und Einstellungen gruppieren zusammengehörige Zeilen. Die Übungsliste öffnet sich auf dem iPhone von unten. Die visuelle Prüfung steht noch aus. |
+| [v85](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4addaaff71683bf0b4d42a39269519c41edaf9fe) | 29.12.2026 | Im iOS-Design wurden die schwebende Navigationsleiste, der Kalender und die Zielkarten überarbeitet. Historie und Einstellungen gruppieren zusammengehörige Zeilen. Die Übungsliste öffnet sich auf dem iPhone von unten. |
 | [v84](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/a586e47a8d11008fab15be5f0cdc4b1af6a2af79) | 28.12.2026 | Neben „An Garmin senden“ steht der Status rechts. Die Geräteüberschrift hat oben mehr Abstand. |
 | [v83](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4b4922817bbb3789e8da3589c4ac23c23db006cd) | 28.12.2026 | Übungsdetails öffnen sich in einem zweiten Fenster. Schließen führt zurück zur Übungsliste. Eingaben, Statistiken und Sicherungen wurden überarbeitet. |
 | [v82](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4e0d8b4ab6f8e731cba0d907fdccc3be858609e9) | 28.12.2026 | Kraft und Laufen haben einen einheitlichen Seitenaufbau. Manuelle Krafteinträge und Laufübungen sind über Untermenüs erreichbar. |
