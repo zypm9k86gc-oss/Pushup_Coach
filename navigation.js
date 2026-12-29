@@ -51,7 +51,7 @@
      const activity=d.closest(".garmin-run");
      if(activity)title.textContent+=" · "+activity.querySelector("small").textContent;
    }
-   document.title=d?title.textContent+" · Super Paul":"Super Paul";
+   document.title=d?title.textContent+" · SuperPaul":"SuperPaul";
    if(dir&&!reduced.matches&&page.animate){
      anim=page.animate([{transform:"translateX("+(dir>0?"36%":"-15%")+")",opacity:.25},
        {transform:"translateX(0)",opacity:1}],{duration:245,easing:"cubic-bezier(.2,.8,.25,1)"});
