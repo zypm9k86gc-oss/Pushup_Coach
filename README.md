@@ -6,6 +6,7 @@ Die neuesten Änderungen stehen oben. Die Versionsnummer verlinkt den jeweiligen
 
 | Version | Datum | Änderungen |
 | --- | --- | --- |
+| [v87](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/2ebba08598d5fd9795058dc31cf8d6561f4f1c4a) | 29.12.2026 | Das neue SP-Monogramm in Korallrot und Blau ersetzt die Aktivitätsringe in der Kopfzeile und das Wappen auf dem Home-Bildschirm. Browser- und Offline-Symbole wurden ebenfalls aktualisiert. |
 | [v86](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/e8edfa10ff9fbcec3b3f236496a3e8956c785825) | 29.12.2026 | Runde Zurück- und Schließen-Tasten, schwebende Glasnavigation in beiden Ausrichtungen und eine einzeilige Kalenderlegende. Kraft- und Laufübungen haben eigene Listen mit Detailfenstern. Die Übersicht führt direkt zu versäumten Trainings. Garmin-Import und Versand zeigen getrennte Statusanzeigen mit Legende. Konto und lokale Sicherungen nutzen die verfügbare Zeilenbreite. |
 | [v85](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/4addaaff71683bf0b4d42a39269519c41edaf9fe) | 29.12.2026 | Im iOS-Design wurden die schwebende Navigationsleiste, der Kalender und die Zielkarten überarbeitet. Historie und Einstellungen gruppieren zusammengehörige Zeilen. Die Übungsliste öffnet sich auf dem iPhone von unten. |
 | [v84](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/a586e47a8d11008fab15be5f0cdc4b1af6a2af79) | 28.12.2026 | Neben „An Garmin senden“ steht der Status rechts. Die Geräteüberschrift hat oben mehr Abstand. |
