@@ -493,10 +493,10 @@ html body dialog :is(#exerciseClose,#guideClose,#sessionActionClose,#closeEditRe
 #exerciseTitle:focus,#guideTitle:focus{outline:none}
 
 
-/* v89: leave Safari's normal viewport unchanged. */
+/* In standalone mode the viewport can already start below the status bar. */
 @media (orientation:portrait){
  html.iphone-installed body .app.sp-deep{
-  --safeTop:max(61px,calc(env(safe-area-inset-top,0px) + 14px))
+  --safeTop:calc(env(safe-area-inset-top,0px) + 14px)
  }
 }
 html.iphone-installed body #subBar,
