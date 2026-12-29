@@ -69,12 +69,15 @@ assert.match(reportText,/Intervall 1 \(Runde 3\): Soll 350 m .*Ist 385 m @ 5:28 
 assert.match(reportText,/Soll-Abschnitt 12 work \(Runde 13\): Ist 285 m @ 5:03 min\/km/);
 assert.ok(!reportText.includes("aus Distanzgrenzen und verstrichener Zeit"));
 // Exercise the rendered interval rows, detail panel and original laps with a minimal DOM.
-const makeNode=(tag)=>({tag,children:[],append(...items){this.children.push(...items)},setAttribute(){},addEventListener(){}});
+const makeNode=(tag)=>({tag,children:[],querySelector(){return this.children.find(x=>x.className==="coach-body")},append(...items){this.children.push(...items)},setAttribute(){},addEventListener(){}});
 const cloud=read("cloud.js"),uiSource=cloud.slice(cloud.indexOf("function plannedSectionText"),cloud.indexOf("function garminAuto"));
 const uiContext=vm.createContext({SuperPaulCoach:C,cachedDetail:()=>detail,RUN_SESSIONS:[{id:"test",...target}],state:{runCoachFeedback:{}},node:(tag,text,className)=>Object.assign(makeNode(tag),{textContent:text,className}),detailPlot:()=>null,formatRunKm:n=>n+" km",formatRunClock:n=>C.paceText(n).replace("/km",""),garminDuration:n=>Math.floor(n/60)+":"+String(Math.round(n%60)).padStart(2,"0"),Option:function(text){this.textContent=text},detailBusy:false});
 vm.runInContext(uiSource,uiContext);
 const dom=vm.runInContext("coachPanel({id:'1',date:'2026-12-01',distanceKm:6.1},['test',{plannedTarget:RUN_SESSIONS[0]}])",uiContext);
 function collect(n){return [n.textContent,...(n.children||[]).flatMap(collect)].filter(Boolean).join(" "); }
+assert.equal(dom.children.length,1);
+dom.prepareView();dom.prepareView();
+assert.equal(dom.children.length,2);
 const rendered=collect(dom);
 assert.match(rendered,/Intervall 1 · Runde 3 Soll: 350 m · 5:20–5:30\/km Ist: 385 m · 5:28\/km/);
 assert.match(rendered,/12\. Intervall · Runde 13 Soll: 350 m .*Ist: 285 m · 5:03\/km/);

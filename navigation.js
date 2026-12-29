@@ -68,6 +68,7 @@
    if(!d||d===current||!page.contains(d))return;
    save();
    // An action can link directly to a nested form. Give every parent a back entry.
+   d.prepareView?.();
    const chain=ancestors(d);
    for(let i=path.length;i<chain.length-1;i++)
      save({page:page.dataset.page,path:chain.slice(0,i+1).map(key),scroll:0},true);
@@ -108,6 +109,7 @@
      for(const k of state.path){
        const child=find(d||page,k);
        if(!child||child.closest("[hidden]"))break;
+       child.prepareView?.();
        d=child;
      }
      paint(d,dir);

@@ -695,7 +695,7 @@ function confirmSessionAction(){
   }
   state.sessionActions[type+":"+key]=update;
   if(type==="run"&&mode==="cancel"&&state.activeRunSessionId===key)state.activeRunSessionId=null;
-  save();updateReminderCalendar();closeSessionAction();render();renderKnee();renderRunning();
+  save();updateReminderCalendar();closeSessionAction();render();
 }
 function handleSessionActions(event){
   const button=event.target.closest("[data-session-action]");
@@ -718,7 +718,7 @@ function handleSessionActions(event){
         else delete state.sessionActions[type+":"+root];
         restoreReplacedSessions(type,root);
       }
-      save();updateReminderCalendar();render();renderKnee();renderRunning();return;
+      save();updateReminderCalendar();render();return;
     }
     openSessionAction(type,key,action);return;
   }
@@ -888,16 +888,20 @@ function buildDynamicPlan(startKey,startPushups,startPlank){
 }
 
 const YEAR_PLAN=strengthYear();
-function activePlanEntries(){
-  const pc=ensurePlanControl();
-  if(pc.resumeDate && pc.resumeDate>=PLAN_RESET_DATE && pc.resumeDate<=PLAN_GOAL_DATE && pc.resumePushups && pc.resumePlank){
-    const historical=EXACT_PLAN.filter(x=>x.date<pc.resumeDate);
-    return [...historical,...buildDynamicPlan(pc.resumeDate,pc.resumePushups,pc.resumePlank),...YEAR_PLAN].sort((a,b)=>a.date.localeCompare(b.date));
+const basePlan=EXACT_PLAN.concat(YEAR_PLAN);
+let cachedPlan;
+function currentPlanIndex(){
+  const {resumeDate:d,resumePushups:p,resumePlank:t}=ensurePlanControl();
+  if(!cachedPlan||cachedPlan.d!==d||cachedPlan.p!==p||cachedPlan.t!==t){
+    const entries=d&&d>=PLAN_RESET_DATE&&d<=PLAN_GOAL_DATE&&p&&t
+      ? EXACT_PLAN.filter(x=>x.date<d).concat(buildDynamicPlan(d,p,t),YEAR_PLAN)
+      : basePlan;
+    cachedPlan={d,p,t,entries,byDate:new Map(entries.map(x=>[x.date,x]))};
   }
-  return EXACT_PLAN.concat(YEAR_PLAN);
+  return cachedPlan;
 }
-
-function planForDate(k){return activePlanEntries().find(x=>x.date===k)||null;}
+function activePlanEntries(){return currentPlanIndex().entries.slice();}
+function planForDate(k){return currentPlanIndex().byDate.get(k)||null;}
 function nextPlanEntry(k){return effectiveStrengthEntries().find(x=>x.date>=k)||null;}
 function latestPlanOnOrBefore(k){
   let found=null;
@@ -1565,18 +1569,25 @@ document.querySelector("#resetToday").addEventListener("click", ()=>{
   }
 });
 
-document.querySelector("#timerStart").addEventListener("click", ()=>{
-  if(timer) return;
-  timerStart = Date.now() - timerElapsed*1000;
-  timer = setInterval(()=>{
-    timerElapsed = Math.floor((Date.now()-timerStart)/1000);
-    document.querySelector("#timerDisplay").textContent = fmtTime(timerElapsed);
-  },250);
+// Use elapsed wall time across suspension, with no background ticks.
+function tickPlank(){
+  const elapsed=Math.max(0,Date.now()-timerStart);
+  timerElapsed=Math.floor(elapsed/1000);
+  document.querySelector("#timerDisplay").textContent=fmtTime(timerElapsed);
+  timer=document.hidden ? -1 : setTimeout(tickPlank,1000-elapsed%1000);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(timer){clearTimeout(timer);tickPlank();}
 });
-
+document.querySelector("#timerStart").addEventListener("click", ()=>{
+  if(timer)return;
+  timerStart=Date.now()-timerElapsed*1000;
+  tickPlank();
+});
 document.querySelector("#timerStop").addEventListener("click", ()=>{
   if(timer){
-    clearInterval(timer); timer=null;
+    clearTimeout(timer); timer=null;
+    timerElapsed=Math.max(0,Math.floor((Date.now()-timerStart)/1000));
   }
   if(timerElapsed > 0){
     state.todayPlank += timerElapsed;
@@ -1589,7 +1600,7 @@ document.querySelector("#timerStop").addEventListener("click", ()=>{
 });
 
 document.querySelector("#timerReset").addEventListener("click", ()=>{
-  if(timer){ clearInterval(timer); timer=null; }
+  if(timer){ clearTimeout(timer); timer=null; }
   timerElapsed = 0;
   document.querySelector("#timerDisplay").textContent = "0:00";
 });
@@ -1841,7 +1852,7 @@ async function pauseTrainingPlan(){
     }
     await refreshPushUi(oneSignalInstance);
   }
-  render(); renderKnee(); renderPlanControl();
+  render();
 }
 
 async function resumeTrainingPlan(){
@@ -1864,14 +1875,14 @@ async function resumeTrainingPlan(){
     await syncPlanControlToOneSignal(oneSignalInstance);
     await refreshPushUi(oneSignalInstance);
   }
-  render(); renderKnee(); renderPlanControl();
+  render();
 }
 
 document.querySelector("#pausePlanBtn")?.addEventListener("click",pauseTrainingPlan);
 document.querySelector("#resumePlanBtn")?.addEventListener("click",resumeTrainingPlan);
 
 // ---------- Vier-Seiten-Navigation ----------
-function setActivePage(page, {scroll=true}={}){
+function setActivePage(page, {scroll=true,ready=false}={}){
   const requested=page==="training"?"strength":page;
   const valid=["overview","strength","running","history","settings"];
   const next=valid.includes(requested)?requested:"overview";
@@ -1887,11 +1898,13 @@ function setActivePage(page, {scroll=true}={}){
     btn.setAttribute("aria-pressed",String(active));
   });
   try{localStorage.setItem("356Coach.activePage",next);}catch{}
-  if(next==="overview"){renderCalendar();renderOverdueHistory();}
-  if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();}
-  if(next==="running") renderRunning();
-  if(next==="strength") render();
-  if(next==="settings") refreshBackupPanel();
+  if(!ready){
+    if(next==="overview"){renderCalendar();renderOverdueHistory();}
+    if(next==="history"){renderOverdueHistory();renderRunStretchHistory();renderWeeklyChart();renderRunBenchmarkHistory();}
+    if(next==="running") renderRunning();
+    if(next==="strength") render();
+    if(next==="settings") refreshBackupPanel();
+  }
   if(scroll) window.scrollTo({top:0,behavior:"auto"});
 }
 
@@ -1902,8 +1915,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=91", { updateViaCache: "none" });
-      await registration.update();
+      const registration = await navigator.serviceWorker.register("./sw.js?v=92", { updateViaCache: "none" });
 
       if (registration.waiting) {
         registration.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -1922,7 +1934,7 @@ if ("serviceWorker" in navigator) {
       const wasControlled=!!navigator.serviceWorker.controller;
       let reloading = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (!wasControlled||reloading||document.activeElement?.matches("input,textarea,select")||document.querySelector("dialog[open]")) return;
+        if (!wasControlled||reloading||timer||document.activeElement?.matches("input,textarea,select")||document.querySelector("dialog[open]")) return;
         reloading = true;
         window.location.reload();
       });
@@ -2099,7 +2111,7 @@ async function restoreTrainingBackup(data,label){
     localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
     state=next;backupLoadOK=true;primarySaveError="";backupHadPrimary=true;
     normalizeStretchState();ensurePlanControl();rollover();ensureRecordIds();save();
-    render();renderKnee();renderRunning();
+    render();
     await refreshBackupPanel();setBackupStatus("Backup erfolgreich wiederhergestellt.");
     return true;
   }catch(error){setBackupStatus("Wiederherstellung fehlgeschlagen. Bitte zuerst eine externe Sicherung erstellen oder den Speicher prüfen.",true);return false;}
@@ -2601,7 +2613,7 @@ document.querySelector("#toggleKneeDone")?.addEventListener("click",()=>{
   renderKnee();
 });
 
-window.addEventListener("load",()=>renderKnee());
+
 
 
 // ---------- Web Push reminders via OneSignal ----------
@@ -2949,15 +2961,16 @@ document.querySelector("#copySubscriptionId")?.addEventListener("click",async()=
 });
 
 function bootstrapCoachApp(){
+  let ready=false;
   try{
     load();
-    renderCalendar();
     render();
+    ready=true;
   }catch(err){
     console.error("Super Paul: Hauptansicht konnte nicht initialisiert werden:",err);
   }
 
-  try{
+  if(!ready)try{
     renderKnee();
     renderRunning();
   }catch(err){
@@ -2965,7 +2978,7 @@ function bootstrapCoachApp(){
   }
 
   try{
-    setActivePage(localStorage.getItem("356Coach.activePage") || "overview", {scroll:false});
+    setActivePage(localStorage.getItem("356Coach.activePage") || "overview", {scroll:false,ready});
   }catch(err){
     console.error("Super Paul: Navigation konnte nicht initialisiert werden:",err);
   }

@@ -1,7 +1,7 @@
-const CACHE = "super-paul-v91";
+const CACHE = "super-paul-v92";
 const CORE = [
   "./",
-  "./navigation.js?v=87",
+  "./navigation.js?v=92",
   "./interface.js?v=88",
   "./photos.js?v=84",
   "./system.css?v=91",
@@ -9,9 +9,9 @@ const CORE = [
   "./season.js?v=84",
   "./push-config.js?v=84",
   "./styles.css?v=84",
-  "./app.js?v=91",
+  "./app.js?v=92",
   "./coach.js?v=84",
-  "./cloud.js?v=86",
+  "./cloud.js?v=92",
   "./coach-report.js?v=84",
   "./manifest.webmanifest?v=87",
   "./icon-180.png?v=87",
@@ -44,51 +44,39 @@ self.addEventListener("message", event => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+// The offline document and versioned assets are installed as a single release.
+// Never add arbitrary URLs, authentication redirects or personal files.
+const assets = new Set(CORE.filter(path=>path.includes("?v=")).map(path=>new URL(path,self.registration.scope).href));
+const photos = new Set(["images.pexels.com","api.army.mil","pub.mdpi-res.com","pmc.ncbi.nlm.nih.gov"]);
 self.addEventListener("fetch", event => {
-  const req = event.request;
-
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then(response => {
-          if(response.ok){const copy=response.clone(); caches.open(CACHE).then(cache=>cache.put("./",copy));}
-          return response;
-        })
-        .catch(() => caches.match("./").then(r => r || caches.match("./index.html")))
-    );
-    return;
-  }
-
-  const url = new URL(req.url);
-  if (req.destination === "image" && ["images.pexels.com","api.army.mil","pub.mdpi-res.com","pmc.ncbi.nlm.nih.gov"].includes(url.hostname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(req);
-      try {
-        const response = await fetch(req);
-        if (response && (response.ok || response.type === "opaque")) {
-          await cache.put(req, response.clone());
-        }
-        return response;
-      } catch (error) {
-        if (cached) return cached;
-        throw error;
-      }
+  const req=event.request;
+  if(req.method!=="GET")return;
+  const url=new URL(req.url);
+  if(url.origin===self.location.origin&&req.mode==="navigate"){
+    event.respondWith((async()=>{
+      let response;
+      try{
+        response=await fetch(req,{cache:"no-cache"});
+        if(response.status<500)return response;
+      }catch{}
+      const fallback=await caches.match("./",{cacheName:CACHE});
+      return fallback||response||Response.error();
     })());
     return;
   }
-
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(req, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(req))
-    );
-  }
+  const image=req.destination==="image"&&photos.has(url.hostname);
+  if(!image&&!assets.has(url.href)&&url.href!==new URL("trainingsplan.json",self.registration.scope).href)return;
+  event.respondWith((async()=>{
+    let cache;
+    try{
+      cache=await caches.open(CACHE);
+      const hit=await cache.match(req);
+      if(hit)return hit;
+    }catch{}
+    const res=await fetch(req);
+    if(cache&&image&&(res.ok||res.type==="opaque")){
+      try{await cache.put(req,res.clone());}catch{}
+    }
+    return res;
+  })());
 });

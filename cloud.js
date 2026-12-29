@@ -45,7 +45,10 @@ function canonical(value){
  return JSON.stringify(value);
 }
 async function digest(value){
- const bytes=new TextEncoder().encode(canonical(value));
+ return digestText(canonical(value));
+}
+async function digestText(text){
+ const bytes=new TextEncoder().encode(text);
  const hash=await crypto.subtle.digest("SHA-256",bytes);
  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
 }
@@ -80,9 +83,9 @@ async function getClient(){
    client.auth.onAuthStateChange((event,next)=>{
      if(event==="PASSWORD_RECOVERY")setRecovery(true);
      const changed=session?.user.id!==next?.user.id;
-     session=next;if(changed)decision=null;ui();
+     session=next;if(changed){decision=null;clearTimeout(idleCheck);renderGarmin();}ui();
      if(recovering){setTimeout(()=>{setActivePage("settings");if(window.spPages)window.spPages.open("cloudFold");else el("cloudFold").open=true;el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");},0);}
-     else if(next)setTimeout(()=>schedule(0),0);
+     else if(next&&changed)setTimeout(()=>schedule(0),0);
    });
    const result=await client.auth.getSession();if(result.error)throw result.error;session=result.data.session;ui();
    return client;
@@ -92,7 +95,15 @@ async function getClient(){
 function assertAccount(id){
  if(!session||session.user.id!==id||(meta().owner&&meta().owner!==id))throw Error("Konto gewechselt");
 }
-async function latest(id){
+async function latest(id,known){
+ // Snapshots are append-only. A changed revision always requires the complete record.
+ if(known){
+   const head=await client.from("training_snapshots").select("revision").eq("user_id",id).order("revision",{ascending:false}).limit(1).maybeSingle();
+   assertAccount(id);
+   if(head.error)throw head.error;
+   if(head.data?.revision===known)return head.data;
+ }
+
  const result=await client.from("training_snapshots").select("revision,data,created_at").eq("user_id",id).order("revision",{ascending:false}).limit(1).maybeSingle();
  if(result.error)throw result.error;
  if(result.data&&!validTrainingState(result.data.data))throw Error("Cloud-Daten sind ungültig");
@@ -126,7 +137,7 @@ async function adopt(id,remote,expectedLocal){
  normalizeStretchState();ensurePlanControl();rollover();ensureRecordIds();save();
  const snapshot=JSON.parse(JSON.stringify(state)),hash=await digest(snapshot);
  await remember(id,remote,hash);
- render();renderKnee();renderRunning();refreshBackupPanel();updateReminderCalendar();
+ render();renderGarmin();refreshBackupPanel();updateReminderCalendar();
  if(canonical(state)!==canonical(snapshot))pending=true;
 }
 async function run(choice=null){
@@ -138,9 +149,11 @@ async function run(choice=null){
  if(m.owner&&m.owner!==id){ui();return;}
  busy=true;pending=false;ui();status("Cloud-Abgleich läuft …");
  try{
-   const remote=await latest(id);assertAccount(id);
+   const known=!choice&&!decision&&backupLoadOK&&m.owner===id&&m.hash&&m.revision;
+   const remote=await latest(id,known);assertAccount(id);
    const snapshot=JSON.parse(JSON.stringify(state)),serialized=canonical(snapshot);
-   const localHash=await digest(snapshot),remoteHash=remote?await digest(remote.data):null;
+   const localHash=await digestText(serialized);
+   const remoteHash=remote?(remote.data?await digest(remote.data):m.hash):null;
    assertAccount(id);
    if(!backupLoadOK&&choice!=="remote"){
      decision=remote?{remote,message:"Lokale Daten sind nicht lesbar. Übernimm den gesicherten Cloud-Stand."}:null;
@@ -162,14 +175,18 @@ async function run(choice=null){
    decision={remote,message:plan==="initial"?"Noch kein Cloud-Backup. Sichere jetzt die Trainingsdaten dieses Geräts.":"Lokaler und Cloud-Stand unterscheiden sich. Wähle bewusst, welcher Stand übernommen wird; die andere Version bleibt gesichert."};
    status(plan==="initial"?"Erstsicherung erforderlich.":"Synchronisation wartet auf deine Entscheidung.");
  }catch(e){console.warn("Super Paul Cloud",e);status("Cloud-Sicherung nicht möglich: "+(e.message||"Verbindung prüfen")+". Lokale Daten bleiben erhalten.");}
- finally{busy=false;ui();renderGarmin();if(pending)schedule(1000);else refreshGarmin();}
+ finally{busy=false;armCheck();ui();renderConnection();if(pending)schedule(1000);else refreshGarmin();}
 }
 function schedule(delay=2000){
  clearTimeout(timer);
  if(!session||recovering)return;
  timer=setTimeout(()=>run(),delay);
 }
-window.scheduleSuperPaulCloudSync=()=>schedule();
+window.scheduleSuperPaulCloudSync=()=>{
+ // Local edits or a restored backup may change available matches before the next sync.
+ for(const [,id] of runLists)delete el(id).dataset.ready;
+ schedule();
+};
 async function auth(mode){
  const email=el("cloudEmail").value.trim(),password=el("cloudPassword").value;
  if(!email||!password){status("Bitte E-Mail und Passwort eingeben.");return;}
@@ -227,9 +244,24 @@ el("cloudSignOut").addEventListener("click",async()=>{
  if(!confirm("Abmelden? Deine lokalen Trainingsdaten bleiben auf diesem Gerät."))return;
  try{await client.auth.signOut({scope:"local"});session=null;decision=null;status("Abgemeldet · lokale Speicherung bleibt aktiv.");ui();}catch(e){status("Abmeldung fehlgeschlagen.");}
 });
-window.addEventListener("online",()=>{getClient().then(()=>schedule(0)).catch(()=>status("Cloud nicht erreichbar."));});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(session)schedule(0);else getClient().catch(()=>{});}});
-setInterval(()=>{if(document.visibilityState==="visible"&&session&&!decision)schedule(0);},60000);
+function needsClient(){
+ try{return recovering||session||client||localStorage.getItem("superPaul.cloudAuth.v1")||/[?#&](access_token|code|error_description)=/.test(location.href);}
+ catch{return true;}
+}
+window.addEventListener("online",()=>{if(needsClient())getClient().then(()=>schedule(0)).catch(()=>status("Cloud nicht erreichbar."));});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(session)schedule(0);else if(needsClient())getClient().catch(()=>{});}});
+// Edits retain their 2 s debounce. Stop periodic checks while hidden or offline.
+let idleCheck;
+function armCheck(){
+ clearTimeout(idleCheck);
+ if(!session||recovering||decision||document.hidden||!navigator.onLine)return;
+ const waiting=Object.keys(localJobs(session.user.id)).length||macRows.some(j=>j.scope!=="report"||j.payload?.reason==="working");
+ idleCheck=setTimeout(()=>{
+   if(!document.hidden&&navigator.onLine&&!busy&&!decision)schedule(0);
+ },waiting?60000:300000);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(idleCheck);});
+window.addEventListener("offline",()=>clearTimeout(idleCheck));
 
 // Persistent Mac requests are independent of activity imports and backup history.
 const macReasons={
@@ -339,7 +371,7 @@ async function refreshMac(force=false){
    if(result.error)throw result.error;
    macRows=result.data||[];macRead=true;macLastRead=Date.now();macError="";
  }catch(e){if(owner===macOwner)macError="Cloud nicht erreichbar. Status und Anmeldung prüfen.";}
- finally{macBusy=false;exportSelection();}
+ finally{macBusy=false;exportSelection();armCheck();}
 }
 function queueMac(scope){
  const owner=meta().owner;
@@ -499,32 +531,36 @@ function detailedCoachPanel(result){
 }
 function coachPanel(a,linked){
  const box=node("details",undefined,"garmin-coach");box.append(node("summary","Laufcoach · Soll-Ist & Messdaten"));
- const body=node("div",undefined,"coach-body"),detail=cachedDetail(a.id),sessionPlan=linked?RUN_SESSIONS.find(s=>s.id===linked[0]):null,target=sessionPlan?SuperPaulCoach.targetFor(a,sessionPlan,linked[1].plannedTarget):null;
- const feedback=state.runCoachFeedback?.[a.id]||{},analysis=SuperPaulCoach.analyze(a,target,detail,feedback);
- if(target)body.append(node("strong",target.title+(target.historical?" · ursprünglicher Plan":"")),node("small","Soll-Distanz "+formatRunKm(target.km)));
- analysis.lines.forEach(row=>{const line=node("div",undefined,"coach-line "+row.status);line.append(node("strong",row.label),node("small","Soll: "+row.goal),node("span","Ist: "+row.actual));body.append(line);});
- if(analysis.segments.length){
-   body.append(node("strong","Schnelle Abschnitte · Soll & Ist"),node("small",analysis.detailed.blockNote));
-   analysis.segments.forEach((s,i)=>{
-     const line=node("div",undefined,"coach-line "+s.status),ref=SuperPaulCoach.lapRef(s.lapNumbers);
-     line.append(node("strong","Intervall "+(i+1)+(ref?" · "+ref:"")),
-       node("small","Soll: "+plannedSectionText(s)+" · "+formatRunClock(s.goalMin)+"–"+formatRunClock(s.goalMax)+"/km"),
-       node("span",actualSectionText(s)+(ref&&Number.isFinite(s.avgHr)?" · Ø HF "+Math.round(s.avgHr)+" bpm":"")));
-     body.append(line);
-   });
- }
- body.append(node("p",analysis.message,"coach-feedback"));
- if(target?.historical)body.append(node("small","Historische Einheit: ursprüngliche Zeitvorgaben; die neuen Streckenintervalle werden nicht rückwirkend angewendet."));
- const rpe=node("select");rpe.setAttribute("aria-label","Subjektive Belastung");rpe.append(new Option("Belastung (RPE) auswählen",""));for(let i=1;i<=10;i++)rpe.append(new Option(i+"/10",String(i)));rpe.value=String(feedback.rpe??"");
- const pain=node("select");pain.setAttribute("aria-label","Beschwerden");[["","Beschwerden auswählen"],["none","Keine Beschwerden"],["light","Leichte Beschwerden"],["strong","Deutliche Beschwerden"]].forEach(([v,l])=>pain.append(new Option(l,v)));pain.value=feedback.pain||"";
- function store(){if(!backupLoadOK)return;state.runCoachFeedback=state.runCoachFeedback||{};state.runCoachFeedback[a.id]={rpe:rpe.value?Number(rpe.value):null,pain:pain.value};save();body.querySelector(".coach-feedback").textContent=SuperPaulCoach.analyze(a,target,detail,state.runCoachFeedback[a.id]).message;renderRecentAnalysis();}
- rpe.addEventListener("change",store);pain.addEventListener("change",store);body.append(node("strong","Dein Gefühl nach dem Lauf"),rpe,pain);
- if(detail){
-   
-   const hr=detailPlot(detail.series,2,"Herzfrequenz","bpm",v=>v),pace=detailPlot(detail.series,3,"Pace","min/km",v=>1000/v,true);if(hr)body.append(hr);if(pace)body.append(pace);body.append(detailedCoachPanel(analysis));
-   if(detail.laps.length){body.append(node("strong","Originalrunden"));detail.laps.forEach((l,i)=>body.append(node("div",(i+1)+". "+SuperPaulCoach.sectionDistance(l.distanceMeters)+" · "+garminDuration(l.timerSeconds)+" · Ø Pace "+SuperPaulCoach.paceText(SuperPaulCoach.lapPace(l))+" · Ø Puls "+(Number.isFinite(l.avgHr)?Math.round(l.avgHr)+" bpm":"–"),"coach-line")));}
- }else{const b=node("button",detailBusy&&detailActivityId===a.id?"FIT-Details werden geladen …":"Runden & Messreihen laden","secondary-button wide");b.type="button";b.disabled=detailBusy;b.addEventListener("click",()=>loadGarminDetail(a));body.append(b,node("small","Detailanalyse erst nach erfolgreichem Garmin-FIT-Import verfügbar."));}
- box.append(body);return box;
+ box.prepareView=()=>{
+   if(box.querySelector(".coach-body"))return;
+   const body=node("div",undefined,"coach-body"),detail=cachedDetail(a.id),sessionPlan=linked?RUN_SESSIONS.find(s=>s.id===linked[0]):null,target=sessionPlan?SuperPaulCoach.targetFor(a,sessionPlan,linked[1].plannedTarget):null;
+   const feedback=state.runCoachFeedback?.[a.id]||{},analysis=SuperPaulCoach.analyze(a,target,detail,feedback);
+   if(target)body.append(node("strong",target.title+(target.historical?" · ursprünglicher Plan":"")),node("small","Soll-Distanz "+formatRunKm(target.km)));
+   analysis.lines.forEach(row=>{const line=node("div",undefined,"coach-line "+row.status);line.append(node("strong",row.label),node("small","Soll: "+row.goal),node("span","Ist: "+row.actual));body.append(line);});
+   if(analysis.segments.length){
+     body.append(node("strong","Schnelle Abschnitte · Soll & Ist"),node("small",analysis.detailed.blockNote));
+     analysis.segments.forEach((s,i)=>{
+       const line=node("div",undefined,"coach-line "+s.status),ref=SuperPaulCoach.lapRef(s.lapNumbers);
+       line.append(node("strong","Intervall "+(i+1)+(ref?" · "+ref:"")),
+         node("small","Soll: "+plannedSectionText(s)+" · "+formatRunClock(s.goalMin)+"–"+formatRunClock(s.goalMax)+"/km"),
+         node("span",actualSectionText(s)+(ref&&Number.isFinite(s.avgHr)?" · Ø HF "+Math.round(s.avgHr)+" bpm":"")));
+       body.append(line);
+     });
+   }
+   body.append(node("p",analysis.message,"coach-feedback"));
+   if(target?.historical)body.append(node("small","Historische Einheit: ursprüngliche Zeitvorgaben; die neuen Streckenintervalle werden nicht rückwirkend angewendet."));
+   const rpe=node("select");rpe.setAttribute("aria-label","Subjektive Belastung");rpe.append(new Option("Belastung (RPE) auswählen",""));for(let i=1;i<=10;i++)rpe.append(new Option(i+"/10",String(i)));rpe.value=String(feedback.rpe??"");
+   const pain=node("select");pain.setAttribute("aria-label","Beschwerden");[["","Beschwerden auswählen"],["none","Keine Beschwerden"],["light","Leichte Beschwerden"],["strong","Deutliche Beschwerden"]].forEach(([v,l])=>pain.append(new Option(l,v)));pain.value=feedback.pain||"";
+   function store(){if(!backupLoadOK)return;state.runCoachFeedback=state.runCoachFeedback||{};state.runCoachFeedback[a.id]={rpe:rpe.value?Number(rpe.value):null,pain:pain.value};save();body.querySelector(".coach-feedback").textContent=SuperPaulCoach.analyze(a,target,detail,state.runCoachFeedback[a.id]).message;renderRecentAnalysis();}
+   rpe.addEventListener("change",store);pain.addEventListener("change",store);body.append(node("strong","Dein Gefühl nach dem Lauf"),rpe,pain);
+   if(detail){
+
+     const hr=detailPlot(detail.series,2,"Herzfrequenz","bpm",v=>v),pace=detailPlot(detail.series,3,"Pace","min/km",v=>1000/v,true);if(hr)body.append(hr);if(pace)body.append(pace);body.append(detailedCoachPanel(analysis));
+     if(detail.laps.length){body.append(node("strong","Originalrunden"));detail.laps.forEach((l,i)=>body.append(node("div",(i+1)+". "+SuperPaulCoach.sectionDistance(l.distanceMeters)+" · "+garminDuration(l.timerSeconds)+" · Ø Pace "+SuperPaulCoach.paceText(SuperPaulCoach.lapPace(l))+" · Ø Puls "+(Number.isFinite(l.avgHr)?Math.round(l.avgHr)+" bpm":"–"),"coach-line")));}
+   }else{const b=node("button",detailBusy&&detailActivityId===a.id?"FIT-Details werden geladen …":"Runden & Messreihen laden","secondary-button wide");b.type="button";b.disabled=detailBusy;b.addEventListener("click",()=>loadGarminDetail(a));body.append(b,node("small","Detailanalyse erst nach erfolgreichem Garmin-FIT-Import verfügbar."));}
+   box.append(body);
+ };
+ return box;
 }
 
 function garminAuto(){try{return localStorage.getItem(GARMIN_PREF)==="1";}catch(e){return false;}}
@@ -547,7 +583,26 @@ function garminDuration(seconds){
 function garminAllowed(){
  return !!session&&!recovering&&!decision&&!busy&&backupLoadOK&&meta().owner===session.user.id&&!!meta().revision;
 }
-function garminCard(a){
+// Build only the list being viewed, including on browser history restoration.
+const runLists=[["analysisFold","garminRecentRuns",5],["garminHistoryFold","garminHistory",100]];
+for(const [fold,id,limit] of runLists){
+ const host=el(fold),box=el(id);
+ host.prepareView=()=>{
+   if(box.dataset.ready)return;
+   const list=recentGarminRuns().slice(0,limit);
+   const entries=effectiveRunEntries();
+   const cards=list.map(a=>{
+     const card=garminCard(a,entries);
+     card.dataset.activityId=a.id;
+     for(const d of card.querySelectorAll("details"))d.dataset.route=id+"-"+a.id+"-"+d.querySelector("summary").textContent;
+     return card;
+   });
+   box.replaceChildren(...cards);
+   if(!cards.length)box.textContent="Noch keine Garmin-Läufe importiert.";
+   box.dataset.ready="1";
+ };
+}
+function garminCard(a,plans){
  const article=document.createElement("article");article.className="garmin-run";
  const title=document.createElement("strong");title.textContent=a.name||"Lauf";
  const date=document.createElement("small");date.textContent=fmtDateDE(a.date);
@@ -562,7 +617,7 @@ function garminCard(a){
  const linked=Object.entries(state.runDone||{}).find(([,v])=>v?.garminId===a.id);
  if(linked){const note=document.createElement("small");note.textContent="✓ Mit geplantem Lauf verknüpft";article.append(note);}
  else{
-   const candidates=effectiveRunEntries().filter(s=>s.scheduledDate===a.date&&!state.runDone?.[s.id]?.garminId);
+   const candidates=plans.filter(s=>s.scheduledDate===a.date&&!state.runDone?.[s.id]?.garminId);
    if(candidates.length){
      const select=document.createElement("select");select.setAttribute("aria-label","Geplanten Lauf auswählen");select.className="garmin-select";
      candidates.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.title+" · "+formatRunKm(s.km);select.append(o);});
@@ -610,9 +665,13 @@ window.loadedRunBest=function(){
  return best;
 };
 function renderGarmin(){
- const list=recentGarminRuns();
  renderRecentAnalysis();
- ["garminRecentRuns","garminHistory"].forEach((id,index)=>{const box=el(id);const openIds=new Set([...box.querySelectorAll("article")].filter(x=>x.querySelector("details[open]")).map(x=>x.dataset.activityId));box.replaceChildren();if(!list.length){box.textContent="Noch keine Garmin-Läufe importiert.";return;}list.slice(0,index===0?5:100).forEach(a=>{const card=garminCard(a);card.dataset.activityId=a.id;card.querySelectorAll("details").forEach(d=>{d.dataset.route=id+"-"+a.id+"-"+d.querySelector("summary").textContent;});card.querySelector("details").open=openIds.has(a.id);box.append(card);});});
+ for(const [fold,id] of runLists){
+   const host=el(fold),box=el(id);
+   delete box.dataset.ready;
+   if(host.open)host.prepareView();
+   else if(box.childNodes.length)box.replaceChildren();
+ }
  el("garminAuto").checked=garminAuto();
  el("garminSync").disabled=garminBusy;
  renderGarminLastSuccess();
@@ -661,16 +720,17 @@ async function fetchGarmin(automatic=false){
  }
 }
 function refreshGarmin(){
- if(!garminAllowed()||!navigator.onLine)return;
+ if(document.hidden||!garminAllowed()||!navigator.onLine)return;
  hydrateGarminDetails();fetchGarmin(true);
 }
 el("garminSync").addEventListener("click",()=>fetchGarmin());
 el("garminAuto").addEventListener("change",()=>{localStorage.setItem(GARMIN_PREF,el("garminAuto").checked?"1":"0");if(garminAuto())fetchGarmin();});
-setInterval(()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();}},60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderGarmin();refreshGarmin();refreshMac();}});
-window.addEventListener("online",()=>{refreshGarmin();refreshMac(true);});
+
+
+
 
 ui();
 try{renderGarmin();}catch(e){garminStatus("Laufdaten konnten nicht angezeigt werden.");}
-getClient().then(()=>{if(recovering){setActivePage("settings");if(window.spPages)window.spPages.open("cloudFold");else el("cloudFold").open=true;el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");}else if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
+if(needsClient())getClient().then(()=>{if(recovering){setActivePage("settings");if(window.spPages)window.spPages.open("cloudFold");else el("cloudFold").open=true;el("cloudRecoveryForm").scrollIntoView({block:"center"});status(session?"Lege jetzt ein neues Passwort fest.":"Der Wiederherstellungslink ist ungültig oder abgelaufen. Fordere einen neuen Link an.");}else if(session)schedule(0);else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");}).catch(()=>status("Cloud nicht erreichbar · lokale Speicherung bleibt aktiv."));
+else status("Melde dich an oder registriere dich, um Cloud-Backups zu aktivieren.");
 })();

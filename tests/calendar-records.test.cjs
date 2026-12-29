@@ -1,10 +1,10 @@
 const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/strict");
 const els=new Map();
 function el(id){
- if(!els.has(id))els.set(id,{id,innerHTML:"",dataset:{},style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},querySelector:el,querySelectorAll:()=>[],closest:el,replaceChildren(){},append(){},add(){}});
+ if(!els.has(id))els.set(id,{id,innerHTML:"",dataset:{},style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},querySelector:el,querySelectorAll:()=>[],closest:el,replaceChildren(...nodes){this.children=nodes},append(...nodes){this.children=nodes},add(){}});
  return els.get(id);
 }
-const document={getElementById:el,querySelector:el,querySelectorAll:()=>[],addEventListener(){},createElement:el,documentElement:el('html')};
+const document={getElementById:el,querySelector:el,querySelectorAll:()=>[],addEventListener(){},createElement:tag=>({...el(tag),dataset:{}}),documentElement:el('html')};
 const ctx=vm.createContext({document,window:{addEventListener(){}},localStorage:{getItem(){return null},setItem(){}},navigator:{},assert,console,Option:class{},setTimeout(){},setInterval(){}});
 for(const f of ["personal.js","season.js","app.js"]){
  const src=fs.readFileSync(f,"utf8");
@@ -25,7 +25,7 @@ const next=()=>document.querySelector("#calendarNextSessions").innerHTML;
 assert.equal(grid().match(/data-calendar-date=/g).length,42);
 assert.equal(next().match(/calendar-next-row/g).length,7);
 assert.ok(!next().includes("abgesagt"));
-assert.match(document.querySelector("#calendarChangesList").innerHTML,/data-session-key="2026-12-28"/);
+assert.ok(document.querySelector("#calendarChangesList").children.some(row=>row.children.some(btn=>btn.dataset.sessionKey==="2026-12-28"&&btn.dataset.sessionAction==="undo")));
 const events=calendarEvents();
 assert.ok(!events.some(x=>x.undoKey));
 assert.ok(!events.some(x=>["2026-12-28","2026-12-29","2026-12-30"].includes(x.date)));
