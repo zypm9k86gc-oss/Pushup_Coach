@@ -1915,7 +1915,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=92", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=93", { updateViaCache: "none" });
 
       if (registration.waiting) {
         registration.waiting.postMessage({ type: "SKIP_WAITING" });

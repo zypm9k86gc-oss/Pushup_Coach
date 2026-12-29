@@ -19,7 +19,7 @@
 <title>SuperPaul</title>
 <script src="push-config.js?v=84"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=91"/>
+<link rel="stylesheet" href="system.css?v=93"/>
 </head>
 <body>
 <script>if(navigator.standalone===true && /iPhone/.test(navigator.userAgent))document.documentElement.classList.add("iphone-installed");</script>
@@ -60,7 +60,7 @@
 </section>
 <section class="card history-overdue-card"><details class="fold" id="overdueFold"><summary>Offene Einheiten zum Nachholen</summary><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></details></section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v92 · <time datetime="2026-12-29">29.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v93 · <time datetime="2026-12-29">29.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo" id="photoPage"><summary>Ziel &amp; Trainingsbereiche</summary>
@@ -328,7 +328,7 @@
 </details></section>
 <div aria-live="polite" class="backup-status" id="pushStatus"></div>
 <h2>Datensicherheit</h2>
-<section class="card backup-card" id="dataSecurityCard"><details class="fold" id="cloudFold"><summary>Cloud-Sicherung · Supabase</summary>
+<section class="card backup-card" id="dataSecurityCard"><details class="fold" id="cloudFold"><summary>Cloud-Sicherung</summary>
 <p class="entry-note">Melde dich auf iPhone und Mac mit demselben Konto an. Trainingsstände werden bei Verbindung automatisch synchronisiert. Die App bleibt offline nutzbar.</p>
 <dl class="backup-metadata"><dt>Konto</dt><dd id="cloudAccount">–</dd><dt>Cloud-Abgleich</dt><dd id="cloudLastSync">–</dd><dt>Cloud-Version</dt><dd id="cloudRevision">–</dd></dl>
 <form id="cloudAuthForm" class="cloud-auth"><label for="cloudEmail">E-Mail</label><input id="cloudEmail" type="email" autocapitalize="none" spellcheck="false" autocomplete="username" required><label for="cloudPassword">Passwort</label><input id="cloudPassword" type="password" autocomplete="current-password" required><div class="backup-actions"><button class="primary" type="submit" id="cloudLogin">Anmelden</button><button type="button" class="secondary-button" id="cloudRegister">Konto erstellen</button></div><button type="button" class="secondary-button wide" id="cloudForgotPassword">Passwort vergessen</button></form>
@@ -347,7 +347,7 @@
 <p class="entry-note">Tagesbackups enthalten den jeweils letzten gespeicherten Stand des Tages. Vor einer Wiederherstellung wird eine zusätzliche Kopie erstellt.</p>
 <div id="localBackupList" role="list" class="local-backup-list" aria-live="polite"></div><button type="button" class="secondary-button wide" id="refreshLocalBackupsBtn">Liste aktualisieren</button>
 </details></section>
-<section class="card backup-card"><details class="fold" id="externalFold"><summary>Externe Sicherung · iCloud Drive</summary>
+<section class="card backup-card"><details class="fold" id="externalFold"><summary>Externe Sicherung</summary>
 <p class="entry-note">Du kannst deine Trainingsdaten jederzeit als Datei sichern. Das lokale Zielbild bleibt auf diesem Gerät. Wähle beim Export „In Dateien sichern“ und anschließend iCloud Drive, sofern verfügbar. Erst nach dem Speichern bestätigst du die Sicherung.</p>
 <div class="backup-actions">
 <button id="exportBackupBtn" type="button" class="primary">Backup exportieren / teilen</button>
@@ -358,7 +358,7 @@
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
 </details></section>
 <div aria-live="polite" class="backup-status" id="backupStatus"></div>
-<footer class="release">SuperPaul v92 · <time datetime="2026-12-29">29.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
+<footer class="release">SuperPaul v93 · <time datetime="2026-12-29">29.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
 <div class="edit-dialog-head">
 <div>
@@ -422,7 +422,7 @@
 
 <dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><header><h2 id="exerciseTitle" tabindex="-1" autofocus></h2><button type="button" aria-label="Übung schließen" id="exerciseClose"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="exerciseBody"></div></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle" tabindex="-1" autofocus></h2><button type="button" aria-label="Schließen" id="guideClose"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=84"></script><script src="season.js?v=84"></script><script src="app.js?v=92"></script>
+<script src="personal.js?v=84"></script><script src="season.js?v=84"></script><script src="app.js?v=93"></script>
 <script src="coach.js?v=84"></script>
 <script src="cloud.js?v=92"></script>
 <script src="coach-report.js?v=84"></script>
@@ -468,6 +468,6 @@
   window.activateSuperPaulPage=activateSuperPaulPage;
 })();
 </script>
-<script src="navigation.js?v=92"></script>
+<script src="navigation.js?v=93"></script>
 </body>
 </html>

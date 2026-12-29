@@ -29,6 +29,7 @@
  };
  history.scrollRestoration="manual";
  function paint(d,dir=0){
+   cancelSlide();
    observer.disconnect();
    anim?.cancel();
    for(const el of main.querySelectorAll(".sp-trail,.sp-screen")){
@@ -130,6 +131,99 @@
    const state=snap();
    restore(state,0);save();
  });
+
+ // Only the two neighbouring views participate in a drag. Keep the tab bar still.
+ const tabs=Array.from(main.querySelectorAll(".page-switcher-btn"),b=>byId("page-"+b.dataset.pageTarget));
+ let drag=null,settling=null;
+ const offset=x=>"translate3d("+x+"px,0,0)";
+ function clearDrag(){
+   main.removeEventListener("touchmove",moveTab);
+   const a=drag;
+   drag=null;
+   if(!a)return;
+   if(a.frame)cancelAnimationFrame(a.frame);
+   if(a.next){
+     for(const view of [a.from,a.next]){
+       view.classList.remove("sp-drag","sp-preview");
+       for(const prop of ["--slide","--left","--top","--width"])view.style.removeProperty(prop);
+     }
+   }
+ }
+ function cancelSlide(){
+   if(settling){
+     for(const animation of settling)animation.cancel();
+     settling=null;
+   }
+   clearDrag();
+ }
+ function drawDrag(){
+   const a=drag;
+   if(!a)return;
+   a.frame=0;
+   a.from.style.setProperty("--slide",offset(a.dx));
+   a.next.style.setProperty("--slide",offset(a.dx+a.step*a.width));
+ }
+ main.addEventListener("touchstart",e=>{
+   if(settling)return;
+   clearDrag();
+   if(current||modal()||e.touches.length!==1||!page.contains(e.target)||
+      e.target.closest("input,textarea,select,[contenteditable],.weekly-bars,.backup-pair dd")||
+      document.activeElement?.matches("input,textarea,select")||window.visualViewport?.scale>1)return;
+   const t=e.touches[0];
+   if(t.clientX<24||t.clientX>innerWidth-24)return;
+   main.addEventListener("touchmove",moveTab,{passive:false});
+   drag={from:page,x:t.clientX,y:t.clientY,time:e.timeStamp,width:innerWidth,dx:0};
+ },{passive:true});
+ function moveTab(e){
+   const a=drag;
+   if(!a||settling)return;
+   if(e.touches.length!==1||current||modal()||!e.cancelable)return clearDrag();
+   const t=e.touches[0],x=t.clientX-a.x,y=Math.abs(t.clientY-a.y);
+   if(!a.next){
+     if(Math.max(Math.abs(x),y)<7)return;
+     if(Math.abs(x)<y*1.35)return clearDrag();
+     a.step=x<0?1:-1;
+     a.next=tabs[tabs.indexOf(page)+a.step];
+     if(!a.next)return clearDrag();
+     if(!reduced.matches){
+       const box=page.getBoundingClientRect();
+       a.next.style.setProperty("--width",box.width+"px");
+       a.next.style.setProperty("--left",box.left+"px");
+       a.next.style.setProperty("--top",box.top+scrollY+"px");
+       a.next.classList.add("sp-preview","sp-drag");
+       page.classList.add("sp-drag");
+     }
+   }
+   e.preventDefault();
+   a.dx=-a.step*Math.max(0,Math.min(a.width,-a.step*x));
+   if(!reduced.matches&&!a.frame)a.frame=requestAnimationFrame(drawDrag);
+ }
+ main.addEventListener("touchend",e=>{
+   const a=drag;
+   if(!a||settling)return;
+   if(!a.next||current||modal()||e.touches.length)return clearDrag();
+   const distance=Math.abs(a.dx);
+   const commit=distance>=a.width*.29||(distance>=42&&distance/(e.timeStamp-a.time)>.48);
+   function finish(){
+     const next=a.next.dataset.page;
+     cancelSlide();
+     if(commit)setActivePage(next);
+   }
+   if(reduced.matches||!page.animate)return finish();
+   if(a.frame)cancelAnimationFrame(a.frame);
+   drawDrag();
+   const end=commit?-a.step*a.width:0;
+   const opts={duration:Math.min(260,145+Math.abs(end-a.dx)*.4),easing:"cubic-bezier(.22,.75,.22,1)",fill:"forwards"};
+   settling=[page,a.next].map((view,i)=>{
+     const shift=i*a.step*a.width;
+     return view.animate([{transform:offset(a.dx+shift)},{transform:offset(end+shift)}],opts);
+   });
+   settling[0].onfinish=()=>{if(drag===a)finish();};
+ },{passive:true});
+ main.addEventListener("touchcancel",cancelSlide,{passive:true});
+ window.addEventListener("resize",cancelSlide);
+ window.addEventListener("pagehide",cancelSlide);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelSlide();});
 
  // Safari's own edge navigation cancels touch tracking. The fallback handles
  // standalone mode and browsers without a native back gesture.
