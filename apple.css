@@ -1,0 +1,127 @@
+/* SuperPaul v94beta2. Shared version picker, scoped iOS appearance. */
+.ios-progress{display:none}
+html body .app-topbar select#changeUI:not([hidden]){
+ width:auto;max-width:43%;flex:none;appearance:auto;padding:0 6px 0 11px;
+ border:0;border-radius:24px;min-height:44px;background:var(--card);color:var(--accent);font-size:14px
+}
+html.ios[data-theme=light]{
+ --bg:#f2f2f7;--card:#fff;--text:#121216;--muted:#606068;--accent:#005fce;
+ --strong:#0068dc;--soft:#e9f2ff;--wash:#f3f3f8;--pink:#cc174c;--green:#107d42;
+ --glass-bg:rgba(253,253,255,.78);--edge:#ffffffe6;--selection:#76768020;
+ --shadow:0 4px 18px #131b3521,0 1px 3px #1622410d;--hair:#3c3c4326
+}
+html.ios[data-theme=dark]{
+ --bg:#000;--card:#1c1c1e;--text:#fafafa;--muted:#b6b6bf;--accent:#64afff;
+ --strong:#0068dc;--soft:#143054;--pink:#ff6485;--green:#52da82;
+ --glass-bg:rgba(40,40,44,.81);--edge:#ffffff26;--selection:#ffffff1a;
+ --shadow:0 5px 20px #0008;--hair:#ffffff26
+}
+html.ios[data-theme] body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Helvetica Neue",Arial,sans-serif;font-size:1.0625rem;letter-spacing:-.02em}
+html.ios body .app-topbar{gap:9px}
+html.ios .app-brand{font-weight:650;letter-spacing:-.035em}
+html.ios .app .page-heading h1{font-size:clamp(1.75rem,8.7vw,2.25rem);font-weight:730;letter-spacing:-.042em}
+html.ios .app .page-heading{margin:14px 0}
+html.ios .app :is(.card,.season-goal,.milestone,.personal-record){border-radius:24px}
+html.ios .app :is(.season-goal,.milestone):empty{display:none}
+html.ios .app .season-goal{padding:20px;background:linear-gradient(112deg,var(--card) 50%,color-mix(in srgb,var(--sport) 10%,var(--card)))}
+html.ios .app .season-goal strong{font-size:clamp(1.4rem,6.6vw,1.9rem)}
+html.ios .app .season-goal small{font-size:.875rem;letter-spacing:-.01em}
+html.ios .app #calendarDayDetails{border:0;margin:0 0 14px;padding:0;scroll-margin-top:12px}
+html.ios .app .calendar-selected-heading{padding:0;margin:0 3px 8px;min-height:32px}
+html.ios .app .calendar-selected-heading h3{font-size:1rem;font-weight:500;letter-spacing:-.02em;color:var(--muted)}
+html.ios .app [data-calendar-today]{font-size:1rem;font-weight:500}
+html.ios .app .calendar-event-card,html.ios .app .training-summary{
+ display:grid;padding:18px;border:0;border-radius:26px;gap:8px;
+ background:var(--card);color:var(--text);box-shadow:0 1px 4px #00000006;opacity:1
+}
+html.ios .app .calendar-event-card{--sport:var(--accent)}
+html.ios .app .calendar-event-strength{--sport:var(--pink)}
+html.ios .app .calendar-event-head{flex-wrap:wrap;justify-content:flex-start;gap:7px;letter-spacing:normal}
+html.ios .app .calendar-event-head:before{
+ content:"";height:30px;width:30px;flex:none;border-radius:50%;
+ background:var(--sport);-webkit-mask:var(--mark) center/26px no-repeat;mask:var(--mark) center/26px no-repeat
+}
+html.ios .app .calendar-event-card .calendar-category,html.ios .app .calendar-event-card .calendar-status,html.ios .app .calendar-test-badge{
+ font-size:.875rem;line-height:1.25;color:var(--sport);text-transform:none;letter-spacing:-.015em;font-weight:600
+}
+html.ios .app .calendar-event-card .calendar-status{color:var(--muted);margin-left:auto;font-weight:500}
+html.ios .app .calendar-event-status-done .calendar-status{color:var(--green)}
+html.ios .app .calendar-event-status-overdue .calendar-status{color:var(--danger)}
+html.ios .app .calendar-event-card>strong{font-size:1.375rem;letter-spacing:-.035em;line-height:1.15}
+html.ios .app .calendar-event-card>p,html.ios .app .calendar-event-card>small,html.ios .app .ios-note{
+ font-size:.9375rem;color:var(--muted);line-height:1.4;overflow-wrap:anywhere
+}
+html.ios .app .calendar-event-card .ios-replaced{display:none}
+html.ios .app .ios-progress,.ios .training-summary .numbers{
+ display:flex;flex-wrap:wrap;gap:14px 16px;margin:6px 0;align-items:flex-start
+}
+.ios .ios-measure,.ios .training-summary .numbers>div{
+ flex:1 1 74px;font-size:.8125rem;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.ios .ios-measure b,.ios .training-summary b{font-size:1.5rem;color:var(--text);font-weight:650;letter-spacing:-.04em}
+.ios .ios-measure span{font-size:.875rem}
+.ios .ios-line{margin-top:5px;height:5px;border-radius:6px;background:linear-gradient(to right,var(--sport) var(--ratio),var(--selection) var(--ratio))}
+.ios .ios-measure:nth-child(2){--sport:var(--accent)}
+.ios .ios-measure:nth-child(3){--sport:var(--green)}
+.ios .ios-note{flex-basis:100%}
+html.ios .app #calendarDayDetails [data-calendar-open]{
+ width:100%;min-height:48px;font-size:1.0625rem;background:var(--strong);color:white;
+ font-weight:600;padding:11px 16px;border:0;border-radius:30px;letter-spacing:-.02em;opacity:1
+}
+html.ios .app #calendarDayDetails .session-action-buttons{margin:0;gap:8px}
+html.ios .app #calendarDayDetails [data-session-action]{
+ min-width:0;background:var(--wash);color:var(--accent);border:0;border-radius:30px;
+ font-size:.9375rem;min-height:44px;padding:8px;font-weight:550
+}
+html.ios .app #calendarDayDetails [data-session-action=cancel]{color:var(--danger)}
+html.ios .app .training-summary{margin-bottom:20px;gap:4px}
+.ios .training-summary small{color:var(--pink);font-weight:600;font-size:.9375rem}
+.ios .training-summary b{display:block;font-size:1.875rem}
+html.ios .app :is(#page-settings,#page-history):not(.sp-trail)>h2{font-size:1rem;margin:22px 14px 8px;font-weight:550}
+html.ios .app .calendar-month-button{min-width:44px;min-height:44px}
+html.ios .app .calendar-day-selected .calendar-day-number{background:var(--strong);color:white}
+/* Elevated controls only. Opaque baseline where backdrop blur is unavailable. */
+html.ios[data-theme] body .app .page-switcher,html.ios body :is(#themeBtn,#subBack),html.ios body .app-topbar select#changeUI:not([hidden]){
+ background:var(--card);border:1px solid var(--edge);
+ box-shadow:inset 0 1px 1px var(--edge),var(--shadow)
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html.ios[data-theme] body .app .page-switcher,html.ios body :is(#themeBtn,#subBack),html.ios body .app-topbar select#changeUI:not([hidden]){
+  background:linear-gradient(155deg,#ffffff15,transparent 55%,#ffffff0d),var(--glass-bg);
+  -webkit-backdrop-filter:saturate(185%) blur(26px);backdrop-filter:saturate(185%) blur(26px)
+ }
+}
+html.ios[data-theme] body .app .page-switcher{border-radius:42px;padding:5px;width:min(610px,calc(100% - 22px));grid-template-columns:1.05fr .85fr .88fr .96fr 1.26fr}
+html.ios[data-theme] body .app .page-switcher-btn{border-radius:32px;font-size:clamp(9px,2.72vw,12px);font-weight:550;color:var(--text)}
+html.ios[data-theme] body .app .page-switcher-btn.active{background:var(--selection);color:var(--accent);font-weight:650;--soft:var(--card)}
+@media(prefers-reduced-motion:no-preference){
+ .ios .page-switcher-btn:active,.ios [data-calendar-open]:active{transform:scale(.97)}
+}
+@media(max-width:365px){
+ html.ios .app .calendar-event-card{padding:14px}
+ html.ios .app .ios-progress{gap:12px 8px}
+ .ios .ios-measure b{font-size:1.25rem}
+ .ios .ios-measure span{font-size:.8125rem}
+ html.ios .app .app-topbar{gap:5px}
+ html.ios .app .app-brand{font-size:16px;gap:4px}
+ html.ios[data-theme] body .app .page-switcher{width:calc(100% - 10px);padding:3px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html.ios[data-theme] body .app .page-switcher,html.ios body :is(#themeBtn,#subBack),html.ios body .app-topbar select#changeUI:not([hidden]){
+  background:var(--card);border-color:var(--muted);backdrop-filter:none;-webkit-backdrop-filter:none
+ }
+}
+html.ios .app .calendar-event-strength .calendar-event-head .calendar-category{font-size:clamp(1rem,4.8vw,1.3rem);letter-spacing:-.03em;color:var(--text);font-weight:680}
+html.ios .app .calendar-event-strength>strong.same-title{display:none}
+html.ios .app .calendar-event-strength .calendar-status{font-size:.8125rem}
+html.ios .app .calendar-event-strength .calendar-event-head{gap:5px}
+html.ios .app .calendar-event-strength .calendar-event-head:before{width:26px}
+html.ios .app .calendar-event-card .ios-measure{flex:1 1 auto}
+html.ios .app .calendar-event-card .ios-measure:nth-child(2){flex-grow:1.3}
+html.ios .app .calendar-event-card .ios-measure:first-child{--sport:var(--pink)}
+html.ios .app .calendar-event-card .ios-measure:nth-child(3){--sport:var(--green)}
+html.ios .app .calendar-event-card .ios-note{font-size:.875rem}
+html.ios .app .calendar-selected-heading{margin-bottom:5px}
+html.ios .app .calendar-event-card .ios-line{height:6px;margin-top:8px}
+html.ios .app .calendar-event-card .ios-measure b{line-height:1.5}
+html.ios .app .calendar-event-card .ios-measure:nth-child(2):last-of-type{--sport:var(--accent)}

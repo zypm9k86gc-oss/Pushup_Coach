@@ -1,8 +1,9 @@
-const CACHE = "super-paul-v94beta";
+const CACHE = "super-paul-v94beta2";
 const CORE = [
   "./",
   "./beta.css?v=94beta",
-  "./beta.js?v=94beta",
+  "./beta2.js?v=94beta2",
+  "./apple.css?v=94beta2",
   "./navigation.js?v=94",
   "./interface.js?v=88",
   "./photos.js?v=84",

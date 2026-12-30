@@ -6,6 +6,7 @@ Die neuesten Änderungen stehen oben. Die Versionsnummer verlinkt den jeweiligen
 
 | Version | Datum | Änderungen |
 | --- | --- | --- |
+| [v94beta2](https://zypm9k86gc-oss.github.io/Pushup_Coach/?ui=v94beta2) | 30.12.2026 | iOS-orientierte Oberfläche mit Systemschrift, schwebender Tab-Leiste und Trainingsfortschritt. Versionsauswahl oben, alternativ [Beta 1](https://zypm9k86gc-oss.github.io/Pushup_Coach/?ui=v94beta) oder [v94](https://zypm9k86gc-oss.github.io/Pushup_Coach/?ui=v94). |
 | v94beta | 30.12.2026 | [Neue Oberfläche](https://zypm9k86gc-oss.github.io/Pushup_Coach/?ui=v94beta) mit Tagesziel und Trainingssummen. [Zurück zu v94](https://zypm9k86gc-oss.github.io/Pushup_Coach/?ui=v94) über die Kopfzeile. Die Auswahl wird lokal gespeichert. Die Trainingslogik bleibt gleich. [Sicherungsstand](https://github.com/zypm9k86gc-oss/Pushup_Coach/tree/backup/v94-before-beta) |
 | [v94](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/78208743a61b177ceb9c44121a03024fdd26341d) | 29.12.2026 | Die Hauptnavigation erkennt auch kurze Wischgesten, wertet die Fingerposition beim Loslassen aus und lässt Wischstarts in Randbereichen, auf Karten und über der Tab-Leiste zu. |
 | [v93](https://github.com/zypm9k86gc-oss/Pushup_Coach/commit/6e8c34a2a908f3b06ac0c14396ed3da688f912d2) | 29.12.2026 | Die fünf Hauptseiten folgen beim seitlichen Wischen dem Finger. Kurze Gesten federn zurück. Bei reduzierter Bewegung entfällt die Animation. Die Menüzeilen heißen Cloud-Sicherung und Externe Sicherung. |
