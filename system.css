@@ -552,3 +552,16 @@ html body .app .cancelled-session button{
 
 /* Reserve horizontal drags before iOS starts scrolling. */
 .app:not(.sp-deep) :is(.page-view,.app-topbar,.page-switcher){touch-action:pan-y pinch-zoom}
+
+html body #sessionActionDialog{padding:18px;box-sizing:border-box;overflow-x:hidden}
+#sessionActionDialog .session-dialog-body{grid-template-columns:minmax(0,1fr)}
+#sessionActionDialog .edit-dialog-title{font-size:20px;line-height:1.22}
+#sessionActionDialog #sessionNewDate{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;color:var(--text);font:inherit;font-size:17px}
+#sessionNewDate::-webkit-date-and-time-value{text-align:left}
+#sessionActionDialog .quick-dates{display:flex;gap:8px;margin:10px 0}
+#sessionActionDialog .quick-dates button{flex:1;min-height:44px}
+#sessionActionDialog .quick-dates [aria-pressed=true]{background:var(--accent);color:white}
+#sessionActionDialog #sessionMovePreview{font-size:15px;line-height:1.4;color:var(--text)}
+#sessionActionDialog #sessionMovePreview.invalid{color:var(--danger)}
+#sessionActionDialog button:disabled{opacity:.42}
+#sessionActionDialog .edit-dialog-actions{margin-top:4px}

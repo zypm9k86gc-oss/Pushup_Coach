@@ -18,9 +18,23 @@ for(const day of year){
   assert.equal(day.pushups,100);
   assert.equal(day.plank,0);
   const items=circuit(day.date).exercises;
+  const count=group=>items.filter(x=>x.group===group).length;
+  assert.ok([1,2].includes(count("Rumpf")));
+  assert.equal(count("Beinkraft"),1);
+  assert.ok([3,4].includes(count("Knie")+count("Sprunggelenk")+count("Knie & Sprunggelenk")));
+  assert.ok(count("Knie")&&count("Sprunggelenk"));
+  assert.equal(new Set(items.map(x=>x.id)).size,items.length);
+  assert.ok(items.every(x=>x.reps>0&&x.sets>0));
+  const seconds=23*60+items.reduce((sum,e)=>sum+e.work+60*e.sets,0);
+  assert.equal(circuit(day.date).minutes,Math.ceil(seconds/60));
+  assert.ok(seconds<=3600);
   assert.ok(items[0].sets>=2);
   assert.ok(items.every(x=>x.name&&x.prescription&&x.description));
 }
+assert.ok(circuit("2027-01-11").exercises[0].reps>circuit("2027-01-04").exercises[0].reps);
+assert.ok(circuit("2027-01-25").light&&circuit("2027-05-07").light);
+assert.equal(circuit("2027-11-08").level,4);
+assert.ok(circuit("2027-11-08").exercises[0].reps>circuit("2027-01-04").exercises[0].reps);
 for(const session of RUN_SESSIONS){
   const bytes=workoutBytes({...session,scheduledDate:session.date});
   const view=new DataView(bytes.buffer);

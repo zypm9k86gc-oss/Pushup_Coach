@@ -19,7 +19,7 @@
 <title>SuperPaul</title>
 <script src="push-config.js?v=84"></script>
 <script defer="" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
-<link rel="stylesheet" href="system.css?v=94"/>
+<link rel="stylesheet" href="system.css?v=95"/>
 <link id="betaStyle" rel="stylesheet" href="beta.css?v=94beta">
 <style>
 .beta-stats,.training-summary,#changeUI[hidden]{display:none}
@@ -71,14 +71,14 @@ html body #changeUI:not([hidden]){margin-left:auto;background:var(--soft);color:
 </section>
 <section class="card history-overdue-card"><details class="fold" id="overdueFold"><summary>Offene Einheiten zum Nachholen</summary><p class="history-help">Versäumte gemeinsame Kraft- und Stabilitätseinheiten sowie Läufe bleiben hier sichtbar, bis du sie nachgeholt oder abgesagt hast.</p><div id="historyOverdueWorkouts"></div></details></section>
 <section class="card calendar-next-card"><div class="entry-heading">Nächste geplante Einheiten</div><div id="calendarNextSessions"></div></section>
-<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v94 · <time datetime="2026-12-29">29.12.2026</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
+<section class="card yearNotes"><strong>Trainingsrhythmus 2027</strong><p>Mo, Mi, Fr · Kraft &amp; Stabilität mit je 100 Liegestützen. Di, Do, So · Laufen bis zum Halbmarathon. Samstag ist regulär frei. Ausnahme ist der Wettkampf am 8. Mai.</p></section><footer class="release">SuperPaul v95 · <time datetime="2027-01-02">02.01.2027</time></footer></section><section class="page-view" data-page="strength" id="page-strength"><div class="page-heading">
 <h1>Kraft &amp; Stabilität</h1></div><div class="season-goal" id="strengthGoal"></div><section class="milestone" id="pushMilestone"></section>
 <button type="button" class="personal-record" id="strengthRecord" hidden></button>
 <details class="local-photo" id="photoPage"><summary>Ziel &amp; Trainingsbereiche</summary>
 <div class="entry-heading">Getting Stronger · 2027</div>
 <p>Montag, Mittwoch und Freitag jeweils 100 Liegestütze, verteilt auf 5 × 20 oder 10 × 10.</p>
 <div class="entry-heading">Rumpf &amp; Stabilität</div>
-<p>Dead Bug, Reverse Crunch und Vierfüßler diagonal im Wechsel. Dazu kommen Übungen für Beine, Rücken und Arme mit dem Gymnastikband.</p>
+<p>Pro Einheit 1–2 wechselnde Rumpfübungen, eine Beinübung und 3–4 Übungen für Knie und Sprunggelenke. Montags und freitags kommt in regulären Wochen eine Bandübung dazu.</p><p>Maximal 60 Minuten mit Pausen. Die Wiederholungen steigen über drei Wochen. Jede vierte Woche ist leichter. Alle zehn Wochen folgt eine neue Stufe, bis Stufe 5 erreicht ist.</p>
 <div class="entry-heading">Dein Zielbild</div>
 <form id="goalActivation" autocomplete="off" hidden>
 <label for="goalCode">Einmaliger Freischaltcode</label>
@@ -171,10 +171,10 @@ html body #changeUI:not([hidden]){margin-left:auto;background:var(--soft);color:
 </div>
 </div>
 <div class="knee-card combined-knee" hidden>
-<div class="entry-heading">Rumpf, Kraft &amp; Beine</div>
+<div class="entry-heading">Rumpf, Beinkraft &amp; Stabilität</div>
 <div id="kneeProgram"></div>
-<div class="knee-batteries" id="kneeBatteries"></div>
 <div id="kneeExercises"></div>
+<div class="knee-batteries" id="kneeBatteries"></div>
 <div class="knee-progress" id="kneeProgress"></div>
 <button id="toggleKneeDone" type="button">Alle Pflichtsätze markieren / zurücksetzen</button>
 </div>
@@ -369,7 +369,7 @@ html body #changeUI:not([hidden]){margin-left:auto;background:var(--soft);color:
 <p class="entry-note">Wichtig: Bei Löschung aller Web-App-Daten können auch lokale Sicherungen verloren gehen. Eine externe Kopie schützt zusätzlich.</p>
 </details></section>
 <div aria-live="polite" class="backup-status" id="backupStatus"></div>
-<footer class="release">SuperPaul v94 · <time datetime="2026-12-29">29.12.2026</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
+<footer class="release">SuperPaul v95 · <time datetime="2027-01-02">02.01.2027</time></footer></section></main><dialog class="edit-dialog stretch-photo-dialog" id="stretchPhotoDialog" aria-labelledby="stretchPhotoTitle" aria-describedby="stretchPhotoDescription"><div class="edit-dialog-head"><strong id="stretchPhotoTitle">Übungsfoto</strong><button type="button" class="secondary-button" id="stretchPhotoClose" autofocus>Schließen</button></div><img id="stretchPhotoLarge" alt="" referrerpolicy="no-referrer"><p id="stretchPhotoDescription"></p><a id="stretchPhotoLink" target="_blank" rel="noopener noreferrer"></a></dialog><dialog class="edit-dialog" id="editRecordDialog">
 <form id="editRecordForm" method="dialog">
 <div class="edit-dialog-head">
 <div>
@@ -422,7 +422,8 @@ html body #changeUI:not([hidden]){margin-left:auto;background:var(--soft);color:
   <input id="sessionActionType" type="hidden"/><input id="sessionActionKey" type="hidden"/><input id="sessionActionMode" type="hidden"/>
   <div class="session-dialog-body">
     <div id="sessionMoveFields" hidden><label class="edit-field" for="sessionNewDate"><span>Neuer Trainingstag</span><input id="sessionNewDate" type="date"/></label>
-      <p class="entry-note">Kraft und Stabilität werden immer gemeinsam verschoben oder abgesagt. Laufeinheiten bleiben separat. Auch Samstag ist als Ersatztermin möglich. Eine geplante Einheit derselben Trainingsart am Zieltermin kann ersetzt werden. Absolvierte Einheiten und der Wettkampf bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
+      <div class="quick-dates"><button type="button" data-quick-date>Heute</button><button type="button" data-quick-date>Morgen</button></div>
+      <p class="entry-note">Samstag ist möglich. Bereits begonnene Einheiten und der Wettkampftag bleiben geschützt.</p><p id="sessionMovePreview" class="session-action-note" role="status" aria-live="polite"></p></div>
     <div id="sessionReasonFields"><div class="label">Grund auswählen (Pflicht bei Absage)</div>
     <div class="session-reason-buttons"><button type="button" data-session-reason="Keine Zeit" aria-pressed="false">Keine Zeit</button>
       <button type="button" data-session-reason="Krank/schlapp" aria-pressed="false">Krank/schlapp</button>
@@ -433,7 +434,7 @@ html body #changeUI:not([hidden]){margin-left:auto;background:var(--soft);color:
 
 <dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><header><h2 id="exerciseTitle" tabindex="-1" autofocus></h2><button type="button" aria-label="Übung schließen" id="exerciseClose"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="exerciseBody"></div></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><header><h2 id="guideTitle" tabindex="-1" autofocus></h2><button type="button" aria-label="Schließen" id="guideClose"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="guideBody"></div></dialog>
-<script src="personal.js?v=84"></script><script src="season.js?v=84"></script><script src="app.js?v=94"></script>
+<script src="personal.js?v=84"></script><script src="season.js?v=95"></script><script src="app.js?v=95"></script>
 <script src="coach.js?v=84"></script>
 <script src="cloud.js?v=92"></script>
 <script src="coach-report.js?v=84"></script>
@@ -480,7 +481,7 @@ html body #changeUI:not([hidden]){margin-left:auto;background:var(--soft);color:
 })();
 </script>
 <script src="navigation.js?v=94"></script>
-<script src="beta2.js?v=94beta2"></script>
+<script src="beta2.js?v=95"></script>
 <script src="wording.js?v=94beta2.1"></script>
 </body>
 </html>

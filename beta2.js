@@ -105,11 +105,11 @@
     toggle.value=value;
     toggle.hidden=false;
     document.querySelectorAll('.release').forEach(el=>{
-      el.firstChild.textContent='SuperPaul '+value+' · ';
+      el.firstChild.textContent='SuperPaul v95 · ';
       const date=el.querySelector('time');
       if(date){
-        date.dateTime=beta?'2026-12-30':'2026-12-29';
-        date.textContent=beta?'30.12.2026':'29.12.2026';
+        date.dateTime='2027-01-02';
+        date.textContent='02.01.2027';
       }
     });
   }

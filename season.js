@@ -31,34 +31,62 @@ function strengthDay(k){
   return [1,3,5].includes(new Date(k+"T12:00:00").getDay());
 }
 function strengthYear(){
-  return Array.from({length:365},(_,i)=>({date:new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10),pushups:100,plank:0,sets:"5 × 20 oder 10 × 10 über den Tag"})).filter(x=>strengthDay(x.date));
+  return Array.from({length:365},(_,i)=>({date:new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10),pushups:100,plank:0,sets:"5 × 20 oder 10 × 10 mit kurzen Pausen"})).filter(x=>strengthDay(x.date));
 }
+// The source date fixes both progression and exercise IDs when a session moves.
+const circuits2027=new Map();
 function circuit(k){
-  const day=new Date(k+"T12:00:00").getDay();
-  const week=Math.floor((Date.parse(k)-Date.parse("2027-01-01"))/604800000);
+  if(circuits2027.has(k))return circuits2027.get(k);
+  const day=new Date(k+"T12:00:00Z").getUTCDay();
+  const week=Math.max(0,Math.floor((Date.parse(k)-Date.parse("2027-01-04"))/604800000));
   const light=week%4===3||(k>="2027-05-01"&&k<="2027-05-10");
-  const exercise=(id,name,reps,description)=>({id,name,sets:light?2:3,prescription:reps,description});
+  const level=light?0:Math.min(4,Math.floor(week/10));
+  const extra=light?0:Math.min(2,week%4);
+  const reps=6+level+extra;
+  const slot=day===1?0:day===3?1:2;
+  const exercises=[];
+  function add(group,id,name,sets,n,side,description,seconds=3){
+    exercises.push({id,name,group,sets,reps:n,prescription:n+(side?" je Seite":" Wiederholungen"),
+      description,work:sets*n*(side?2:1)*seconds});
+  }
   const core=[
-    exercise("deadbug","Dead Bug","12 je Seite","In Rückenlage Arm und gegenüberliegendes Bein langsam strecken und zurückführen. Rücken am Boden lassen."),
-    exercise("curl","Reverse Crunch","15 Wiederholungen","In Rückenlage die gebeugten Knie zur Brust ziehen, Becken leicht anrollen und langsam absenken."),
-    exercise("diagonal","Vierfüßler diagonal","12 je Seite","Gegenüberliegenden Arm und Bein ausstrecken, dann Ellenbogen und Knie unter dem Bauch zusammenführen.")
+    ()=>add("Rumpf","deadbug","Dead Bug",2,reps,true,"In Rückenlage Arm und gegenüberliegendes Bein langsam strecken und zurückführen. Rücken am Boden lassen."),
+    ()=>add("Rumpf","curl","Reverse Crunch",2,reps+4,false,"In Rückenlage Knie zur Brust ziehen, Becken leicht einrollen und ohne Schwung absenken."),
+    ()=>add("Rumpf","diagonal","Vierfüßler diagonal",2,reps,true,"Gegenüberliegenden Arm und Bein strecken. Unter dem Bauch Ellenbogen und Knie zusammenführen.")
   ];
-  const extras=[
-    [],
-    [exercise("row","Rudern mit Band","15 Wiederholungen","Im Sitzen Band um die Fußmitte legen. Ellenbogen eng am Körper nach hinten ziehen.")],
-    [exercise("split","Ausfallschritte rückwärts","10 je Bein","Zurücktreten, beide Knie beugen und über den vorderen Fuß aufrichten. Bei Bedarf abstützen."),exercise("calf","Wadenheben einbeinig","12 je Bein","Mit Halt auf die Zehenspitzen steigen und langsam absenken.")],
-    [exercise("pull","Band auseinanderziehen","15 Wiederholungen","Mit fast gestreckten Armen das Band vor der Brust nach außen ziehen, kontrolliert zurück.")],
-    [],
-    [exercise("step","Step-down","10 je Bein","Auf niedriger Stufe stehen und freie Ferse langsam zum Boden senken. Standknie über dem Fuß führen."),exercise("bridge","Hüftbrücke mit Band","15 Wiederholungen","Band oberhalb der Knie. Hüfte anheben und absenken, Knie leicht nach außen drücken.")],
-    [exercise("biceps","Bizepscurls mit Band","12 je Arm","Auf das Band stellen, Ellenbogen am Körper lassen und Hände zur Schulter ziehen.")]
-  ];
-  // Move Tuesday leg work to Monday and rotate Saturday band work into Wednesday.
-  if(day===1)extras[1].push(...extras[2]);
-  if(day===3)extras[3].push(...extras[6]);
-  const exercises=[core[Math.floor(Date.parse(k)/86400000)%3],...(k>="2027-05-04"&&k<="2027-05-10"?[]:extras[day])];
-  return {day,exercises,notes:[light?"Entlastung · leichtes Band wählen.":"Erst bei sauberen Wiederholungen den Bandwiderstand erhöhen.","Liegestütze mit Reserve ausführen, bei Bedarf erhöht. Bei Schmerzen pausieren."]};
-}
+  const first=(slot+week)%3;
+  core[first]();
+  if(!light&&slot===1)core[(first+1)%3]();
 
+  const legSets=light?2:3;
+  if(slot===0)add("Beinkraft","split","Ausfallschritte rückwärts",legSets,reps,true,"Zurücktreten, beide Knie beugen und über den vorderen Fuß aufrichten. Bei Bedarf abstützen.",level>=3?4:3);
+  if(slot===1)add("Beinkraft","step-up","Step-ups",legSets,reps,true,"Auf eine niedrige, stabile Stufe steigen. Über den ganzen Fuß hochdrücken und kontrolliert zurücksteigen.",level>=3?4:3);
+  if(slot===2)add("Beinkraft","bridge","Hüftbrücke mit Band",legSets,reps+6,false,"Band oberhalb der Knie. Hüfte anheben und absenken, Knie leicht nach außen drücken.",level>=3?4:3);
+
+  const sets=light?1:2;
+  add("Knie","step","Step-down",sets,reps,true,"Auf einer niedrigen Stufe die freie Ferse langsam zum Boden senken. Standknie über dem Fuß führen.");
+  add("Sprunggelenk","calf","Einbeiniges Wadenheben",sets,reps+3,true,"Mit Halt auf den Fußballen steigen und die Ferse langsam absenken.");
+  if(slot===1)add("Knie & Sprunggelenk","step-stick","Seitliches Step & Stick",sets,Math.ceil(reps/2),true,"Seitlich auf ein Bein steigen. Zwei Sekunden stabil stehen und zurücksteigen.",5);
+  else add("Knie & Sprunggelenk","star-reach","Star Reach",sets,Math.ceil(reps/3),true,"Auf einem Bein stehen. Je Runde mit dem freien Fuß vorn, seitlich und hinten auftippen. Das Standknie stabil halten.",8);
+  if(!light&&slot!==1)add("Knie & Sprunggelenk","lateral-tap","Seitliche Toe Taps",2,reps,true,"Standbein leicht beugen. Mit dem freien Fuß seitlich auftippen und zurückführen. Becken gerade halten.");
+  const band=level>=2&&!light?"mittleres":"leichtes";
+  if(!light&&slot===0)add("Rücken","row","Rudern mit Band",2,reps+4,false,"Im Sitzen das Band sicher um die Fußmitte legen. Ellenbogen eng am Körper nach hinten ziehen.");
+  if(!light&&slot===2)add("Schultern","pull","Band auseinanderziehen",2,reps+4,false,"Mit fast gestreckten Armen das Band vor der Brust nach außen ziehen, kontrolliert zurück.");
+
+  // 5 min warm-up, 15 min push-ups including rests, 3 min cool-down.
+  // Rest between sets, allow a minute for each change of exercise.
+  const seconds=23*60+exercises.reduce((sum,e)=>sum+e.work+(e.sets-1)*60+60,0);
+  const minutes=Math.ceil(seconds/60);
+  const notes=[
+    (light?"Entlastung":"Stufe "+(level+1)+" von 5")+" · ca. "+minutes+" Min. mit Pausen",
+    "5 Min. aufwärmen, 15 Min. für Liegestütze, 3 Min. auslaufen oder lockern. Zwischen Sätzen und Übungen je 1 Min. Pause.",
+    (slot===1?"":"Bei Bandübungen "+band+" Band wählen. ")+(level>=3?"Bei der Beinübung 3 Sekunden absenken. ":"")+"Nur steigern, wenn die Bewegung sauber bleibt. Bei Bedarf weniger Wiederholungen oder erhöhte Liegestütze.",
+    "Bei Schmerzen aufhören. Nach 57 Min. zum Auslockern wechseln, nach 60 Min. beenden."
+  ];
+  const result={day,exercises,notes,minutes,level,light};
+  circuits2027.set(k,result);
+  return result;
+}
 const seasonEl=id=>document.getElementById(id);
 function renderSeasonStrength(open){
   const modern=(open?.sourceDate||todayKey())>="2027";
