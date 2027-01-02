@@ -22,7 +22,8 @@
    return s.textContent.trim();
  };
  let page=rootPage(),path=[],current=null,restoring=false,finishTarget=null,anim=null;
- const snap=()=>({page:page.dataset.page,path,scroll:window.scrollY});
+ const snap=()=>({page:page.dataset.page,path,scroll:window.scrollY,
+   workout:current?.id==="workoutPreview"?[current.dataset.kind,current.dataset.key]:null});
  const save=(value=snap(),push=false)=>{
    const state={...history.state,superPaulPage:value};
    if(push)history.pushState(state,"");else history.replaceState(state,"");
@@ -111,6 +112,12 @@
      for(const k of state.path){
        const child=find(d||page,k);
        if(!child||child.closest("[hidden]"))break;
+       if(child.id==="workoutPreview"){
+         if(!state.workout)break;
+         const [kind,key]=state.workout;
+         child.dataset.kind=kind;child.dataset.key=key;
+         prepareWorkoutPreview(kind,key);
+       }
        child.prepareView?.();
        d=child;
      }

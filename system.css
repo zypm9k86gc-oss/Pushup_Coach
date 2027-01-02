@@ -565,3 +565,10 @@ html body #sessionActionDialog{padding:18px;box-sizing:border-box;overflow-x:hid
 #sessionActionDialog #sessionMovePreview.invalid{color:var(--danger)}
 #sessionActionDialog button:disabled{opacity:.42}
 #sessionActionDialog .edit-dialog-actions{margin-top:4px}
+
+.app #previewContent{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.app #previewContent .entry-note{line-height:1.45;margin:0}
+.app #previewContent .run-steps{padding-left:22px;line-height:1.55}
+.app #previewContent .run-stretch-card{display:block}
+.app #previewContent>.primary{min-height:50px;margin-top:8px}
+.app #previewContent .exercise-battery-title .info{margin-left:6px}

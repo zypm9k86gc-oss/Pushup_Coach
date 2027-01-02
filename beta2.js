@@ -1,15 +1,9 @@
-// Display preference only. The v94 app owns all training and sync state.
+// v96 is the standard design. Previously shared design links still work.
 (() => {
-  const key = 'superPaul.interface94';
-  const appearance = 'superPaul.appearance94beta2';
   const url = new URL(location.href);
   const requested = url.searchParams.get('ui');
-  let preference;
-  try { preference = localStorage.getItem(appearance);
-    if(!preference && localStorage.getItem(key)==='v94') preference='v94'; } catch {}
-  const explicit = ['v94','v94beta','v94beta2'].includes(requested);
+  const explicit = ['v94','v94beta','v94beta2','v96'].includes(requested);
   const sheet = document.getElementById('betaStyle');
-  const toggle = document.getElementById('changeUI');
   const day = document.getElementById('calendarDayDetails');
   const plan = document.querySelector('.plan-control-card');
   const calendar = document.querySelector('.calendar-card');
@@ -88,11 +82,11 @@
   }
   new MutationObserver(formatDay).observe(day,{childList:true});
   formatDay();
-  function apply(value,save){
+  function apply(value){
     if(value==='v94beta2' && !document.getElementById('appleStyle').sheet) value='v94beta';
     if(value==='v94beta' && !sheet.sheet) value='v94';
     const beta=value!=='v94';
-    if(save) try {localStorage.setItem(appearance,value);} catch {}
+
     document.documentElement.classList.toggle('beta',value==='v94beta');
     document.documentElement.classList.toggle('ios',value==='v94beta2');
     if(beta){
@@ -102,10 +96,9 @@
       calendar.before(plan);
       document.getElementById('calendarGrid').after(day);
     }
-    toggle.value=value;
-    toggle.hidden=false;
+
     document.querySelectorAll('.release').forEach(el=>{
-      el.firstChild.textContent='SuperPaul v95 · ';
+      el.firstChild.textContent='SuperPaul v96 · ';
       const date=el.querySelector('time');
       if(date){
         date.dateTime='2027-01-02';
@@ -122,8 +115,8 @@
     document.querySelector('meta[name="theme-color"]').content=document.documentElement.classList.contains("beta")?(night?"#091813":"#f6f7f2"):(night?"#000000":"#f2f2f7");
   }
   new MutationObserver(tint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","class"]});
-  apply(explicit?requested:(preference||'v94beta2'),explicit);
-  toggle.addEventListener('change',()=>{apply(toggle.value,true);toggle.blur();});
+  apply(explicit && requested!=="v96"?requested:"v94beta2");
+  tint();
   document.addEventListener('click',e=>{
     if(document.documentElement.matches('.beta,.ios') && e.target.closest('[data-calendar-date]') && day.getBoundingClientRect().top<0)
       day.scrollIntoView({block:'start'});

@@ -295,7 +295,7 @@ function calendarRenderDayDetails(events){
   else html+='<div class="calendar-event-list">'+selected.map(function(e){
     const page=e.category==="run"||e.category==="stretch"?"running":"strength";
     const actions=e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&!e.race&&!e.runDone?sessionActionButtons(e.category,e.sessionKey):e.undoKey?'<button data-session-action="undo" data-session-type="'+e.category+'" data-session-key="'+e.undoKey+'">Rückgängig</button>':"";
-    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+(e.undoKey?"":'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+(e.category==="strength"&&e.sessionKey&&e.status!=="done"&&e.date<=todayKey()?' data-calendar-strength="'+e.sessionKey+'"':"")+(e.category==="run"&&e.sessionKey&&(e.status==="planned"||e.status==="overdue")&&(e.date<=todayKey()||e.runDone)?' data-calendar-run="'+e.sessionKey+'"':"")+'>Training öffnen</button>')+actions+'</article>';
+    return '<article class="calendar-event-card calendar-event-'+e.category+' calendar-event-status-'+e.status+'"><div class="calendar-event-head"><span class="calendar-category">'+calendarCategoryText(e.category)+'</span><span class="calendar-status">'+calendarStatusText(e)+'</span>'+(e.benchmark?'<span class="calendar-test-badge">Test</span>':"")+'</div><strong>'+e.title+'</strong><p>'+e.detail+'</p>'+(e.moved?'<small>Verschoben vom '+fmtDateDE(e.sourceDate)+' · '+(e.reason||"")+'</small>':"")+(e.undoKey?"":'<button type="button" class="secondary-button" data-calendar-open="'+page+'"'+' data-workout-key="'+e.sessionKey+'"'+'>Training öffnen</button>')+actions+'</article>';
   }).join("")+'</div>';
   box.innerHTML=html;
 }
@@ -366,8 +366,135 @@ document.addEventListener("click",function(event){
   const today=event.target.closest("[data-calendar-today]");
   if(today){calendarSelectedDate=todayKey();calendarMonthKey=todayKey().slice(0,7);renderCalendar();return;}
   const open=event.target.closest("[data-calendar-open]");
-  if(open){if(open.dataset.calendarStrength){if(!selectStrengthSession(open.dataset.calendarStrength))return;save();render();}if(open.dataset.calendarRun){state.activeRunSessionId=open.dataset.calendarRun;save();}setActivePage(open.dataset.calendarOpen);return;}
+  if(open)openCalendarWorkout(open);
 });
+
+// Calendar previews never change the active workout or persist form inputs.
+function previewSession(type,key){
+  if(type!=="strength"&&type!=="run")return null;
+  const item=type==="strength"?planForDate(key):RUN_SESSIONS.find(r=>r.id===key);
+  const action=getSessionAction(type,key);
+  if(!item||action?.status==="cancelled")return null;
+  const date=action?.newDate||item.date;
+  return {type,key,item,date,done:sessionMoveDone(type,item,date)};
+}
+function todayPlan(type,key){
+  const s=previewSession(type,key),today=todayKey();
+  if(!s)return {problem:"Das Training ist nicht mehr verfügbar."};
+  if(s.date===today&&!s.done)return {problem:"Heute geplant"};
+  if(s.done)return {problem:"Training abgeschlossen"};
+  if(s.item.race)return {problem:"Der Wettkampftermin bleibt fest."};
+  if(isPlanPaused())return {problem:"Der Trainingsplan ist pausiert."};
+  const problem=sessionMoveProblem(type,key,today);
+  if(problem)return {problem};
+  if(!backupLoadOK)return {problem:"Bitte zuerst die lokalen Trainingsdaten wiederherstellen."};
+  if(timer||timerElapsed)return {problem:"Bitte zuerst den Plank-Timer stoppen."};
+  const other=type==="run"?"strength":"run";
+  const conflicts=sessionMoveConflicts(type,key,today);
+  if(type==="run"&&conflicts.some(c=>stretchProgress(c.key).count))return {problem:"Die heutige Dehnroutine wurde bereits begonnen."};
+  const cancel=sessionMoveConflicts(other,null,today).filter(c=>{
+    if(c.item.race||sessionMoveDone(other,c.item,today))return false;
+    return other==="run"?!stretchProgress(c.key).count:!hasCombinedProgress({...c.item,sourceDate:c.key,date:today});
+  });
+  const names=[...conflicts,...cancel].map(c=>c.item.title||"Kraft & Stabilität");
+  return {today,other,conflicts,cancel,names,sourceDate:s.date};
+}
+function movePreviewToday(type,key,expected){
+  const plan=todayPlan(type,key);
+  if(plan.problem||plan.sourceDate!==expected){alert(plan.problem||"Der Termin hat sich geändert. Öffne das Training erneut.");return;}
+  if(plan.names.length&&!confirm("Training auf heute verschieben?\n\nDiese Einheiten werden abgesagt.\n"+plan.names.join("\n")))return;
+  const before=JSON.stringify(state),priorDay=calendarSelectedDate,priorMonth=calendarMonthKey;
+  try{
+    if(type==="strength")stashActiveStrengthInputs();
+    for(const c of plan.cancel){
+      const id=plan.other+":"+c.key;
+      state.sessionActions[id]={status:"cancelled",reason:"Anderes Training gewählt",replacedDate:plan.today,
+        previousAction:state.sessionActions[id]||null,updatedAt:new Date().toISOString()};
+      if(plan.other==="run"&&state.activeRunSessionId===c.key)state.activeRunSessionId=null;
+      if(plan.other==="strength"&&state.activeStrengthSessionDate===c.key)state.activeStrengthSessionDate=null;
+    }
+    const update={status:"moved",newDate:plan.today,updatedAt:new Date().toISOString()};
+    if(!applySessionChange(type,key,"move",update,plan.conflicts))throw Error("Training nicht mehr verfügbar");
+    if(type==="strength")state.activeStrengthSessionDate=key;
+    else state.activeRunSessionId=key;
+    save();
+  }catch(error){
+    state=JSON.parse(before);calendarSelectedDate=priorDay;calendarMonthKey=priorMonth;
+    alert("Das Training konnte nicht verschoben werden. Bitte prüfe den lokalen Speicher und versuche es erneut.");return;
+  }
+  updateReminderCalendar();
+  render();
+  setActivePage(type==="strength"?"strength":"running");
+}
+function prepareWorkoutPreview(type,key){
+  const host=document.getElementById("workoutPreview"),box=document.getElementById("previewContent");
+  const s=previewSession(type,key);
+  box.replaceChildren();
+  if(!s){box.textContent="Das Training ist nicht mehr verfügbar.";return;}
+  const {item,date}=s;
+  host.querySelector("summary").textContent=type==="strength"?"Kraft & Stabilität":"Laufen";
+  function add(tag,cls,text){
+    const node=document.createElement(tag);node.className=cls;
+    if(text)node.textContent=text;
+    box.append(node);return node;
+  }
+  add("p","entry-note",fmtDateDE(date));
+  if(type==="strength"){
+    const plan=kneePlanFor(key);
+    const progress=workoutProgress({...item,sourceDate:key,date});
+    const goals=add("div","knee-batteries");
+    const targets=[["pushups","Liegestütze",progress.push,item.pushups,item.sets]];
+    if(item.plank)targets.push(["plank","Plank",progress.plank,item.plank,fmtTime(item.plank)+" min"]);
+    for(const [id,label,done,total,detail] of targets){
+      const pct=Math.min(100,Math.round(done*100/total));
+      const card=document.createElement("div");card.className="exercise-battery-card";
+      card.innerHTML='<div class="exercise-battery-header"><div class="exercise-battery-title">'+label+'<button type="button" class="info" data-move="'+id+'" aria-label="'+label+' erklären"></button></div><div class="exercise-battery-meta"></div></div><div class="battery-shell horizontal"><div class="battery-level" style="width:'+pct+'%"></div><div class="battery-label">'+pct+'%</div></div><div class="exercise-battery-sub"></div>';
+      card.querySelector(".exercise-battery-meta").textContent=id==="plank"?fmtTime(done)+" / "+fmtTime(total):done+" / "+total;
+      card.querySelector(".exercise-battery-sub").textContent=detail||"";
+      goals.append(card);
+    }
+    if(plan.exercises.length){
+      add("h2","entry-heading",kneeTitleForPlan(plan));
+      if(plan.notes.length)add("p","entry-note",plan.notes.join(" "));
+      const list=add("div","knee-batteries");
+      renderKneeBatteries(key,plan,list);
+      list.querySelectorAll(".exercise-battery-actions").forEach(n=>n.remove());
+    }
+  }else{
+    const main=add("div","run-session-card");
+    const stretch=add("div","run-stretch-card");
+    renderSelectedRun({...item,scheduledDate:date,moved:date!==item.date},main,stretch,todayKey(),true);
+    main.querySelectorAll(".run-completion-actions,[data-open-run-benchmark]").forEach(n=>n.remove());
+    const steps=document.createElement("ol");steps.className="run-steps";
+    for(const step of item.steps){
+      const li=document.createElement("li");li.textContent=describeStep(step);steps.append(li);
+    }
+    if(!item.benchmark)main.append(steps);
+    stretch.querySelectorAll("input").forEach(n=>n.disabled=true);
+    stretch.querySelectorAll(".stretch-intro,.entry-note").forEach(n=>n.remove());
+    const title=document.createElement("h2");title.textContent="Dehnen";stretch.prepend(title);
+  }
+  const action=todayPlan(type,key);
+  if(action.problem){add("p","entry-note",action.problem);return;}
+  if(action.names.length)add("p","entry-note","Bei Bestätigung entfällt heute "+action.names.join(" und ")+".");
+  const button=add("button","primary wide","Auf heute verschieben");
+  button.type="button";button.onclick=()=>movePreviewToday(type,key,date);
+}
+function openCalendarWorkout(button){
+  const type=button.dataset.calendarOpen==="running"?"run":"strength",key=button.dataset.workoutKey;
+  const s=previewSession(type,key);
+  if(!s)return;
+  if(s.date!==todayKey()||s.done||isPlanPaused()){
+    const host=document.getElementById("workoutPreview");
+    host.dataset.kind=type;host.dataset.key=key;
+    prepareWorkoutPreview(type,key);
+    window.spPages.open(host);
+    return;
+  }
+  if(type==="strength"){if(!selectStrengthSession(key))return;}
+  else state.activeRunSessionId=key;
+  save();setActivePage(button.dataset.calendarOpen);
+}
 
 function renderRunPlanOverview(){
   const box=document.querySelector("#runningPlanOverview");if(!box)return;
@@ -463,6 +590,43 @@ function renderRunBenchmarkHistory(){
       '<div class="run-benchmark-actions"><button type="button" class="text-button" data-run-benchmark-edit="'+item.id+'">Bearbeiten</button><button type="button" class="text-button danger" data-run-benchmark-delete="'+item.id+'">Löschen</button></div></article>';
   }).join("");
 }
+function renderSelectedRun(selected,main,stretchBox,today,preview=false){
+    const unit=runUnitProgress(selected.id),isDone=unit.runDone;
+    const label=preview?(isDone?"Lauf erledigt":"Trainingsplan"):isDone?"Lauf erledigt · Dehnen offen":selected.scheduledDate<today?"Offen seit "+formatRunShortDate(selected.scheduledDate):selected.scheduledDate===today?"Heute geplant":"Lauftraining";
+    const action=getSessionAction("run",selected.id);
+    if(selected.benchmark){
+      main.innerHTML='<div class="run-feature-card run-benchmark-feature">'+
+        '<div class="run-feature-meta"><span class="run-status">'+label+'</span><span>'+formatRunShortDate(selected.scheduledDate)+'</span><span class="run-benchmark-test-badge">TEST</span></div>'+
+        '<h3>Bestandsaufnahme (5 km)</h3><p>Identischer Test – alle zwei Wochen. Möglichst dieselbe flache, exakt vermessene Strecke verwenden.</p>'+
+        '<div class="run-test-steps">'+
+          '<div class="run-test-step"><span class="run-test-icon">🏃</span><div><strong>2,0 km Einlaufen</strong><small>HF-Zone 1–2 · 98–136 bpm</small></div></div>'+
+          '<div class="run-test-step"><span class="run-test-icon">🏁</span><div><strong>5,0 km Testlauf</strong><small>Gleichmäßig zügig, möglichst konstant</small></div></div>'+
+          '<div class="run-test-step"><span class="run-test-icon">🏃</span><div><strong>2,0 km Auslaufen</strong><small>HF-Zone 1–2 · 98–136 bpm</small></div></div>'+
+        '</div><div class="run-test-total">Gesamtumfang <strong>9,0 km</strong></div>'+
+        (isDone?'<p class="run-complete-note">Lauf erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+'</div>')+
+        '<button type="button" class="secondary-button run-benchmark-entry-button" data-open-run-benchmark="'+selected.scheduledDate+'">Ergebnisse eintragen</button></div>';
+    }else{
+      main.innerHTML='<div class="run-feature-card"><div class="run-feature-meta"><span class="run-status">'+label+'</span><span>Woche '+selected.week+' / 24 · '+formatRunShortDate(selected.scheduledDate)+'</span></div>'+
+        '<h3>'+selected.title+'</h3><div class="run-distance">'+formatRunKm(selected.km)+'</div><p>'+selected.detail+'</p>'+
+        (selected.moved?'<p class="session-action-note">Verschoben vom '+formatRunShortDate(selected.date)+(action?.reason?' · Grund: '+action.reason:"")+'</p>':"")+
+        (isDone?'<p class="run-complete-note">Erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+'</div>')+'</div>';
+    }
+    if(stretchBox){
+      const values=state.runStretchDone[selected.id]||{},progress=stretchProgress(selected.id);
+      const stretchDoneAt=state.runStretchDoneAt[selected.id];
+      if(!preview&&progress.complete){
+        stretchBox.innerHTML='<div class="run-complete-note" role="status">✓ Dehnroutine erledigt · '+progress.count+'/'+progress.total+' Übungen gespeichert'+(stretchDoneAt?' am '+fmtDateDE(stretchDoneAt):"")+'.</div><p class="entry-note">Sobald auch der Lauf abgeschlossen ist, beginnt die Regeneration.</p>';
+      }else stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jede Übung wird automatisch gespeichert. Fortschritt: <strong>'+progress.count+'/'+progress.total+'</strong></div>'+
+        progress.items.map(function(x){
+          const checked=values[x.id]===true;
+          return '<article class="stretch-photo-item'+(checked?' stretch-item-done':'')+'"><label class="stretch-photo-check"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(checked?"checked":"")+'><span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>'+
+          '<div class="stretch-photo-preview"><img class="stretch-illustration" src="'+x.image+'" data-stretch-image="'+x.id+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button type="button" class="secondary-button stretch-photo-open" data-stretch-photo="'+x.id+'" aria-label="Foto vergrößern: '+x.name+'">Foto vergrößern</button><small class="stretch-photo-unavailable" hidden>Foto derzeit nicht verfügbar · Originalquelle unten</small></div>'+
+          (x.photoNote?'<p class="stretch-photo-note">'+x.photoNote+'</p>':"")+'<a class="stretch-photo-source" href="'+x.source+'" target="_blank" rel="noopener noreferrer">'+x.credit+'</a></article>';
+        }).join("")+
+        '<p class="entry-note" role="status">'+(progress.count?'✓ '+progress.count+' von '+progress.total+' Übungen lokal gespeichert.':'Noch keine Übungen abgehakt.')+'</p>'+
+        '<small class="stretch-photo-credit">Bildquellen stehen unter den Übungen. <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels-Lizenz</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Fotos unverändert dargestellt.</small>';
+    }
+}
 function renderRunning(){
   const main=document.querySelector("#runningTodayCard");if(!main)return;
   renderRunHeartRateZones();
@@ -485,41 +649,7 @@ function renderRunning(){
     main.innerHTML='<div class="rest-card run-recovery"><div class="rest-icon">↻</div><div><div class="rest-title">'+(!selection.open.length?"Laufplan abgeschlossen":"Regenerationstag")+'</div><p>'+(finishedToday.length?"✓ Lauftraining und Dehnroutine abgeschlossen.":!selection.open.length?"Alle Laufeinheiten sind erledigt.":"Heute ist keine aktive Laufeinheit fällig.")+'</p>'+(next?'<div class="next-date">Nächster Lauf: '+fmtDateDE(next.scheduledDate)+' · '+next.title+' · '+formatRunKm(next.km)+'</div>':"")+(overdue?'<p class="entry-note">'+overdue+' ältere offene Einheit(en) kannst du in der Übersicht nachholen.</p>':"")+'</div></div>';
     if(stretchBox)stretchBox.replaceChildren();
   }else{
-    const unit=runUnitProgress(selected.id),isDone=unit.runDone;
-    const label=isDone?"Lauf erledigt · Dehnen offen":selected.scheduledDate<today?"Offen seit "+formatRunShortDate(selected.scheduledDate):selected.scheduledDate===today?"Heute geplant":"Lauftraining";
-    const action=getSessionAction("run",selected.id);
-    if(selected.benchmark){
-      main.innerHTML='<div class="run-feature-card run-benchmark-feature">'+
-        '<div class="run-feature-meta"><span class="run-status">'+label+'</span><span>'+formatRunShortDate(selected.scheduledDate)+'</span><span class="run-benchmark-test-badge">TEST</span></div>'+
-        '<h3>Bestandsaufnahme (5 km)</h3><p>Identischer Test – alle zwei Wochen. Möglichst dieselbe flache, exakt vermessene Strecke verwenden.</p>'+
-        '<div class="run-test-steps">'+
-          '<div class="run-test-step"><span class="run-test-icon">🏃</span><div><strong>2,0 km Einlaufen</strong><small>HF-Zone 1–2 · 98–136 bpm</small></div></div>'+
-          '<div class="run-test-step"><span class="run-test-icon">🏁</span><div><strong>5,0 km Testlauf</strong><small>Gleichmäßig zügig, möglichst konstant</small></div></div>'+
-          '<div class="run-test-step"><span class="run-test-icon">🏃</span><div><strong>2,0 km Auslaufen</strong><small>HF-Zone 1–2 · 98–136 bpm</small></div></div>'+
-        '</div><div class="run-test-total">Gesamtumfang <strong>9,0 km</strong></div>'+
-        (isDone?'<p class="run-complete-note">Lauf erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+'</div>')+
-        '<button type="button" class="secondary-button run-benchmark-entry-button" data-open-run-benchmark="'+selected.scheduledDate+'">Ergebnisse eintragen</button></div>';
-    }else{
-      main.innerHTML='<div class="run-feature-card"><div class="run-feature-meta"><span class="run-status">'+label+'</span><span>Woche '+selected.week+' / 24 · '+formatRunShortDate(selected.scheduledDate)+'</span></div>'+
-        '<h3>'+selected.title+'</h3><div class="run-distance">'+formatRunKm(selected.km)+'</div><p>'+selected.detail+'</p>'+
-        (selected.moved?'<p class="session-action-note">Verschoben vom '+formatRunShortDate(selected.date)+(action?.reason?' · Grund: '+action.reason:"")+'</p>':"")+
-        (isDone?'<p class="run-complete-note">Erledigt am '+fmtDateDE(state.runDone[selected.id].completedDate||today)+'.</p>':'<div class="run-completion-actions"><button type="button" class="primary" data-run-complete="'+selected.id+'">Lauf als erledigt markieren</button>'+'</div>')+'</div>';
-    }
-    if(stretchBox){
-      const values=state.runStretchDone[selected.id]||{},progress=stretchProgress(selected.id);
-      const stretchDoneAt=state.runStretchDoneAt[selected.id];
-      if(progress.complete){
-        stretchBox.innerHTML='<div class="run-complete-note" role="status">✓ Dehnroutine erledigt · '+progress.count+'/'+progress.total+' Übungen gespeichert'+(stretchDoneAt?' am '+fmtDateDE(stretchDoneAt):"")+'.</div><p class="entry-note">Sobald auch der Lauf abgeschlossen ist, beginnt die Regeneration.</p>';
-      }else stretchBox.innerHTML='<div class="stretch-intro">Nach dem Lauf abhaken · jede Übung wird automatisch gespeichert. Fortschritt: <strong>'+progress.count+'/'+progress.total+'</strong></div>'+
-        progress.items.map(function(x){
-          const checked=values[x.id]===true;
-          return '<article class="stretch-photo-item'+(checked?' stretch-item-done':'')+'"><label class="stretch-photo-check"><input type="checkbox" data-run-stretch="1" data-session-id="'+selected.id+'" data-stretch-id="'+x.id+'" '+(checked?"checked":"")+'><span><strong>'+x.name+'</strong><small>'+x.detail+'</small></span></label>'+
-          '<div class="stretch-photo-preview"><img class="stretch-illustration" src="'+x.image+'" data-stretch-image="'+x.id+'" alt="Übungsfoto: '+x.name+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button type="button" class="secondary-button stretch-photo-open" data-stretch-photo="'+x.id+'" aria-label="Foto vergrößern: '+x.name+'">Foto vergrößern</button><small class="stretch-photo-unavailable" hidden>Foto derzeit nicht verfügbar · Originalquelle unten</small></div>'+
-          (x.photoNote?'<p class="stretch-photo-note">'+x.photoNote+'</p>':"")+'<a class="stretch-photo-source" href="'+x.source+'" target="_blank" rel="noopener noreferrer">'+x.credit+'</a></article>';
-        }).join("")+
-        '<p class="entry-note" role="status">'+(progress.count?'✓ '+progress.count+' von '+progress.total+' Übungen lokal gespeichert.':'Noch keine Übungen abgehakt.')+'</p>'+
-        '<small class="stretch-photo-credit">Bildquellen stehen unter den Übungen. <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels-Lizenz</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Fotos unverändert dargestellt.</small>';
-    }
+    renderSelectedRun(selected,main,stretchBox,today);
   }
   const upcoming=document.querySelector("#runningUpcoming");
   if(upcoming){
@@ -702,6 +832,10 @@ function confirmSessionAction(){
     conflicts=sessionMoveConflicts(type,key,date);
     update.newDate=date;
   }
+  if(!applySessionChange(type,key,mode,update,conflicts))return;
+  save();updateReminderCalendar();closeSessionAction();render();
+}
+function applySessionChange(type,key,mode,update,conflicts){
   const source=sessionMoveEntries(type).find(x=>sessionMoveKey(type,x)===key);
   const oldAction=getSessionAction(type,key);
   if(!source||sessionMoveDone(type,source,oldAction?.newDate||source.date))return;
@@ -730,7 +864,7 @@ function confirmSessionAction(){
     calendarMonthKey=update.newDate.slice(0,7);
   }
   if(type==="run"&&mode==="cancel"&&state.activeRunSessionId===key)state.activeRunSessionId=null;
-  save();updateReminderCalendar();closeSessionAction();render();
+  return true;
 }
 function handleSessionActions(event){
   const button=event.target.closest("[data-session-action]");
@@ -1951,7 +2085,7 @@ document.querySelectorAll(".page-switcher-btn").forEach(btn=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=95", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./sw.js?v=96", { updateViaCache: "none" });
 
       if (registration.waiting) {
         registration.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -2566,8 +2700,7 @@ function nextIncompleteSet(k, exercise){
   return null;
 }
 
-function renderKneeBatteries(k, plan){
-  const box=document.querySelector("#kneeBatteries");
+function renderKneeBatteries(k, plan, box=document.querySelector("#kneeBatteries")){
   if(!box) return;
   if(!plan.exercises.length){
     box.innerHTML="";
